@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chaman Knit | Wholesale Fashion – A World of Brands</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=EB+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #16202e;
+  --navy-2: #0f1824;
+  --cream: #f6e6d6;
+  --cream-2: #fbf1e6;
+  --tan: #d4ac8a;
+  --tan-2: #c39671;
+  --ink: #1b2433;
+  --serif: "EB Garamond", "Cormorant Garamond", Georgia, serif;
+  --display: "Cormorant Garamond", "EB Garamond", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Zero-scroll viewport lock across Safari, Chrome, and Brave */
+html, body {
+  width: 100vw;
+  width: 100dvw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 100vw;
+  max-width: 100dvw;
+  max-height: 100vh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--serif);
+  color: var(--ink);
+  background: var(--cream);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: 0;
+  padding-top: env(safe-area-inset-top, 0);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  padding-left: env(safe-area-inset-left, 0);
+  padding-right: env(safe-area-inset-right, 0);
+}
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+:focus-visible { outline: 2px solid var(--tan); outline-offset: 2px; }
+svg { display: block; flex-shrink: 0; }
+
+/* ---------- Header ---------- */
+.header {
+  background: var(--cream);
+  height: clamp(56px, 8.5vh, 82px);
+  min-height: 52px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(16px, 3vw, 48px);
+  border-bottom: 1px solid rgba(212, 172, 138, 0.4);
+  box-shadow: 0 2px 10px rgba(15, 24, 36, 0.04);
+  position: relative;
+  z-index: 50;
+  width: 100%;
+}
+
+/* All navlinks flush left take 30dvw */
+.nav {
+  flex: 0 0 30dvw;
+  width: 30dvw;
+  max-width: 30dvw;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: clamp(8px, 1.2vw, 22px);
+  font-size: clamp(13px, 1.7vh, 17.5px);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.nav a {
+  position: relative;
+  padding: 4px 0;
+}
+
+.nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--tan-2);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.nav a:hover::after, .nav a[aria-current]::after {
+  transform: scaleX(1);
+}
+
+/* Brand name in centre */
+.logo {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1;
+}
+
+.logo b {
+  display: block;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(22px, 3.4vh, 36px);
+  letter-spacing: 0.5px;
+  color: var(--navy);
+}
+
+.logo span {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 0.8vw, 10px);
+  margin-top: 2px;
+  font-family: var(--sans);
+  font-size: clamp(8px, 1.05vh, 11px);
+  letter-spacing: clamp(1.8px, 0.25vw, 3.2px);
+  color: #4a5566;
+}
+
+.logo span::before, .logo span::after {
+  content: "";
+  height: 1px;
+  background: #9a8c7e;
+  flex: 1;
+}
+
+/* Account and cart on flush right (taking 30dvw for symmetry) */
+.tools {
+  flex: 0 0 30dvw;
+  width: 30dvw;
+  max-width: 30dvw;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(10px, 1.4vw, 20px);
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  position: relative;
+  width: clamp(34px, 4.4vh, 40px);
+  height: clamp(34px, 4.4vh, 40px);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  transition: background 0.2s, transform 0.2s;
+  flex-shrink: 0;
+}
+
+.icon-btn svg {
+  width: clamp(20px, 2.6vh, 26px);
+  height: clamp(20px, 2.6vh, 26px);
+}
+
+.icon-btn:hover {
+  background: rgba(212, 172, 138, 0.3);
+  transform: translateY(-1px);
+}
+
+.badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--navy);
+  color: var(--cream);
+  font: 600 10px/16px var(--sans);
+  text-align: center;
+  padding: 0 3px;
+  transition: transform 0.25s;
+}
+
+.badge.pop {
+  transform: scale(1.35);
+}
+
+.burger {
+  display: none;
+}
+
+/* ---------- Main Container ---------- */
+main {
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: 100%;
+}
+
+/* ---------- Hero Section (Centered, Zero Imagery) ---------- */
+.hero {
+  position: relative;
+  background-color: var(--navy);
+  color: #fff;
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  isolation: isolate;
+  width: 100%;
+  padding: clamp(16px, 4vh, 48px) clamp(20px, 4vw, 56px);
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 45%, rgba(60, 78, 105, 0.35) 0%, transparent 70%),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 16px);
+  pointer-events: none;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  max-width: 880px;
+  width: 100%;
+  margin: 0 auto;
+  position: relative;
+  z-index: 3;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 1.8vw, 24px);
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: clamp(11px, min(1.3vw, 1.6vh), 15px);
+  letter-spacing: clamp(3px, 0.45vw, 5px);
+  color: var(--tan);
+  margin-bottom: clamp(10px, 2vh, 20px);
+  text-transform: uppercase;
+}
+
+.eyebrow::before,
+.eyebrow::after {
+  content: "";
+  width: clamp(24px, 4vw, 54px);
+  height: 1px;
+  background: var(--tan);
+  opacity: 0.85;
+}
+
+h1 {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(34px, min(7vw, 8.5vh), 76px);
+  line-height: 1.05;
+  letter-spacing: -1px;
+  text-align: center;
+}
+
+h1 .l1 {
+  display: block;
+  color: #fff;
+}
+
+h1 .l2 {
+  display: block;
+  color: var(--tan);
+}
+
+h1 .line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+
+h1 .line > span {
+  display: block;
+  animation: rise 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
+
+@keyframes rise {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+
+.sub {
+  font-size: clamp(13px, min(1.6vw, 2vh), 19px);
+  line-height: 1.4;
+  margin-top: clamp(12px, 2.2vh, 22px);
+  max-width: 620px;
+  color: #f3ece4;
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.cta {
+  display: flex;
+  gap: clamp(12px, 1.8vw, 22px);
+  margin-top: clamp(16px, 3.2vh, 32px);
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.btn {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: clamp(11.5px, 1.4vh, 14.5px);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  height: clamp(38px, 5.2vh, 50px);
+  padding: 0 clamp(18px, 2vw, 30px);
+  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.25s, box-shadow 0.25s, background 0.25s, color 0.25s;
+  white-space: nowrap;
+}
+
+.btn.primary {
+  background: var(--cream);
+  color: var(--navy);
+}
+
+.btn.primary:hover {
+  background: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.btn.primary .arr {
+  transition: transform 0.25s;
+}
+
+.btn.primary:hover .arr {
+  transform: translateX(4px);
+}
+
+.btn.ghost {
+  border: 1.5px solid var(--tan);
+  color: var(--cream);
+}
+
+.btn.ghost:hover {
+  background: var(--tan);
+  color: var(--navy);
+  transform: translateY(-2px);
+}
+
+/* ---------- Stats Strip ---------- */
+.stats {
+  background: var(--cream);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  padding: 0 clamp(16px, 4vw, 56px);
+  height: clamp(56px, 9vh, 88px);
+  min-height: 52px;
+  flex: 0 0 auto;
+  border-top: 1px solid rgba(212, 172, 138, 0.35);
+  box-shadow: 0 -2px 10px rgba(15, 24, 36, 0.03);
+  position: relative;
+  z-index: 20;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.4vw, 16px);
+  padding: 0 8px;
+  color: var(--navy);
+}
+
+.stat + .stat {
+  border-left: 1px solid rgba(212, 172, 138, 0.45);
+}
+
+.stat svg {
+  color: var(--tan-2);
+  width: clamp(24px, 3.8vh, 36px);
+  height: clamp(24px, 3.8vh, 36px);
+}
+
+.stat strong {
+  display: block;
+  font-family: var(--display);
+  font-size: clamp(15px, 2.5vh, 23px);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--navy);
+}
+
+.stat span {
+  display: block;
+  font-family: var(--sans);
+  font-size: clamp(10px, 1.6vh, 13px);
+  letter-spacing: 0.3px;
+  color: #556070;
+  white-space: nowrap;
+}
+
+/* ---------- Responsive Breakpoints ---------- */
+@media (max-width: 900px) {
+  .header {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 16px;
+  }
+  .nav {
+    display: none;
+    flex: initial;
+    width: 100%;
+    max-width: none;
+  }
+  .logo {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+  .tools {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: none;
+    gap: 8px;
+  }
+  .burger {
+    display: grid;
+  }
+  
+  .nav.open {
+    display: flex;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--cream);
+    flex-direction: column;
+    padding: 12px 24px;
+    box-shadow: 0 16px 28px rgba(0, 0, 0, 0.18);
+    border-bottom: 1.5px solid var(--tan);
+    z-index: 100;
+  }
+  .nav.open a {
+    padding: 10px 0;
+    border-bottom: 1px solid #e3cfba;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .header { padding: 0 16px; }
+  .copy {
+    padding: clamp(12px, 2.5vh, 24px) 16px;
+  }
+  .eyebrow { font-size: clamp(10px, 2.5vw, 12px); letter-spacing: 2.5px; margin-bottom: 8px; }
+  h1 { font-size: clamp(26px, 6.2vw, 42px); letter-spacing: -0.5px; }
+  .sub { font-size: clamp(12px, 3.2vw, 15px); margin-top: 8px; }
+  .cta { margin-top: 14px; gap: 10px; }
+  .btn { height: clamp(34px, 4.4vh, 40px); font-size: 11.5px; padding: 0 16px; }
+  
+  .stats {
+    padding: 0 12px;
+    height: clamp(52px, 8vh, 64px);
+    min-height: 50px;
+  }
+  .stat { gap: 6px; }
+  .stat svg { width: clamp(22px, 3.5vh, 32px); height: clamp(22px, 3.5vh, 32px); }
+  .stat strong { font-size: clamp(13px, 2.2vh, 18px); }
+  .stat span { font-size: clamp(9px, 1.5vh, 13px); }
+}
+
+@media (max-width: 480px) {
+  .header { height: 50px; min-height: 48px; }
+  .logo b { font-size: 20px; }
+  .logo span { font-size: 7.5px; letter-spacing: 1.8px; }
+  .btn { flex: 1 1 auto; justify-content: center; }
+  .stats {
+    padding: 0 8px;
+    height: 50px;
+    min-height: 48px;
+  }
+  .stat svg { width: 22px; height: 22px; }
+  .stat strong { font-size: 12px; }
+  .stat span { font-size: 9px; }
+}
+
+/* Extra safety for short height viewports */
+@media (max-height: 620px) {
+  .header { height: 44px; min-height: 40px; }
+  .logo b { font-size: 20px; }
+  .logo span { display: none; }
+  .copy { padding: 8px 16px; }
+  .eyebrow { margin-bottom: 6px; font-size: 11px; }
+  h1 { font-size: clamp(22px, 6.5vh, 38px); }
+  .sub { font-size: clamp(11px, 2.6vh, 14px); margin-top: 6px; }
+  .cta { margin-top: 10px; gap: 8px; }
+  .btn { height: 32px; font-size: 11px; padding: 0 14px; }
+  .stats { height: 48px; min-height: 44px; }
+  .stat svg { width: 24px; height: 24px; }
+  .stat strong { font-size: 14px; }
+  .stat span { font-size: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header" id="header">
+  <nav class="nav" id="nav" aria-label="Main">
+    <a href="#" aria-current="page">Men</a>
+    <a href="#">Women</a>
+    <a href="#">Kids</a>
+    <a href="#">Collections</a>
+    <a href="#">About Us</a>
+    <a href="#">Contact</a>
+  </nav>
+
+  <a href="#" class="logo" aria-label="Chaman Knit – Wholesale Fashion">
+    <b>CHAMAN KNIT</b>
+    <span>WHOLESALE FASHION</span>
+  </a>
+
+  <div class="tools">
+    <button class="icon-btn" aria-label="Account">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+    </button>
+    <button class="icon-btn" id="cartBtn" aria-label="Cart">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>
+      <span class="badge" id="badge" hidden>0</span>
+    </button>
+    <button class="icon-btn burger" id="burger" aria-label="Menu" aria-expanded="false">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- Hero (Centered, Stripped of all imagery) -->
+  <section class="hero">
+    <div class="copy">
+      <div class="eyebrow">A WORLD OF BRANDS.</div>
+      <h1>
+        <span class="line"><span class="l1">A World of Brands.</span></span>
+        <span class="line"><span class="l2">One Wholesale Partner.</span></span>
+      </h1>
+      <p class="sub">Discover diverse collections, explore renowned brands and build lasting business relationships.</p>
+      <div class="cta">
+        <a href="#collections" class="btn primary">Explore Collections <span class="arr">→</span></a>
+        <a href="#about" class="btn ghost">About Chaman Knit</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats strip -->
+  <section class="stats" aria-label="Chaman Knit at a glance">
+    <div class="stat">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M16 8h32l12 14-28 34L4 22z"/><path d="M4 22h56M24 22l8 34 8-34M16 8l8 14 8-14 8 14 8-14"/></svg>
+      <div><strong data-count="400" data-suffix="+">400+</strong><span>Brands</span></div>
+    </div>
+    <div class="stat">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 18v-3a5 5 0 10-5-5"/><path d="M32 18L5 42a3 3 0 002 5h50a3 3 0 002-5z"/></svg>
+      <div><strong data-count="4000" data-suffix="+" data-comma>4,000+</strong><span>Styles</span></div>
+    </div>
+    <div class="stat">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="32" cy="32" r="26"/><ellipse cx="32" cy="32" rx="11" ry="26"/><path d="M6 32h52M10 18h44M10 46h44M32 6v52"/></svg>
+      <div><strong>Worldwide</strong><span>Retailer Network</span></div>
+    </div>
+    <div class="stat">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 5l22 8v17c0 14-9 24-22 29C19 54 10 44 10 30V13z"/><path d="M22 32l8 8 14-16"/></svg>
+      <div><strong>Trusted Partner</strong><span>Since 1985</span></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  // Mobile menu
+  var burger = document.getElementById('burger');
+  var nav = document.getElementById('nav');
+  if (burger && nav) {
+    burger.addEventListener('click', function(){
+      var open = nav.classList.toggle('open');
+      burger.setAttribute('aria-expanded', open);
+    });
+  }
+
+  // Cart badge demo
+  var badge = document.getElementById('badge');
+  var cartBtn = document.getElementById('cartBtn');
+  var n = 0;
+  if (cartBtn && badge) {
+    cartBtn.addEventListener('click', function(){
+      n++;
+      badge.hidden = false;
+      badge.textContent = n;
+      badge.classList.add('pop');
+      setTimeout(function(){ badge.classList.remove('pop'); }, 250);
+    });
+  }
+
+  // Count-up for stats on load (threshold 0.1 so it triggers immediately without scrolling)
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var els = document.querySelectorAll('[data-count]');
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      var el = e.target;
+      var end = +el.dataset.count;
+      var suf = el.dataset.suffix || '';
+      var t0 = performance.now();
+      var dur = 1400;
+      (function tick(t){
+        var p = Math.min((t - t0) / dur, 1);
+        var v = Math.round(end * (1 - Math.pow(1 - p, 3)));
+        el.textContent = (el.hasAttribute('data-comma') ? v.toLocaleString('en-US') : v) + (p === 1 ? suf : '');
+        if (p < 1) requestAnimationFrame(tick);
+      })(t0);
+    });
+  }, { threshold: 0.1 });
+  els.forEach(function(el){ io.observe(el); });
+})();
+</script>
+<script>console.log("TOOLS_RECT:", JSON.stringify(document.querySelector(".tools").getBoundingClientRect())); console.log("LOGO_RECT:", JSON.stringify(document.querySelector(".logo").getBoundingClientRect()));</script></body>
+</html>
