@@ -1,0 +1,16 @@
+{
+  "name": "chaman-knit-mern",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "client": "npm run dev --prefix client",
+    "client:build": "npm run build --prefix client",
+    "server": "npm run dev --prefix server",
+    "server:start": "npm start --prefix server",
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "install:all": "npm install && npm install --prefix client && npm install --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
