@@ -1,0 +1,7 @@
+*.ppm
+master-reference.png
+ColorPalettes.png
+Samples.png
+samples_preview.jpg
+thumb_*.jpg
+.DS_Store
