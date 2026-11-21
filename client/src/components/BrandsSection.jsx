@@ -26,9 +26,7 @@ export default function BrandsSection() {
               <div key={cat.id} className="brand-deal-row" id={`brands-${cat.id}`}>
                 {/* Static Category Heading on Flush Left */}
                 <div className="brand-deal-category-col">
-                  <span className="brand-deal-category-number">{cat.number}</span>
                   <h3 className="brand-deal-category-name">{cat.title}</h3>
-                  <span className="brand-deal-category-count">{cat.count}</span>
                 </div>
 
                 {/* Right-to-Left Infinite Scrolling Carousel */}

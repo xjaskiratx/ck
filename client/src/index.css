@@ -1003,27 +1003,16 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 
 /* Static Category Column on the Flush Left */
 .brand-deal-category-col {
-  flex: 0 0 clamp(110px, 13vw, 160px);
-  width: clamp(110px, 13vw, 160px);
+  flex: 0 0 clamp(96px, 11vw, 135px);
+  width: clamp(96px, 11vw, 135px);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
   border-right: 1px solid var(--blue-border);
-  padding-right: clamp(12px, 1.8vw, 20px);
-  margin-right: clamp(14px, 2vw, 24px);
+  padding-right: clamp(12px, 1.6vw, 18px);
+  margin-right: clamp(14px, 1.8vw, 22px);
   flex-shrink: 0;
-}
-
-.brand-deal-category-number {
-  font-family: var(--sans);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: var(--blue-vibrant);
-  text-transform: uppercase;
-  line-height: 1;
-  margin-bottom: 4px;
 }
 
 .brand-deal-category-name {
@@ -1035,16 +1024,6 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   text-transform: uppercase;
   line-height: 1.1;
   margin: 0;
-}
-
-.brand-deal-category-count {
-  font-family: var(--sans);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--blue-muted);
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  margin-top: 4px;
 }
 
 /* Carousel Viewport: Feathered Edge Fade */
@@ -1146,7 +1125,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
     flex: initial;
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     border-right: none;
     border-bottom: 1px solid var(--blue-border);
     padding-right: 0;
