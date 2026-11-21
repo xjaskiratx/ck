@@ -1,0 +1,10 @@
+{
+  "name": "ck-final-demo",
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
