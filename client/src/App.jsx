@@ -21,7 +21,6 @@ import Footer from './components/Footer';
 
 function MainApp() {
   const [activeSection, setActiveSection] = useState('hero');
-  const [isVideoBlurred, setIsVideoBlurred] = useState(false);
   const lenisRef = useRef(null);
   const bgVidRef = useRef(null);
 
@@ -55,22 +54,25 @@ function MainApp() {
 
     lenisRef.current = lenis;
 
-    // Smooth progressive scroll listener for video blur and lightened color effect
+    // Continuous, buttery-smooth fade-in scroll listener for video blur and color filter
     let lastProgress = -1;
     const handleScroll = ({ scroll }) => {
-      const start = 20;
-      const end = typeof window !== 'undefined' ? Math.max(window.innerHeight * 0.75, 450) : 500;
-      const raw = Math.min(Math.max((scroll - start) / (end - start), 0), 1);
-      // Smooth cubic ease-in-out curve for gentle, natural transition
-      const eased = raw * raw * (3 - 2 * raw);
+      const heroHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
+      // Start fading once user begins scrolling past the hero (12% of viewport)
+      const start = heroHeight * 0.12;
+      // Complete fade right as hero finishes exiting into the next section (92% of viewport)
+      const end = heroHeight * 0.92;
+      const progress = Math.min(Math.max((scroll - start) / (end - start), 0), 1);
 
-      if (Math.abs(eased - lastProgress) > 0.005) {
+      // Quintic smootherstep curve: zero jerk and zero acceleration at both ends for a cinematic photographic dissolve
+      const eased = progress * progress * progress * (progress * (progress * 6 - 15) + 10);
+
+      if (Math.abs(eased - lastProgress) > 0.002) {
         lastProgress = eased;
-        document.documentElement.style.setProperty('--scroll-filter-opacity', eased.toFixed(3));
-        document.documentElement.style.setProperty('--scroll-blur', (eased * 26).toFixed(1) + 'px');
+        document.documentElement.style.setProperty('--scroll-filter-opacity', eased.toFixed(4));
+        document.documentElement.style.setProperty('--scroll-blur', (eased * 18).toFixed(1) + 'px');
+        document.documentElement.style.setProperty('--scroll-scale', (1 + eased * 0.04).toFixed(4));
       }
-
-      setIsVideoBlurred(raw > 0.5);
     };
 
     lenis.on('scroll', handleScroll);
@@ -127,6 +129,7 @@ function MainApp() {
       if (typeof document !== 'undefined') {
         document.documentElement.style.removeProperty('--scroll-filter-opacity');
         document.documentElement.style.removeProperty('--scroll-blur');
+        document.documentElement.style.removeProperty('--scroll-scale');
       }
     };
   }, []);
@@ -153,9 +156,9 @@ function MainApp() {
 
   return (
     <>
-      {/* Background Video (Lightened blur with color effect on scroll past hero) */}
+      {/* Background Video (Seamless fade-in blur with lightened color effect on scroll past hero) */}
       <video
-        className={`bg-video ${isVideoBlurred ? 'is-blurred' : ''}`}
+        className="bg-video"
         id="bgVideo"
         ref={bgVidRef}
         src="/bgVideoNew.mp4"
@@ -172,8 +175,8 @@ function MainApp() {
         <source src="/bgVideoNew.mp4" type="video/mp4" />
       </video>
       <div className="video-overlay video-overlay-base" id="videoOverlay" />
-      <div className={`video-overlay-color ${isVideoBlurred ? 'is-lightened' : ''}`} id="videoOverlayColor" />
-      <div className={`ambient-color-glow ${isVideoBlurred ? 'is-active' : ''}`} aria-hidden="true" />
+      <div className="video-overlay-color" id="videoOverlayColor" />
+      <div className="ambient-color-glow" aria-hidden="true" />
 
       {/* Transparent Frameless Persistent Header (Always on Top) */}
       <Header
