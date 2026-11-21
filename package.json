@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "build": "npm run build --prefix client",
     "client": "npm run dev --prefix client",
     "client:build": "npm run build --prefix client",
     "server": "npm run dev --prefix server",
