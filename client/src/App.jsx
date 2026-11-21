@@ -139,7 +139,7 @@ function MainApp() {
         playsInline
         preload="auto"
       >
-        <source src="/bgVideo.mp4" type="video/mp4" />
+        <source src="/bgVideoNew.mp4" type="video/mp4" />
       </video>
       <div className={`video-overlay ${isVideoBlurred ? 'is-lightened' : ''}`} id="videoOverlay" />
       <div className={`ambient-color-glow ${isVideoBlurred ? 'is-active' : ''}`} aria-hidden="true" />
