@@ -1693,7 +1693,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   transform: scale(1.4);
 }
 
-/* ---------- Flush Left Vertical Sections Dot Tracker (Quiet typography fade, zero glow, words only) ---------- */
+/* ---------- Flush Left Vertical Sections Dot Tracker (Fisheye Zoom, quiet typography fade, zero glow, words only) ---------- */
 .section-dots-tracker {
   position: fixed;
   left: clamp(14px, 2vw, 24px);
@@ -1716,7 +1716,8 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   align-items: flex-start;
   gap: 14px;
   pointer-events: auto;
-  padding: 10px 16px 10px 4px;
+  padding: 22px 28px 22px 8px;
+  margin: -10px 0 -10px -4px;
   background: transparent;
   border: none;
   box-shadow: none;
@@ -1735,30 +1736,42 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   outline: none;
   pointer-events: auto;
   text-decoration: none;
+  transform-origin: 4px center;
+  transform: translate3d(var(--fisheye-x, 0px), 0, 0) scale(var(--fisheye-scale, 1));
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+/* Fast, liquid-smooth cursor tracking when hovering the tracker list */
+.section-dots-list:hover .section-dot-btn {
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .section-dot-indicator {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: rgba(var(--blue-rgb), 0.28);
+  background: rgba(var(--blue-rgb), calc(0.28 + var(--fisheye-factor, 0) * 0.45));
   flex-shrink: 0;
   box-shadow: none;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-              background 0.3s ease;
+  transition: background 200ms ease, transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .section-dot-btn:hover .section-dot-indicator {
-  background: rgba(var(--blue-rgb), 0.7);
+  background: var(--blue-vibrant);
+  box-shadow: none;
+}
+
+/* Scaled up with rich blue accent for the active section when resting - zero glow */
+.section-dot-btn.active .section-dot-indicator {
+  background: var(--blue-vibrant);
   transform: scale(1.25);
   box-shadow: none;
 }
 
-/* Scaled up with rich blue accent for the active section - zero glow */
-.section-dot-btn.active .section-dot-indicator {
-  background: var(--blue-vibrant);
-  transform: scale(1.35);
-  box-shadow: none;
+/* Harmonious uniform lens curve across all dots during fisheye hover */
+.section-dots-list:hover .section-dot-btn.active .section-dot-indicator {
+  transform: scale(1.08);
 }
 
 /* Words only: no glow, no radius, no div highlights or backgrounds, quietly fading in/out */
