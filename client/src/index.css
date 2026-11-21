@@ -879,6 +879,274 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   }
 }
 
+/* ---------- Section: Brands We Deal In (Three Continuous Looping Category Carousels) ---------- */
+.brands-deal-section {
+  position: relative;
+  width: 100%;
+  min-height: auto;
+  background: transparent;
+  color: var(--blue-primary);
+  z-index: 18;
+  padding-top: clamp(70px, 10vh, 120px);
+  padding-bottom: clamp(60px, 9vh, 110px);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.brands-deal-container {
+  width: 90vw;
+  max-width: 90vw;
+  margin: 0 auto;
+  padding-left: clamp(16px, 2.5vw, 40px);
+  padding-right: clamp(16px, 2.5vw, 40px);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+/* Section Header */
+.brands-deal-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+  margin-bottom: clamp(36px, 5vh, 60px);
+}
+
+.brands-deal-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.5vw, 20px);
+  font-family: var(--sans);
+  font-size: clamp(10.5px, 1.3vh, 12.5px);
+  font-weight: 700;
+  letter-spacing: clamp(2.5px, 0.35vw, 4px);
+  text-transform: uppercase;
+  color: var(--blue-vibrant);
+  margin-bottom: clamp(8px, 1.2vh, 14px);
+}
+
+.brands-deal-eyebrow::before,
+.brands-deal-eyebrow::after {
+  content: "";
+  width: clamp(20px, 3vw, 40px);
+  height: 1px;
+  background: var(--blue-vibrant);
+  opacity: 0.6;
+}
+
+.brands-deal-title {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(30px, 4.2vw, 52px);
+  line-height: 1.1;
+  letter-spacing: clamp(2px, 0.3vw, 4px);
+  text-transform: uppercase;
+  color: var(--blue-deep);
+  margin: 0 0 clamp(8px, 1.4vh, 16px) 0;
+}
+
+.brands-deal-subtitle {
+  font-family: var(--sans);
+  font-size: clamp(13px, 1.6vh, 15px);
+  color: var(--blue-muted);
+  text-align: center;
+  margin: 0 auto;
+  max-width: 640px;
+  letter-spacing: 0.2px;
+  line-height: 1.5;
+}
+
+/* 3 Category Rows Container */
+.brands-deal-rows {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 3vh, 34px);
+  width: 100%;
+}
+
+/* Individual Category Row: Flush Left Label + Seamless Scrolling Carousel */
+.brand-deal-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background: rgba(var(--blue-rgb), 0.02);
+  border: 1px solid var(--blue-border);
+  border-radius: 12px;
+  padding: clamp(14px, 2vh, 20px) clamp(16px, 2vw, 24px);
+  box-shadow: 0 4px 16px rgba(var(--blue-rgb), 0.03);
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: border-color 300ms ease, box-shadow 300ms ease;
+}
+
+.brand-deal-row:hover {
+  border-color: rgba(var(--blue-rgb), 0.22);
+  box-shadow: 0 8px 24px rgba(var(--blue-rgb), 0.06);
+}
+
+/* Static Category Column on the Flush Left */
+.brand-deal-category-col {
+  flex: 0 0 clamp(110px, 13vw, 160px);
+  width: clamp(110px, 13vw, 160px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  border-right: 1px solid var(--blue-border);
+  padding-right: clamp(12px, 1.8vw, 20px);
+  margin-right: clamp(14px, 2vw, 24px);
+  flex-shrink: 0;
+}
+
+.brand-deal-category-number {
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--blue-vibrant);
+  text-transform: uppercase;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.brand-deal-category-name {
+  font-family: var(--sans);
+  font-size: clamp(18px, 2.4vh, 24px);
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--blue-deep);
+  text-transform: uppercase;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.brand-deal-category-count {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--blue-muted);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+/* Carousel Viewport: Feathered Edge Fade */
+.brand-deal-carousel-viewport {
+  flex: 1 1 0%;
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black clamp(14px, 2vw, 32px),
+    black calc(100% - clamp(16px, 2.5vw, 36px)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black clamp(14px, 2vw, 32px),
+    black calc(100% - clamp(16px, 2.5vw, 36px)),
+    transparent 100%
+  );
+}
+
+/* Seamless Marquee Track */
+.brand-deal-carousel-track {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.8vw, 22px);
+  width: max-content;
+  will-change: transform;
+  animation: brandDealLoop 28s linear infinite;
+}
+
+.brand-deal-carousel-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes brandDealLoop {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-33.333333%);
+  }
+}
+
+/* Individual Brand Logo Card */
+.brand-deal-card {
+  flex: 0 0 clamp(120px, 13vw, 160px);
+  width: clamp(120px, 13vw, 160px);
+  height: clamp(56px, 7.5vh, 74px);
+  background: var(--creme-surface);
+  border: 1px solid var(--blue-border);
+  border-radius: var(--card-radius, 8px);
+  padding: clamp(8px, 1vh, 12px) clamp(12px, 1.5vw, 18px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 10px rgba(var(--blue-rgb), 0.04);
+  box-sizing: border-box;
+  flex-shrink: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 250ms ease,
+              border-color 250ms ease;
+}
+
+.brand-deal-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(var(--blue-rgb), 0.12);
+  border-color: rgba(var(--blue-rgb), 0.28);
+}
+
+.brand-deal-logo {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(var(--blue-rgb), 0.08));
+}
+
+/* Responsive for mobile & small screens */
+@media (max-width: 768px) {
+  .brand-deal-row {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px 16px;
+    gap: 12px;
+  }
+
+  .brand-deal-category-col {
+    width: 100%;
+    flex: initial;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    border-right: none;
+    border-bottom: 1px solid var(--blue-border);
+    padding-right: 0;
+    padding-bottom: 8px;
+    margin-right: 0;
+    margin-bottom: 4px;
+  }
+
+  .brand-deal-carousel-viewport {
+    width: 100%;
+  }
+}
+
 /* ---------- Section 2: Category Showcases (Continuous Flow) ---------- */
 .catalogue-overlay {
   position: relative;

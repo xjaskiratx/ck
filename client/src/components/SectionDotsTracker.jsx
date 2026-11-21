@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 
 const SECTIONS = [
   { id: 'hero', label: 'Hero' },
+  { id: 'brands', label: 'Brands' },
   { id: 'catalogue', label: 'Catalogue' },
   { id: 'gallery', label: 'Facility' },
   // { id: 'process', label: 'Process' },

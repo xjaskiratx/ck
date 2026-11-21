@@ -5,6 +5,7 @@ import { CartProvider } from './context/CartContext';
 import Header from './components/Header';
 import HeroSection from './components/HeroSection';
 import BrandMarquee from './components/BrandMarquee';
+import BrandsSection from './components/BrandsSection';
 import CatalogueOverlay from './components/CatalogueOverlay';
 import GallerySection from './components/GallerySection';
 import ProcessSection from './components/ProcessSection';
@@ -72,6 +73,7 @@ function MainApp() {
     // Track active section for flush-left tracker
     const sectionIds = [
       'hero',
+      'brands',
       'catalogue',
       'gallery',
       // 'process',
@@ -180,6 +182,9 @@ function MainApp() {
           </main>
           <BrandMarquee />
         </section>
+
+        {/* Section: Brands We Deal In */}
+        <BrandsSection />
 
         {/* Section 2: Category Showcases */}
         <CatalogueOverlay />
