@@ -33,6 +33,13 @@ function MainApp() {
       localStorage.removeItem('ck_active_theme');
     }
 
+    // Ensure background video plays smoothly
+    if (bgVidRef.current) {
+      bgVidRef.current.defaultMuted = true;
+      bgVidRef.current.muted = true;
+      bgVidRef.current.play().catch(() => {});
+    }
+
     // Heavy, gooey smooth scrolling with ease-out momentum
     const lenis = new Lenis({
       duration: 1.6,
@@ -133,11 +140,16 @@ function MainApp() {
         className={`bg-video ${isVideoBlurred ? 'is-blurred' : ''}`}
         id="bgVideo"
         ref={bgVidRef}
+        src="/bgVideoNew.mp4"
         autoPlay
         muted
         loop
         playsInline
         preload="auto"
+        onCanPlay={(e) => {
+          e.currentTarget.muted = true;
+          e.currentTarget.play().catch(() => {});
+        }}
       >
         <source src="/bgVideoNew.mp4" type="video/mp4" />
       </video>
