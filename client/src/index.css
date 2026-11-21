@@ -97,7 +97,7 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
 :focus-visible { outline: 2px solid var(--tan); outline-offset: 2px; }
 svg { display: block; flex-shrink: 0; }
 
-/* ---------- Background Video & Lightened Color Effect Overlay ---------- */
+/* ---------- Background Video & Smooth Progressive Color Filter Overlay ---------- */
 .bg-video {
   position: fixed;
   inset: 0;
@@ -109,19 +109,19 @@ svg { display: block; flex-shrink: 0; }
   z-index: 0;
   pointer-events: none;
   transform-origin: center;
-  opacity: 0.82;
-  filter: brightness(1.02) contrast(1.04) saturate(1.06);
-  transition: filter 1000ms cubic-bezier(0.16, 1, 0.3, 1), opacity 1000ms ease, transform 1000ms cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: calc(0.82 - (var(--scroll-filter-opacity, 0) * 0.34));
+  filter: blur(var(--scroll-blur, 0px)) brightness(calc(1.02 + var(--scroll-filter-opacity, 0) * 0.04)) contrast(calc(1.04 - var(--scroll-filter-opacity, 0) * 0.06));
+  will-change: opacity, filter;
+  transition: opacity 200ms ease-out, filter 200ms ease-out, transform 800ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .bg-video.is-blurred {
-  /* Ambient blur and soft movement past hero */
-  filter: blur(30px) brightness(1.06) contrast(0.98);
-  transform: scale(1.08);
-  opacity: 0.48;
+  transform: scale(1.06);
 }
 
-.video-overlay {
+/* Layer 1: Base translucent warm crème veil (always softly present) */
+.video-overlay,
+.video-overlay-base {
   position: fixed;
   inset: 0;
   width: 100vw;
@@ -133,18 +133,33 @@ svg { display: block; flex-shrink: 0; }
     radial-gradient(ellipse 90% 70% at 50% 50%, rgba(var(--theme-header-rgb), 0.22) 0%, rgba(var(--theme-header-rgb), 0.48) 100%),
     linear-gradient(to bottom, rgba(var(--theme-header-rgb), 0.15) 0%, rgba(var(--theme-header-rgb), 0.40) 100%);
   pointer-events: none;
-  transition: background 1000ms cubic-bezier(0.16, 1, 0.3, 1), opacity 1000ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Lightened crème overlay past hero with delicate royal blue and warm biscuit chromatic glows */
-.video-overlay.is-lightened {
+/* Layer 2: Scrolled color filter overlay - silky smooth continuous opacity fade */
+.video-overlay-color {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  width: 100dvw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 2;
+  pointer-events: none;
+  opacity: var(--scroll-filter-opacity, 0);
+  will-change: opacity;
+  transition: opacity 200ms ease-out;
   background:
-    radial-gradient(ellipse 85% 65% at 50% 25%, rgba(200, 218, 250, 0.22) 0%, transparent 72%),
+    radial-gradient(ellipse 85% 65% at 50% 25%, rgba(195, 215, 250, 0.22) 0%, transparent 72%),
     radial-gradient(ellipse 75% 55% at 85% 80%, rgba(240, 225, 205, 0.25) 0%, transparent 65%),
     linear-gradient(to bottom, rgba(var(--theme-header-rgb), 0.84) 0%, rgba(var(--theme-header-rgb), 0.94) 100%);
 }
 
-/* Deep ambient chromatic color wash for rich atmospheric tone without washing out */
+/* Fallback if CSS variable is not present */
+.video-overlay-color.is-lightened {
+  opacity: var(--scroll-filter-opacity, 1);
+}
+
+/* Layer 3: Ambient chromatic color wash with smooth progressive response */
 .ambient-color-glow {
   position: fixed;
   inset: 0;
@@ -152,19 +167,15 @@ svg { display: block; flex-shrink: 0; }
   width: 100dvw;
   height: 100vh;
   height: 100dvh;
-  z-index: 1;
+  z-index: 2;
   pointer-events: none;
-  opacity: 0.65;
+  opacity: calc(0.55 + (var(--scroll-filter-opacity, 0) * 0.3));
   mix-blend-mode: soft-light;
   background:
     radial-gradient(circle 55vw at 75% 20%, rgba(38, 60, 150, 0.20) 0%, transparent 65%),
     radial-gradient(circle 50vw at 20% 80%, rgba(220, 190, 150, 0.35) 0%, transparent 60%),
     radial-gradient(circle 45vw at 50% 50%, rgba(30, 50, 120, 0.15) 0%, transparent 70%);
-  transition: opacity 1000ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.ambient-color-glow.is-active {
-  opacity: 0.85;
+  transition: opacity 250ms ease-out;
 }
 
 /* ---------- Transparent Frameless Persistent Header (Clinging to red div edges) ---------- */

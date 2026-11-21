@@ -55,10 +55,22 @@ function MainApp() {
 
     lenisRef.current = lenis;
 
-    // Scroll listener for video blur and lightened color effect past hero
+    // Smooth progressive scroll listener for video blur and lightened color effect
+    let lastProgress = -1;
     const handleScroll = ({ scroll }) => {
-      const threshold = typeof window !== 'undefined' ? Math.min(window.innerHeight * 0.25, 180) : 120;
-      setIsVideoBlurred(scroll > threshold);
+      const start = 20;
+      const end = typeof window !== 'undefined' ? Math.max(window.innerHeight * 0.75, 450) : 500;
+      const raw = Math.min(Math.max((scroll - start) / (end - start), 0), 1);
+      // Smooth cubic ease-in-out curve for gentle, natural transition
+      const eased = raw * raw * (3 - 2 * raw);
+
+      if (Math.abs(eased - lastProgress) > 0.005) {
+        lastProgress = eased;
+        document.documentElement.style.setProperty('--scroll-filter-opacity', eased.toFixed(3));
+        document.documentElement.style.setProperty('--scroll-blur', (eased * 26).toFixed(1) + 'px');
+      }
+
+      setIsVideoBlurred(raw > 0.5);
     };
 
     lenis.on('scroll', handleScroll);
@@ -112,6 +124,10 @@ function MainApp() {
       cancelAnimationFrame(rafId);
       lenis.destroy();
       observers.forEach((obs) => obs.disconnect());
+      if (typeof document !== 'undefined') {
+        document.documentElement.style.removeProperty('--scroll-filter-opacity');
+        document.documentElement.style.removeProperty('--scroll-blur');
+      }
     };
   }, []);
 
@@ -155,7 +171,8 @@ function MainApp() {
       >
         <source src="/bgVideoNew.mp4" type="video/mp4" />
       </video>
-      <div className={`video-overlay ${isVideoBlurred ? 'is-lightened' : ''}`} id="videoOverlay" />
+      <div className="video-overlay video-overlay-base" id="videoOverlay" />
+      <div className={`video-overlay-color ${isVideoBlurred ? 'is-lightened' : ''}`} id="videoOverlayColor" />
       <div className={`ambient-color-glow ${isVideoBlurred ? 'is-active' : ''}`} aria-hidden="true" />
 
       {/* Transparent Frameless Persistent Header (Always on Top) */}
