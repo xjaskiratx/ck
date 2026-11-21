@@ -4,7 +4,8 @@ import 'lenis/dist/lenis.css';
 import { CartProvider } from './context/CartContext';
 import Header from './components/Header';
 import HeroSection from './components/HeroSection';
-import BrandMarquee from './components/BrandMarquee';
+import IntroSection from './components/IntroSection';
+import HeroStatsCounter from './components/HeroStatsCounter';
 import BrandsSection from './components/BrandsSection';
 import CatalogueOverlay from './components/CatalogueOverlay';
 import GallerySection from './components/GallerySection';
@@ -33,51 +34,24 @@ function MainApp() {
       localStorage.removeItem('ck_active_theme');
     }
 
-    // Endless looping video fade-out and introductory fade-in controller
-    const vid = bgVidRef.current;
-    let videoRafId;
-    const FADE_DURATION = 2.4; // 2.4s cinematic ease for loop transitions
-
-    const computeLoopFade = () => {
-      if (!vid || !vid.duration || isNaN(vid.duration)) {
-        return 0;
-      }
-      const cur = vid.currentTime;
-      const dur = vid.duration;
-
-      if (cur < FADE_DURATION) {
-        // Introductory seconds of the loop: silky cosine fade-in from 0 to 1
-        const p = Math.max(0, Math.min(1, cur / FADE_DURATION));
-        return 0.5 * (1 - Math.cos(Math.PI * p));
-      } else if (cur > dur - FADE_DURATION) {
-        // Nearing end of loop: silky cosine fade-out from 1 to 0
-        const rem = Math.max(0, dur - cur);
-        const p = Math.max(0, Math.min(1, rem / FADE_DURATION));
-        return 0.5 * (1 - Math.cos(Math.PI * p));
-      } else {
-        return 1.0;
-      }
-    };
-
-    let lastFade = -1;
-    const updateVideoFade = () => {
-      const fade = computeLoopFade();
-      if (Math.abs(fade - lastFade) > 0.001) {
-        lastFade = fade;
-        if (vid) {
-          vid.style.setProperty('--loop-fade-opacity', fade.toFixed(4));
-        }
-      }
-      videoRafId = requestAnimationFrame(updateVideoFade);
-    };
-
-    if (vid) {
-      vid.style.setProperty('--loop-fade-opacity', '0');
-      vid.defaultMuted = true;
-      vid.muted = true;
-      vid.play().catch(() => {});
-      videoRafId = requestAnimationFrame(updateVideoFade);
+    // Ensure background video plays smoothly
+    if (bgVidRef.current) {
+      bgVidRef.current.defaultMuted = true;
+      bgVidRef.current.muted = true;
+      bgVidRef.current.play().catch(() => {});
     }
+
+    // Stop background video when tab is inactive / hidden, resume when active
+    const handleVisibilityChange = () => {
+      const vid = bgVidRef.current;
+      if (!vid) return;
+      if (document.hidden) {
+        vid.pause();
+      } else {
+        vid.play().catch(() => {});
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     // Heavy, gooey smooth scrolling with ease-out momentum
     const lenis = new Lenis({
@@ -111,6 +85,9 @@ function MainApp() {
         document.documentElement.style.setProperty('--scroll-filter-opacity', eased.toFixed(4));
         document.documentElement.style.setProperty('--scroll-blur', (eased * 18).toFixed(1) + 'px');
         document.documentElement.style.setProperty('--scroll-scale', (1 + eased * 0.04).toFixed(4));
+        if (bgVidRef.current) {
+          bgVidRef.current.volume = Math.max(0.15, Math.min(1, 1 - eased * 0.85));
+        }
       }
     };
 
@@ -126,6 +103,7 @@ function MainApp() {
     // Track active section for flush-left tracker
     const sectionIds = [
       'hero',
+      'introduction',
       'brands',
       'catalogue',
       'gallery',
@@ -161,15 +139,44 @@ function MainApp() {
       observers.push(observer);
     });
 
+    // Smooth cosine fade at the loop boundary to prevent video loop jerk
+    let loopRafId = null;
+    const LOOP_FADE = 0.75; // 0.75s cosine fade at end and start of video loop
+
+    const updateLoopFade = () => {
+      const vid = bgVidRef.current;
+      if (vid && vid.duration && !isNaN(vid.duration)) {
+        const cur = vid.currentTime;
+        const dur = vid.duration;
+
+        let fade = 1.0;
+        if (cur < LOOP_FADE) {
+          const p = Math.max(0, Math.min(1, cur / LOOP_FADE));
+          fade = 0.5 * (1 - Math.cos(Math.PI * p));
+        } else if (cur > dur - LOOP_FADE) {
+          const rem = Math.max(0, dur - cur);
+          const p = Math.max(0, Math.min(1, rem / LOOP_FADE));
+          fade = 0.5 * (1 - Math.cos(Math.PI * p));
+        }
+
+        document.documentElement.style.setProperty('--bg-video-loop-fade', fade.toFixed(4));
+      }
+      loopRafId = requestAnimationFrame(updateLoopFade);
+    };
+
+    loopRafId = requestAnimationFrame(updateLoopFade);
+
     return () => {
       cancelAnimationFrame(rafId);
-      if (videoRafId) cancelAnimationFrame(videoRafId);
+      if (loopRafId) cancelAnimationFrame(loopRafId);
       lenis.destroy();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       observers.forEach((obs) => obs.disconnect());
       if (typeof document !== 'undefined') {
         document.documentElement.style.removeProperty('--scroll-filter-opacity');
         document.documentElement.style.removeProperty('--scroll-blur');
         document.documentElement.style.removeProperty('--scroll-scale');
+        document.documentElement.style.removeProperty('--bg-video-loop-fade');
       }
     };
   }, []);
@@ -196,12 +203,12 @@ function MainApp() {
 
   return (
     <>
-      {/* Background Video (Playing introVideo with seamless endless loop fading) */}
+      {/* Ambient Background Video for Landing & Page Flow */}
       <video
         className="bg-video"
         id="bgVideo"
         ref={bgVidRef}
-        src="/introVideo.webm"
+        src="/bgVideoNew.mp4"
         autoPlay
         muted
         loop
@@ -211,30 +218,8 @@ function MainApp() {
           e.currentTarget.muted = true;
           e.currentTarget.play().catch(() => {});
         }}
-        onTimeUpdate={(e) => {
-          const v = e.currentTarget;
-          if (v && v.duration && !isNaN(v.duration)) {
-            const cur = v.currentTime;
-            const dur = v.duration;
-            const FADE_DUR = 2.4;
-            let f = 1.0;
-            if (cur < FADE_DUR) {
-              const p = Math.max(0, Math.min(1, cur / FADE_DUR));
-              f = 0.5 * (1 - Math.cos(Math.PI * p));
-            } else if (cur > dur - FADE_DUR) {
-              const rem = Math.max(0, dur - cur);
-              const p = Math.max(0, Math.min(1, rem / FADE_DUR));
-              f = 0.5 * (1 - Math.cos(Math.PI * p));
-            }
-            v.style.setProperty('--loop-fade-opacity', f.toFixed(4));
-          }
-        }}
-        onEnded={(e) => {
-          e.currentTarget.currentTime = 0;
-          e.currentTarget.play().catch(() => {});
-        }}
       >
-        <source src="/introVideo.webm" type="video/webm" />
+        <source src="/bgVideoNew.mp4" type="video/mp4" />
       </video>
       <div className="video-overlay video-overlay-base" id="videoOverlay" />
       <div className="video-overlay-color" id="videoOverlayColor" />
@@ -254,7 +239,7 @@ function MainApp() {
 
       {/* Continuous Page Document Flow (Continuous scrolling with Lenis) */}
       <div className="page-scroll-wrapper" id="pageScrollWrapper">
-        {/* Section 1: Hero Landing View */}
+        {/* Section 1: Hero Landing View (Home Page) */}
         <section className="hero-landing-section" id="hero">
           <main>
             <HeroSection
@@ -262,8 +247,11 @@ function MainApp() {
               openContact={() => scrollToSection('location')}
             />
           </main>
-          <BrandMarquee />
+          <HeroStatsCounter />
         </section>
+
+        {/* Section 2: Dedicated Introduction Section */}
+        <IntroSection scrollToSection={scrollToSection} />
 
         {/* Section: Brands We Deal In */}
         <BrandsSection />

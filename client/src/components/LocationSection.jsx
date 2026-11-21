@@ -4,7 +4,7 @@ import { useCart } from '../context/CartContext';
 export default function LocationSection() {
   const { setIsCartOpen } = useCart();
 
-  const googleMapsUrl = 'https://maps.google.com/?q=Focal+Point,+Ludhiana,+Punjab+141010,+India';
+  const googleMapsUrl = 'https://www.google.com/maps/search/?api=1&query=30.9009,75.8942+(Chaman+Knitwear+Ltd,+Ludhiana)';
 
   return (
     <section className="location-section-wrap" id="location" aria-label="Location and Contact">
@@ -30,6 +30,45 @@ export default function LocationSection() {
                 allowFullScreen
                 className="location-map-iframe"
               />
+
+              {/* Floating Glyph Icon Button opening Google Maps in a new tab */}
+              <a
+                href={googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="location-map-glyph-btn"
+                aria-label="Open Ludhiana Mill Location in Google Maps (New Tab)"
+                title="Open location in Google Maps (New Tab)"
+              >
+                <span className="location-glyph-pin-wrap" aria-hidden="true">
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    className="location-map-pin-glyph"
+                  >
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+                  </svg>
+                </span>
+                <span className="location-map-glyph-text">Open in Maps</span>
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="location-map-ext-glyph"
+                  aria-hidden="true"
+                >
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                  <polyline points="15 3 21 3 21 9" />
+                  <line x1="10" y1="14" x2="21" y2="3" />
+                </svg>
+              </a>
             </div>
           </div>
 

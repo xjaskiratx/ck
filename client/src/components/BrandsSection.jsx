@@ -7,9 +7,6 @@ export default function BrandsSection() {
       <div className="brands-deal-container">
         {/* Section Header */}
         <div className="brands-deal-header">
-          <div className="brands-deal-eyebrow">
-            <span>PORTFOLIO & PARTNERSHIPS</span>
-          </div>
           <h2 className="brands-deal-title">BRANDS WE DEAL IN</h2>
           <p className="brands-deal-subtitle">
             Trusted manufacturing and wholesale supply partner for leading fashion labels across Men's, Women's, and Kids' apparel.

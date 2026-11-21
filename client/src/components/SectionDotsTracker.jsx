@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 
 const SECTIONS = [
-  { id: 'hero', label: 'Hero' },
+  { id: 'hero', label: 'Home Page' },
+  { id: 'introduction', label: 'Introduction' },
   { id: 'brands', label: 'Brands' },
   { id: 'catalogue', label: 'Catalogue' },
   { id: 'gallery', label: 'Facility' },

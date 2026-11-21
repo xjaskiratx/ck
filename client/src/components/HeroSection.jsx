@@ -4,8 +4,6 @@ export default function HeroSection({ openCatalogue, openContact }) {
   return (
     <section className="hero">
       <div className="copy">
-        <div className="eyebrow">Autumn / Winter '25</div>
-
         <h1>
           <span className="line">
             <span className="l1">A WORLD OF BRANDS</span>
@@ -35,7 +33,7 @@ export default function HeroSection({ openCatalogue, openContact }) {
 
           <a
             href="#contact"
-            className="btn btn-secondary"
+            className="btn btn-primary"
             onClick={(e) => {
               e.preventDefault();
               if (openContact) openContact();

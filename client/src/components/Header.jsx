@@ -3,61 +3,145 @@ import { useCart } from '../context/CartContext';
 import { PRODUCTS, BRANDS } from '../data/products';
 import { BRAND_CATEGORIES } from '../data/brands';
 
+const SEARCH_WORDS = [
+  'Merino Wool Sweaters',
+  '450 GSM Heavy Fleece',
+  'Cashmere Cardigans',
+  'Ribbed Crewneck Knits',
+  'Cotton Jacquard Pullovers',
+  'Oversized Drop-Shoulder Knits',
+  'Waffle Knit Thermal Henleys',
+];
+
+const TRENDING_SEARCHES = [
+  '100% Merino Wool',
+  '450 GSM Heavy Fleece',
+  'Cashmere Cardigans',
+  'Ribbed Crewnecks',
+  'Cotton Jacquards',
+  'Oversized Pullovers',
+];
+
 export default function Header({ scrollToCategory, scrollToSection }) {
   const { cartCount, setIsCartOpen, setSelectedProduct } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
+  // Typewriter state for constant typing and backspacing animation looping across 7 words
+  const [wordIndex, setWordIndex] = useState(0);
+  const [displayText, setDisplayText] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
+
   const searchInputRef = useRef(null);
-  const searchBarRef = useRef(null);
+  const searchContainerRef = useRef(null);
 
-  const handleOpenSearch = () => {
-    setIsSearchOpen(true);
-    setTimeout(() => {
-      searchInputRef.current?.focus();
-    }, 80);
-  };
+  // Constant typing, holding, backspacing, and looping animation
+  useEffect(() => {
+    if (isSearchActive || searchQuery) return; // When search is open/active, pause animation
 
-  const handleCloseSearch = () => {
-    setIsSearchOpen(false);
-    setSearchQuery('');
-  };
+    const fullWord = SEARCH_WORDS[wordIndex];
+    let timer;
 
-  const handleToggleSearch = () => {
-    if (isSearchOpen) {
-      handleCloseSearch();
+    if (!isDeleting) {
+      if (displayText.length < fullWord.length) {
+        // Typing characters one by one
+        timer = setTimeout(() => {
+          setDisplayText(fullWord.slice(0, displayText.length + 1));
+        }, 75);
+      } else {
+        // Full word typed: hold for 1.8 seconds before backspacing
+        timer = setTimeout(() => {
+          setIsDeleting(true);
+        }, 1800);
+      }
     } else {
-      handleOpenSearch();
+      if (displayText.length > 0) {
+        // Backspacing characters one by one
+        timer = setTimeout(() => {
+          setDisplayText(displayText.slice(0, -1));
+        }, 38);
+      } else {
+        // Completed backspacing: pause 300ms then move to next word
+        timer = setTimeout(() => {
+          setIsDeleting(false);
+          setWordIndex((prev) => (prev + 1) % SEARCH_WORDS.length);
+        }, 300);
+      }
     }
-  };
 
-  // Support Escape key to dismiss
+    return () => clearTimeout(timer);
+  }, [displayText, isDeleting, wordIndex, isSearchActive, searchQuery]);
+
+  // Click outside listener to dismiss the expanded dropdown
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (searchContainerRef.current && !searchContainerRef.current.contains(e.target)) {
+        setIsSearchActive(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('touchstart', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+    };
+  }, []);
+
+  // Support Escape key to dismiss active search
   useEffect(() => {
     const handleGlobalKeyDown = (e) => {
-      if (e.key === 'Escape' && isSearchOpen) {
-        handleCloseSearch();
+      if (e.key === 'Escape' && isSearchActive) {
+        setIsSearchActive(false);
+        searchInputRef.current?.blur();
       }
     };
     window.addEventListener('keydown', handleGlobalKeyDown);
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
-  }, [isSearchOpen]);
+  }, [isSearchActive]);
 
   const handleCategoryClick = (e, cat) => {
     e.preventDefault();
     if (scrollToCategory) scrollToCategory(cat);
     setMobileOpen(false);
+    setIsSearchActive(false);
+  };
+
+  const handleCatalogueClick = (e) => {
+    e.preventDefault();
+    if (scrollToSection) scrollToSection('catalogue');
+    setMobileOpen(false);
+    setIsSearchActive(false);
   };
 
   const handleLogoClick = (e) => {
     e.preventDefault();
     if (scrollToSection) scrollToSection('hero');
+    setIsSearchActive(false);
   };
 
   const handleAboutClick = (e) => {
     e.preventDefault();
     if (scrollToSection) scrollToSection('gallery');
     setMobileOpen(false);
+    setIsSearchActive(false);
+  };
+
+  const handleContactClick = (e) => {
+    e.preventDefault();
+    if (scrollToSection) scrollToSection('location');
+    setMobileOpen(false);
+    setIsSearchActive(false);
+  };
+
+  const handleTrendingClick = (term) => {
+    setSearchQuery(term);
+    searchInputRef.current?.focus();
+  };
+
+  const handleCloseSearch = () => {
+    setIsSearchActive(false);
+    setSearchQuery('');
   };
 
   // Filter matching catalogue products & brands
@@ -101,72 +185,14 @@ export default function Header({ scrollToCategory, scrollToSection }) {
   };
 
   return (
-    <header className={`header ${isSearchOpen ? 'search-active' : ''}`} id="header">
-      {/* Blurred masked backdrop */}
+    <header className="header" id="header">
+      {/* Soft feathered backdrop blur */}
       <div className="header-backdrop" aria-hidden="true" />
 
-      {/* Mobile Burger */}
-      <button
-        className="burger"
-        aria-label="Toggle navigation menu"
-        aria-expanded={mobileOpen}
-        onClick={() => setMobileOpen(!mobileOpen)}
-      >
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
-
-      {/* Left side nav: MEN, WOMEN, KIDS, CONTACT, SEARCH */}
-      <nav className={`nav ${mobileOpen ? 'open' : ''}`} id="nav" aria-label="Main">
-        <a href="#men" onClick={(e) => handleCategoryClick(e, 'men')}>
-          MEN
-        </a>
-        <a href="#women" onClick={(e) => handleCategoryClick(e, 'women')}>
-          WOMEN
-        </a>
-        <a href="#kids" onClick={(e) => handleCategoryClick(e, 'kids')}>
-          KIDS
-        </a>
-        <a
-          href="#contact"
-          onClick={(e) => {
-            e.preventDefault();
-            if (scrollToSection) scrollToSection('location');
-            setMobileOpen(false);
-          }}
-        >
-          CONTACT
-        </a>
-
-        {/* Magnifying Glass Search Button with Left Navlinks */}
-        <button
-          type="button"
-          className={`nav-search-btn ${isSearchOpen ? 'is-active' : ''}`}
-          aria-label={isSearchOpen ? 'Close search' : 'Search catalogue & brands'}
-          title={isSearchOpen ? 'Close search' : 'Search catalogue & brands'}
-          onClick={handleToggleSearch}
-        >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-        </button>
-      </nav>
-
-      {/* Brand logo in center - Always in one line - Fades out during search mode */}
+      {/* Brand logo on the LEFT - always on one line */}
       <a
         href="#"
-        className={`logo ${isSearchOpen ? 'logo-hidden' : ''}`}
+        className="logo"
         id="logoLink"
         aria-label="Chaman Knit – Wholesale Fashion"
         onClick={handleLogoClick}
@@ -184,77 +210,117 @@ export default function Header({ scrollToCategory, scrollToSection }) {
         </span>
       </a>
 
-      {/* Center Search Bar Overlay - Fades in cleanly without sliding */}
+      {/* Center Search Bar with constant typing animation & combined unified dropdown */}
       <div
-        className={`navbar-search-bar ${isSearchOpen ? 'is-active' : ''}`}
-        ref={searchBarRef}
+        className={`navbar-search-container ${isSearchActive ? 'is-active' : ''}`}
+        ref={searchContainerRef}
         role="search"
       >
-        <span className="search-bar-icon" aria-hidden="true">
-          <svg
-            width="17"
-            height="17"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-        </span>
+        <div className="navbar-search-panel">
+          <div className="navbar-search-box">
+          <span className="search-bar-icon" aria-hidden="true">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          </span>
 
-        <input
-          ref={searchInputRef}
-          type="text"
-          className="navbar-search-input"
-          placeholder="Search knitwear, GSM, fabrics, brands..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          aria-label="Search wholesale catalogue"
-        />
+          <input
+            ref={searchInputRef}
+            type="text"
+            className="navbar-search-input"
+            value={searchQuery}
+            onFocus={() => setIsSearchActive(true)}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={isSearchActive ? "Search knitwear, GSM, fabrics, brands..." : ""}
+            aria-label="Search wholesale catalogue"
+          />
 
-        {searchQuery && (
-          <button
-            type="button"
-            className="search-clear-query-btn"
-            onClick={() => setSearchQuery('')}
-            aria-label="Clear query text"
-            title="Clear text"
-          >
-            ✕
-          </button>
-        )}
+          {/* Typing and backspacing placeholder animation when inactive & empty */}
+          {!isSearchActive && !searchQuery && (
+            <div
+              className="search-typewriter-text"
+              aria-hidden="true"
+            >
+              <span className="typewriter-prefix">Search</span>
+              <span className="typewriter-quote">"</span>
+              <span className="typewriter-word">{displayText}</span>
+              <span className="typewriter-cursor">|</span>
+              <span className="typewriter-quote">"</span>
+            </div>
+          )}
 
-        {/* Dedicated Cross (X) Close Button to dismiss search bar */}
-        <button
-          type="button"
-          className="search-close-cross-btn"
-          onClick={handleCloseSearch}
-          aria-label="Close search bar"
-          title="Close search (Esc)"
-        >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
+          {searchQuery && (
+            <button
+              type="button"
+              className="search-clear-query-btn"
+              onClick={() => {
+                setSearchQuery('');
+                searchInputRef.current?.focus();
+              }}
+              aria-label="Clear query text"
+              title="Clear text"
+            >
+              ✕
+            </button>
+          )}
 
-        {/* Live Search Results Dropdown */}
-        {isSearchOpen && trimmed.length > 0 && (
+          {isSearchActive && (
+            <button
+              type="button"
+              className="search-close-cross-btn"
+              onClick={handleCloseSearch}
+              aria-label="Close search"
+              title="Close search (Esc)"
+            >
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          )}
+        </div>
+
+        {/* Expanded div below: Trending Searches suggestions & Live Results */}
+        {isSearchActive && (
           <div className="search-results-dropdown" onClick={(e) => e.stopPropagation()}>
-            {hasResults ? (
+            {trimmed.length === 0 ? (
+              /* Suggestions of Trending Searches when active and query is clear */
+              <div className="trending-searches-box">
+                <span className="trending-title">TRENDING SEARCHES</span>
+                <div className="trending-tags-grid">
+                  {TRENDING_SEARCHES.slice(0, 6).map((term) => (
+                    <button
+                      key={term}
+                      type="button"
+                      className="trending-tag-btn"
+                      onClick={() => handleTrendingClick(term)}
+                    >
+                      {term}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : hasResults ? (
+              /* Live Filtered Results for user's query */
               <>
                 {matchingProducts.length > 0 && (
                   <div className="search-dropdown-section">
@@ -304,59 +370,82 @@ export default function Header({ scrollToCategory, scrollToSection }) {
               <div className="search-no-results">
                 <span className="search-no-results-text">No wholesale items matching "{searchQuery}"</span>
                 <span className="search-no-results-hint">
-                  Try searching for Merino, Cashmere, Waffle, Cardigan, or Men/Women.
+                  Try searching for Merino, Cashmere, Waffle, Cardigan, or 450 GSM.
                 </span>
               </div>
             )}
           </div>
         )}
+        </div>
       </div>
 
-      {/* Right side: ABOUT + account + cart */}
-      <div className="tools">
-        <a href="#about" className="nav-link-right" onClick={handleAboutClick}>
-          ABOUT
-        </a>
+      {/* All Navlinks + Tools on the RIGHT */}
+      <div className="header-right-group">
+        <nav className={`nav ${mobileOpen ? 'open' : ''}`} id="nav" aria-label="Main">
+          <a href="#catalogue" onClick={handleCatalogueClick}>
+            CATALOGUE
+          </a>
+          <a href="#contact" onClick={handleContactClick}>
+            CONTACT
+          </a>
+          <a href="#about" onClick={handleAboutClick}>
+            ABOUT
+          </a>
+        </nav>
 
-        <button
-          className="icon-btn"
-          aria-label="Account login"
-          title="Account / Wholesale Portal"
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
+        <div className="tools">
+          <button
+            className="icon-btn"
+            aria-label="Account login"
+            title="Account / Wholesale Portal"
           >
-            <circle cx="12" cy="8" r="4" />
-            <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
-          </svg>
-        </button>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+            >
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
+            </svg>
+          </button>
 
-        <button
-          className="icon-btn"
-          id="cartBtn"
-          aria-label="Shopping bag"
-          title="Wholesale Order Inquiry"
-          onClick={() => setIsCartOpen(true)}
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
+          <button
+            className="icon-btn"
+            id="cartBtn"
+            aria-label="Shopping bag"
+            title="Wholesale Order Inquiry"
+            onClick={() => setIsCartOpen(true)}
           >
-            <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
-            <line x1="3" y1="6" x2="21" y2="6" />
-            <path d="M16 10a4 4 0 01-8 0" />
-          </svg>
-          {cartCount > 0 && <span className="cart-badge pop">{cartCount}</span>}
-        </button>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+            >
+              <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <path d="M16 10a4 4 0 01-8 0" />
+            </svg>
+            {cartCount > 0 && <span className="cart-badge pop">{cartCount}</span>}
+          </button>
+
+          {/* Mobile Burger */}
+          <button
+            className="burger"
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen(!mobileOpen)}
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
       </div>
     </header>
   );

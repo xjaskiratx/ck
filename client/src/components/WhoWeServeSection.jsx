@@ -225,7 +225,6 @@ export default function WhoWeServeSection() {
 
           {/* Right Column: Information about people served */}
           <div className="serve-info-col">
-            <p className="serve-eyebrow">WHO WE SERVE</p>
             <h3 className="serve-main-heading">
               Built for every<br />Garment Business.
             </h3>
