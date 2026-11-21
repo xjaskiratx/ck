@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap');
 
 :root {
   color-scheme: light;
@@ -34,9 +34,11 @@
   /* must match --creme-bg, or the translucent header stays a bright bar */
   --theme-header-rgb: 236, 229, 213;
 
-  --sans: "Space Grotesk", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --serif: "Cormorant Garamond", Georgia, serif;
-  --display: "Cormorant Garamond", Georgia, serif;
+  /* Typography: Inter throughout entire website, Baskerville Old Face for navbar center logo */
+  --font-logo: "Baskerville Old Face", "Baskerville", "Libre Baskerville", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --serif: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --display: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --nav-top: clamp(12px, 1.6vh, 20px);
   --nav-height: clamp(52px, 7vh, 70px);
   --carousel-card-width: clamp(280px, 78vw, 1160px);
@@ -250,8 +252,8 @@ svg { display: block; flex-shrink: 0; }
   justify-content: flex-start;
   gap: clamp(10px, 1.4vw, 22px);
   font-family: var(--sans);
-  font-size: clamp(11.5px, 1.35vh, 13.5px);
-  letter-spacing: clamp(1.8px, 0.22vw, 2.8px);
+  font-size: clamp(13px, 1.55vh, 15.5px);
+  letter-spacing: clamp(1.2px, 0.16vw, 2px);
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -292,7 +294,7 @@ svg { display: block; flex-shrink: 0; }
   text-shadow: none;
 }
 
-/* Brand name in centre */
+/* Brand name in centre - Baskerville Old Face for logo */
 .logo {
   flex: 1 1 auto;
   display: flex;
@@ -347,10 +349,10 @@ svg { display: block; flex-shrink: 0; }
 
 .logo b {
   display: block;
-  font-family: var(--sans);
+  font-family: var(--font-logo);
   font-weight: 700;
   font-size: clamp(20px, 3.2vh, 32px);
-  letter-spacing: clamp(2.2px, 0.32vw, 3.8px);
+  letter-spacing: clamp(1px, 0.2vw, 2.5px);
   text-transform: uppercase;
   color: var(--blue-deep);
   text-shadow: none;
@@ -361,10 +363,10 @@ svg { display: block; flex-shrink: 0; }
   align-items: center;
   gap: clamp(6px, 0.8vw, 10px);
   margin-top: 3px;
-  font-family: var(--sans);
+  font-family: var(--font-logo);
   font-weight: 600;
-  font-size: clamp(8px, 1.05vh, 10.5px);
-  letter-spacing: clamp(2.5px, 0.35vw, 4.2px);
+  font-size: clamp(8.5px, 1.1vh, 11px);
+  letter-spacing: clamp(2px, 0.28vw, 3.5px);
   text-transform: uppercase;
   color: var(--blue-muted);
   text-shadow: none;
@@ -392,9 +394,9 @@ svg { display: block; flex-shrink: 0; }
 
 .nav-link-right {
   font-family: var(--sans);
-  font-size: clamp(11.5px, 1.35vh, 13.5px);
+  font-size: clamp(13px, 1.55vh, 15.5px);
   font-weight: 600;
-  letter-spacing: clamp(1.8px, 0.22vw, 2.8px);
+  letter-spacing: clamp(1.2px, 0.16vw, 2px);
   text-transform: uppercase;
   color: var(--blue-primary);
   text-shadow: none;
@@ -3376,10 +3378,12 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   background: var(--creme-footer);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border-top: 1px solid var(--blue-border);
+  border-top: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black clamp(55px, 8vh, 95px), black 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black clamp(55px, 8vh, 95px), black 100%);
   z-index: 35;
-  padding-top: clamp(60px, 8vh, 88px);
-  padding-bottom: clamp(36px, 5vh, 52px);
+  padding-top: clamp(80px, 10vh, 115px);
+  padding-bottom: clamp(40px, 5.5vh, 56px);
   box-sizing: border-box;
   color: var(--blue-primary);
 }
@@ -3406,12 +3410,12 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 
 .footer-col-title {
   font-family: var(--sans);
-  font-size: 11px;
+  font-size: clamp(12.5px, 1.4vh, 14px);
   font-weight: 700;
-  letter-spacing: 1.6px;
+  letter-spacing: 1.8px;
   text-transform: uppercase;
   color: var(--blue-vibrant);
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
 .footer-links-list {
@@ -3420,13 +3424,13 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .footer-links-list a,
 .footer-link-btn {
   font-family: var(--sans);
-  font-size: 13.5px;
+  font-size: clamp(15px, 1.65vh, 16.5px);
   color: var(--blue-muted);
   text-decoration: none;
   transition: color 0.22s ease, transform 0.22s ease;
@@ -3436,13 +3440,13 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   padding: 0;
   text-align: left;
   display: inline-block;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .footer-links-list a:hover,
 .footer-link-btn:hover {
   color: var(--blue-deep);
-  transform: translateX(2px);
+  transform: translateX(3px);
 }
 
 .footer-bottom-row {
@@ -3450,8 +3454,8 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   align-items: center;
   justify-content: space-between;
   border-top: 1px solid rgba(var(--blue-rgb), 0.12);
-  margin-top: clamp(48px, 6.5vh, 68px);
-  padding-top: clamp(26px, 3.5vh, 36px);
+  margin-top: clamp(52px, 7vh, 72px);
+  padding-top: clamp(28px, 3.8vh, 38px);
   gap: 20px;
 }
 
@@ -3467,8 +3471,8 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 }
 
 .footer-logo-img {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   aspect-ratio: 338 / 321;
   object-fit: contain;
   flex-shrink: 0;
@@ -3483,12 +3487,12 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 .footer-brand-meta {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .footer-business-name {
   font-family: var(--sans);
-  font-size: 14.5px;
+  font-size: clamp(15.5px, 1.75vh, 17.5px);
   font-weight: 700;
   color: var(--blue-deep);
   letter-spacing: 0.5px;
@@ -3496,7 +3500,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 
 .footer-copyright {
   font-family: var(--sans);
-  font-size: 12px;
+  font-size: clamp(13px, 1.4vh, 14px);
   color: var(--blue-muted);
 }
 
@@ -3508,8 +3512,8 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 }
 
 .footer-social-btn {
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   border: 1px solid rgba(var(--blue-rgb), 0.18);
   background: rgba(var(--blue-rgb), 0.05);
@@ -3534,7 +3538,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   align-items: center;
   gap: 6px;
   font-family: var(--sans);
-  font-size: 13px;
+  font-size: clamp(13.5px, 1.5vh, 15px);
 }
 
 .footer-dev-label {
