@@ -112,9 +112,10 @@ svg { display: block; flex-shrink: 0; }
   pointer-events: none;
   transform-origin: center;
   transform: scale(var(--scroll-scale, 1));
-  opacity: calc(0.82 - (var(--scroll-filter-opacity, 0) * 0.30));
+  opacity: calc((0.82 - (var(--scroll-filter-opacity, 0) * 0.30)) * var(--loop-fade-opacity, 0));
   filter: blur(var(--scroll-blur, 0px)) brightness(calc(1.02 + var(--scroll-filter-opacity, 0) * 0.04)) contrast(calc(1.04 - var(--scroll-filter-opacity, 0) * 0.06));
   will-change: opacity, filter, transform;
+  transition: opacity 120ms linear;
 }
 
 /* Layer 1: Base translucent warm crème veil (always softly present) */
@@ -211,15 +212,13 @@ svg { display: block; flex-shrink: 0; }
   z-index: 1;
 }
 
-/* Left side of navbar: MEN, WOMEN, KIDS, CONTACT */
+/* Left side of navbar: MEN, WOMEN, KIDS, CONTACT, SEARCH */
 .nav {
-  flex: 0 0 32dvw;
-  width: 32dvw;
-  max-width: 35dvw;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: clamp(10px, 1.4vw, 22px);
+  gap: clamp(8px, 1.2vw, 18px);
   font-family: var(--sans);
   font-size: clamp(13px, 1.55vh, 15.5px);
   letter-spacing: clamp(1.2px, 0.16vw, 2px);
@@ -263,7 +262,34 @@ svg { display: block; flex-shrink: 0; }
   text-shadow: 0 0 12px rgba(246, 241, 230, 0.45);
 }
 
-/* Brand name in centre - Baskerville Old Face for logo */
+/* Magnifying Glass Search Button in Left Nav */
+.nav-search-btn {
+  width: clamp(32px, 4.2vh, 38px);
+  height: clamp(32px, 4.2vh, 38px);
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--paper);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  margin-left: 2px;
+  transition: transform 250ms ease, background 250ms ease, color 250ms ease;
+  flex-shrink: 0;
+}
+
+.nav-search-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  transform: scale(1.1);
+}
+
+.nav-search-btn.is-active {
+  background: rgba(255, 255, 255, 0.20);
+  color: #ffffff;
+}
+
+/* Brand name in centre - ALWAYS strictly on one line - Baskerville Old Face for logo */
 .logo {
   flex: 1 1 auto;
   display: flex;
@@ -273,16 +299,17 @@ svg { display: block; flex-shrink: 0; }
   line-height: 1;
   position: relative;
   text-decoration: none;
-  transition: opacity 350ms cubic-bezier(0.16, 1, 0.3, 1),
-              transform 350ms cubic-bezier(0.16, 1, 0.3, 1),
-              filter 350ms ease;
+  white-space: nowrap;
+  transition: opacity 300ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
+              filter 300ms ease;
 }
 
 /* Smooth fade-out of main logo when search bar is activated */
 .logo.logo-hidden {
   opacity: 0;
   pointer-events: none;
-  transform: scale(0.94);
+  transform: scale(0.96);
   filter: blur(4px);
 }
 
@@ -300,13 +327,16 @@ svg { display: block; flex-shrink: 0; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(10px, 1.1vw, 15px);
+  gap: clamp(8px, 1vw, 14px);
   text-decoration: none;
+  white-space: nowrap;
+  flex-direction: row;
+  flex-wrap: nowrap;
 }
 
 .logo-mark-img {
   width: auto;
-  height: clamp(34px, 4.8vh, 46px);
+  height: clamp(28px, 4vh, 38px);
   aspect-ratio: 338 / 321;
   object-fit: contain;
   flex-shrink: 0;
@@ -319,56 +349,50 @@ svg { display: block; flex-shrink: 0; }
   filter: brightness(0) invert(1) drop-shadow(0 4px 12px rgba(246, 241, 230, 0.45));
 }
 
-.logo-text-col {
-  display: flex;
-  flex-direction: column;
+.logo-text-group {
+  display: inline-flex;
   align-items: center;
-  text-align: center;
+  white-space: nowrap;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: clamp(8px, 0.9vw, 12px);
   line-height: 1;
 }
 
 .logo b {
-  display: block;
+  display: inline-block;
   font-family: var(--font-logo);
   font-weight: 700;
-  font-size: clamp(20px, 3.2vh, 32px);
-  letter-spacing: clamp(1px, 0.2vw, 2.5px);
+  font-size: clamp(16px, 2.3vh, 25px);
+  letter-spacing: clamp(1px, 0.16vw, 2.2px);
   text-transform: uppercase;
   color: var(--paper);
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
 }
 
-.logo span {
-  display: flex;
+.logo-subtext {
+  display: inline-flex;
   align-items: center;
-  gap: clamp(6px, 0.8vw, 10px);
-  margin-top: 3px;
   font-family: var(--font-logo);
-  font-weight: 600;
+  font-weight: 500;
   font-size: clamp(8.5px, 1.1vh, 11px);
-  letter-spacing: clamp(2px, 0.28vw, 3.5px);
+  letter-spacing: clamp(1.6px, 0.22vw, 2.8px);
   text-transform: uppercase;
   color: rgba(246, 241, 230, 0.75);
-  text-shadow: none;
-  width: 100%;
-}
-
-.logo span::before, .logo span::after {
-  content: "";
-  height: 1px;
-  background: rgba(246, 241, 230, 0.25);
-  flex: 1;
+  white-space: nowrap;
+  padding-left: clamp(8px, 0.9vw, 12px);
+  border-left: 1px solid rgba(246, 241, 230, 0.28);
+  height: clamp(13px, 1.7vh, 17px);
 }
 
 /* Right side of navbar: ABOUT link + account + cart */
 .tools {
-  flex: 0 0 32dvw;
-  width: 32dvw;
-  max-width: 35dvw;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: clamp(12px, 1.6vw, 24px);
+  gap: clamp(12px, 1.6vw, 22px);
   flex-shrink: 0;
 }
 
@@ -415,7 +439,7 @@ svg { display: block; flex-shrink: 0; }
   color: var(--paper);
   filter: none;
   transform-origin: center;
-  transition: transform 550ms cubic-bezier(0.25, 1, 0.5, 1), background 300ms ease, color 300ms ease;
+  transition: transform 300ms ease, background 300ms ease, color 300ms ease;
   flex-shrink: 0;
 }
 
@@ -425,56 +449,28 @@ svg { display: block; flex-shrink: 0; }
   transform: scale(1.1);
 }
 
-/* Fixed footprint slot in .tools so neighboring icons never shift during slide */
-.search-btn-slot {
-  position: relative;
-  width: clamp(34px, 4.4vh, 42px);
-  height: clamp(34px, 4.4vh, 42px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-/* Sliding Magnifying Glass Button */
-.search-trigger-btn {
-  position: relative;
-  z-index: 25;
-  color: var(--paper);
-  will-change: transform;
-  transition: transform 450ms cubic-bezier(0.16, 1, 0.3, 1),
-              background 250ms ease,
-              color 250ms ease;
-}
-
-.search-trigger-btn.is-slid {
-  color: var(--paper);
-  background: transparent !important;
-  transform-origin: center;
-}
-
-/* ---------- Center Search Bar & Dropdown Overlay ---------- */
+/* ---------- Center Search Bar Overlay - Fades in cleanly without sliding ---------- */
 .navbar-search-bar {
   position: absolute;
   left: 50%;
   top: 50%;
-  transform: translate(-50%, -50%) scale(0.95);
-  width: clamp(290px, 36vw, 540px);
+  transform: translate(-50%, -50%) scale(0.96);
+  width: clamp(280px, 38vw, 540px);
   height: clamp(38px, 4.8vh, 46px);
   display: flex;
   align-items: center;
-  background: rgba(10, 18, 42, 0.94);
+  background: rgba(10, 18, 42, 0.95);
   backdrop-filter: blur(28px);
   -webkit-backdrop-filter: blur(28px);
   border: 1.5px solid rgba(246, 241, 230, 0.25);
   border-radius: 9999px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
   z-index: 20;
-  padding: 0 6px 0 0;
+  padding: 0 8px 0 14px;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 350ms cubic-bezier(0.16, 1, 0.3, 1),
-              transform 420ms cubic-bezier(0.16, 1, 0.3, 1),
+  transition: opacity 300ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
               border-color 250ms ease,
               box-shadow 250ms ease;
 }
@@ -487,12 +483,12 @@ svg { display: block; flex-shrink: 0; }
   box-shadow: 0 10px 36px rgba(0, 0, 0, 0.5);
 }
 
-/* Target anchor slot where the sliding magnifying glass icon docks */
-.search-target-slot {
-  width: clamp(34px, 4.4vh, 42px);
-  height: clamp(34px, 4.4vh, 42px);
+.search-bar-icon {
+  display: grid;
+  place-items: center;
+  color: rgba(246, 241, 230, 0.75);
+  margin-right: 6px;
   flex-shrink: 0;
-  margin-left: 2px;
 }
 
 .navbar-search-input {
@@ -3375,10 +3371,11 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 
 @media (max-width: 520px) {
   .header { height: 81px; min-height: 72px; padding: 0 12px; }
-  .logo-mark-img { height: 26px; }
-  .logo-lockup { gap: 8px; }
-  .logo b { font-size: 18px; letter-spacing: 1.8px; }
-  .logo span { font-size: 7px; letter-spacing: 1.5px; }
+  .logo-mark-img { height: 24px; }
+  .logo-lockup { gap: 6px; white-space: nowrap; }
+  .logo-text-group { gap: 6px; white-space: nowrap; }
+  .logo b { font-size: clamp(13px, 3.4vw, 17px); letter-spacing: 1.2px; white-space: nowrap; }
+  .logo-subtext { font-size: clamp(7px, 1.8vw, 9px); letter-spacing: 1.2px; white-space: nowrap; padding-left: 6px; }
   .tools { gap: 4px; }
   .icon-btn { width: 34px; height: 34px; }
   .icon-btn svg { width: 20px; height: 20px; }
@@ -3402,8 +3399,8 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 @media (max-height: 620px) {
   .header { height: 69px; min-height: 63px; }
   .logo-mark-img { height: 24px; }
-  .logo b { font-size: 18px; }
-  .logo span { display: none; }
+  .logo b { font-size: 17px; white-space: nowrap; }
+  .logo-subtext { display: none; }
   .nav { font-size: 11px; }
   .nav-link-right { font-size: 11px; }
   .copy { padding: 4px 16px; }

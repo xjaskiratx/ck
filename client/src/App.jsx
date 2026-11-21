@@ -33,11 +33,50 @@ function MainApp() {
       localStorage.removeItem('ck_active_theme');
     }
 
-    // Ensure background video plays smoothly
-    if (bgVidRef.current) {
-      bgVidRef.current.defaultMuted = true;
-      bgVidRef.current.muted = true;
-      bgVidRef.current.play().catch(() => {});
+    // Endless looping video fade-out and introductory fade-in controller
+    const vid = bgVidRef.current;
+    let videoRafId;
+    const FADE_DURATION = 2.4; // 2.4s cinematic ease for loop transitions
+
+    const computeLoopFade = () => {
+      if (!vid || !vid.duration || isNaN(vid.duration)) {
+        return 0;
+      }
+      const cur = vid.currentTime;
+      const dur = vid.duration;
+
+      if (cur < FADE_DURATION) {
+        // Introductory seconds of the loop: silky cosine fade-in from 0 to 1
+        const p = Math.max(0, Math.min(1, cur / FADE_DURATION));
+        return 0.5 * (1 - Math.cos(Math.PI * p));
+      } else if (cur > dur - FADE_DURATION) {
+        // Nearing end of loop: silky cosine fade-out from 1 to 0
+        const rem = Math.max(0, dur - cur);
+        const p = Math.max(0, Math.min(1, rem / FADE_DURATION));
+        return 0.5 * (1 - Math.cos(Math.PI * p));
+      } else {
+        return 1.0;
+      }
+    };
+
+    let lastFade = -1;
+    const updateVideoFade = () => {
+      const fade = computeLoopFade();
+      if (Math.abs(fade - lastFade) > 0.001) {
+        lastFade = fade;
+        if (vid) {
+          vid.style.setProperty('--loop-fade-opacity', fade.toFixed(4));
+        }
+      }
+      videoRafId = requestAnimationFrame(updateVideoFade);
+    };
+
+    if (vid) {
+      vid.style.setProperty('--loop-fade-opacity', '0');
+      vid.defaultMuted = true;
+      vid.muted = true;
+      vid.play().catch(() => {});
+      videoRafId = requestAnimationFrame(updateVideoFade);
     }
 
     // Heavy, gooey smooth scrolling with ease-out momentum
@@ -124,6 +163,7 @@ function MainApp() {
 
     return () => {
       cancelAnimationFrame(rafId);
+      if (videoRafId) cancelAnimationFrame(videoRafId);
       lenis.destroy();
       observers.forEach((obs) => obs.disconnect());
       if (typeof document !== 'undefined') {
@@ -156,12 +196,12 @@ function MainApp() {
 
   return (
     <>
-      {/* Background Video (Seamless fade-in blur with lightened color effect on scroll past hero) */}
+      {/* Background Video (Playing introVideo with seamless endless loop fading) */}
       <video
         className="bg-video"
         id="bgVideo"
         ref={bgVidRef}
-        src="/bgVideoNew.mp4"
+        src="/introVideo.webm"
         autoPlay
         muted
         loop
@@ -171,8 +211,30 @@ function MainApp() {
           e.currentTarget.muted = true;
           e.currentTarget.play().catch(() => {});
         }}
+        onTimeUpdate={(e) => {
+          const v = e.currentTarget;
+          if (v && v.duration && !isNaN(v.duration)) {
+            const cur = v.currentTime;
+            const dur = v.duration;
+            const FADE_DUR = 2.4;
+            let f = 1.0;
+            if (cur < FADE_DUR) {
+              const p = Math.max(0, Math.min(1, cur / FADE_DUR));
+              f = 0.5 * (1 - Math.cos(Math.PI * p));
+            } else if (cur > dur - FADE_DUR) {
+              const rem = Math.max(0, dur - cur);
+              const p = Math.max(0, Math.min(1, rem / FADE_DUR));
+              f = 0.5 * (1 - Math.cos(Math.PI * p));
+            }
+            v.style.setProperty('--loop-fade-opacity', f.toFixed(4));
+          }
+        }}
+        onEnded={(e) => {
+          e.currentTarget.currentTime = 0;
+          e.currentTarget.play().catch(() => {});
+        }}
       >
-        <source src="/bgVideoNew.mp4" type="video/mp4" />
+        <source src="/introVideo.webm" type="video/webm" />
       </video>
       <div className="video-overlay video-overlay-base" id="videoOverlay" />
       <div className="video-overlay-color" id="videoOverlayColor" />

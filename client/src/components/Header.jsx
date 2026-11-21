@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useCart } from '../context/CartContext';
 import { PRODUCTS, BRANDS } from '../data/products';
 import { BRAND_CATEGORIES } from '../data/brands';
@@ -8,50 +8,29 @@ export default function Header({ scrollToCategory, scrollToSection }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [slideOffset, setSlideOffset] = useState(0);
 
-  const toolsBtnSlotRef = useRef(null);
-  const toolsSearchBtnRef = useRef(null);
-  const searchTargetAnchorRef = useRef(null);
   const searchInputRef = useRef(null);
   const searchBarRef = useRef(null);
 
-  const updateSlideOffset = useCallback(() => {
-    if (toolsBtnSlotRef.current && searchTargetAnchorRef.current) {
-      const slotRect = toolsBtnSlotRef.current.getBoundingClientRect();
-      const targetRect = searchTargetAnchorRef.current.getBoundingClientRect();
-      const deltaX = targetRect.left - slotRect.left;
-      setSlideOffset(deltaX);
-    }
-  }, []);
-
   const handleOpenSearch = () => {
-    if (isSearchOpen) {
-      searchInputRef.current?.focus();
-      return;
-    }
-    updateSlideOffset();
     setIsSearchOpen(true);
     setTimeout(() => {
       searchInputRef.current?.focus();
-    }, 150);
+    }, 80);
   };
 
   const handleCloseSearch = () => {
     setIsSearchOpen(false);
-    setSlideOffset(0);
     setSearchQuery('');
   };
 
-  // Recalculate slide offset on window resize if open
-  useEffect(() => {
-    if (!isSearchOpen) return;
-    const handleResize = () => {
-      updateSlideOffset();
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, [isSearchOpen, updateSlideOffset]);
+  const handleToggleSearch = () => {
+    if (isSearchOpen) {
+      handleCloseSearch();
+    } else {
+      handleOpenSearch();
+    }
+  };
 
   // Support Escape key to dismiss
   useEffect(() => {
@@ -138,7 +117,7 @@ export default function Header({ scrollToCategory, scrollToSection }) {
         <span></span>
       </button>
 
-      {/* Left side nav: MEN, WOMEN, KIDS, CONTACT */}
+      {/* Left side nav: MEN, WOMEN, KIDS, CONTACT, SEARCH */}
       <nav className={`nav ${mobileOpen ? 'open' : ''}`} id="nav" aria-label="Main">
         <a href="#men" onClick={(e) => handleCategoryClick(e, 'men')}>
           MEN
@@ -159,9 +138,32 @@ export default function Header({ scrollToCategory, scrollToSection }) {
         >
           CONTACT
         </a>
+
+        {/* Magnifying Glass Search Button with Left Navlinks */}
+        <button
+          type="button"
+          className={`nav-search-btn ${isSearchOpen ? 'is-active' : ''}`}
+          aria-label={isSearchOpen ? 'Close search' : 'Search catalogue & brands'}
+          title={isSearchOpen ? 'Close search' : 'Search catalogue & brands'}
+          onClick={handleToggleSearch}
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </button>
       </nav>
 
-      {/* Brand logo in center - Fades out during search mode */}
+      {/* Brand logo in center - Always in one line - Fades out during search mode */}
       <a
         href="#"
         className={`logo ${isSearchOpen ? 'logo-hidden' : ''}`}
@@ -175,21 +177,34 @@ export default function Header({ scrollToCategory, scrollToSection }) {
             alt="CK Logo"
             className="logo-mark-img"
           />
-          <span className="logo-text-col">
+          <span className="logo-text-group">
             <b>CHAMAN KNIT</b>
-            <span>WHOLESALE FASHION</span>
+            <span className="logo-subtext">WHOLESALE FASHION</span>
           </span>
         </span>
       </a>
 
-      {/* Center Search Bar Overlay */}
+      {/* Center Search Bar Overlay - Fades in cleanly without sliding */}
       <div
         className={`navbar-search-bar ${isSearchOpen ? 'is-active' : ''}`}
         ref={searchBarRef}
         role="search"
       >
-        {/* Docking anchor slot where the sliding magnifying glass lands */}
-        <div className="search-target-slot" ref={searchTargetAnchorRef} />
+        <span className="search-bar-icon" aria-hidden="true">
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </span>
 
         <input
           ref={searchInputRef}
@@ -297,43 +312,11 @@ export default function Header({ scrollToCategory, scrollToSection }) {
         )}
       </div>
 
-      {/* Right side: ABOUT + Search + account + cart */}
+      {/* Right side: ABOUT + account + cart */}
       <div className="tools">
         <a href="#about" className="nav-link-right" onClick={handleAboutClick}>
           ABOUT
         </a>
-
-        {/* Magnifying Glass Search Button in .tools (slides left-centrish when clicked) */}
-        <div className="search-btn-slot" ref={toolsBtnSlotRef}>
-          <button
-            ref={toolsSearchBtnRef}
-            className={`icon-btn search-trigger-btn ${isSearchOpen ? 'is-slid' : ''}`}
-            aria-label={isSearchOpen ? 'Search active' : 'Search catalogue & brands'}
-            title={isSearchOpen ? 'Search active' : 'Search catalogue & brands'}
-            onClick={handleOpenSearch}
-            style={
-              slideOffset
-                ? {
-                    transform: `translate3d(${slideOffset}px, 0, 0)`,
-                  }
-                : undefined
-            }
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-          </button>
-        </div>
 
         <button
           className="icon-btn"
