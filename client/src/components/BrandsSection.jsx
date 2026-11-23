@@ -1,5 +1,79 @@
-import React from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { BRAND_CATEGORIES } from '../data/brands';
+
+function BrandCategoryRow({ cat }) {
+  const viewportRef = useRef(null);
+  const trackRef = useRef(null);
+  const [maxScroll, setMaxScroll] = useState(0);
+
+  useEffect(() => {
+    const updateScroll = () => {
+      if (trackRef.current && viewportRef.current) {
+        const overflow = trackRef.current.scrollWidth - viewportRef.current.clientWidth;
+        setMaxScroll(Math.max(0, overflow));
+      }
+    };
+
+    updateScroll();
+    window.addEventListener('resize', updateScroll);
+    const timer = setTimeout(updateScroll, 500);
+    return () => {
+      window.removeEventListener('resize', updateScroll);
+      clearTimeout(timer);
+    };
+  }, [cat]);
+
+  // Constant linear speed across all rows regardless of item count:
+  // Active scroll is 84% of cycle (8% to 92%). For a constant linear speed of ~25 px/s:
+  // duration = maxScroll / (0.84 * 25) ≈ maxScroll / 21
+  const SPEED_FACTOR = 21;
+  const scrollDurationSec = maxScroll > 0 ? Math.max(12, Math.round(maxScroll / SPEED_FACTOR)) : 24;
+
+  return (
+    <div className="brand-deal-row" id={`brands-${cat.id}`}>
+      {/* Static Category Heading on Flush Left */}
+      <div className="brand-deal-category-col">
+        <h3 className="brand-deal-category-name">{cat.title}</h3>
+      </div>
+
+      {/* Ping-Pong Carousel Viewport */}
+      <div
+        className="brand-deal-carousel-viewport"
+        ref={viewportRef}
+        aria-label={`${cat.title} Brands Carousel`}
+      >
+        <div
+          ref={trackRef}
+          className={`brand-deal-carousel-track brand-deal-track-${cat.id}`}
+          style={{
+            '--scroll-end': `-${maxScroll}px`,
+            animationDuration: `${scrollDurationSec}s`
+          }}
+        >
+          {cat.brands.map((brand) => (
+            <div
+              key={`${cat.id}-${brand.name}`}
+              className="brand-deal-card"
+              title={brand.name}
+            >
+              <img
+                src={brand.logo}
+                alt={brand.name}
+                className="brand-deal-logo"
+                loading="lazy"
+              />
+            </div>
+          ))}
+
+          {/* Ending Tile: & many more... */}
+          <div className="brand-deal-card brand-deal-more-card" title="And many more wholesale brands">
+            <span className="brand-deal-more-text">&amp; many more...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function BrandsSection() {
   return (
@@ -13,44 +87,11 @@ export default function BrandsSection() {
           </p>
         </div>
 
-        {/* 3 Endlessly Looping Category Rows */}
+        {/* 3 Scrolling Category Rows */}
         <div className="brands-deal-rows">
-          {BRAND_CATEGORIES.map((cat) => {
-            // Duplicate brands for seamless 50% infinite translation
-            const duplicatedBrands = [...cat.brands, ...cat.brands, ...cat.brands];
-
-            return (
-              <div key={cat.id} className="brand-deal-row" id={`brands-${cat.id}`}>
-                {/* Static Category Heading on Flush Left */}
-                <div className="brand-deal-category-col">
-                  <h3 className="brand-deal-category-name">{cat.title}</h3>
-                </div>
-
-                {/* Right-to-Left Infinite Scrolling Carousel */}
-                <div className="brand-deal-carousel-viewport" aria-label={`${cat.title} Brands Carousel`}>
-                  <div
-                    className={`brand-deal-carousel-track brand-deal-track-${cat.id}`}
-                    style={{ animationDuration: cat.duration }}
-                  >
-                    {duplicatedBrands.map((brand, idx) => (
-                      <div
-                        key={`${cat.id}-${brand.name}-${idx}`}
-                        className="brand-deal-card"
-                        title={brand.name}
-                      >
-                        <img
-                          src={brand.logo}
-                          alt={brand.name}
-                          className="brand-deal-logo"
-                          loading="lazy"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+          {BRAND_CATEGORIES.map((cat) => (
+            <BrandCategoryRow key={cat.id} cat={cat} />
+          ))}
         </div>
       </div>
     </section>
