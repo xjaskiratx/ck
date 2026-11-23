@@ -4,6 +4,7 @@ import 'lenis/dist/lenis.css';
 import { CartProvider } from './context/CartContext';
 import Header from './components/Header';
 import HeroSection from './components/HeroSection';
+import HotDealsTrendingSection from './components/HotDealsTrendingSection';
 import IntroSection from './components/IntroSection';
 import HeroStatsCounter from './components/HeroStatsCounter';
 import BrandsSection from './components/BrandsSection';
@@ -239,7 +240,8 @@ function MainApp() {
 
       {/* Continuous Page Document Flow (Continuous scrolling with Lenis) */}
       <div className="page-scroll-wrapper" id="pageScrollWrapper">
-        {/* Section 1: Hero Landing View (Home Page) */}
+        {/* Section 1: Hero Landing View (Home Page) - Commented Out */}
+        {/*
         <section className="hero-landing-section" id="hero">
           <main>
             <HeroSection
@@ -249,6 +251,10 @@ function MainApp() {
           </main>
           <HeroStatsCounter />
         </section>
+        */}
+
+        {/* Section 1: Hot Deals and Trending Now */}
+        <HotDealsTrendingSection />
 
         {/* Section 2: Dedicated Introduction Section */}
         <IntroSection scrollToSection={scrollToSection} />
