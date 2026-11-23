@@ -4,7 +4,7 @@ export const BRAND_CATEGORIES = [
     number: '01',
     title: 'MEN',
     count: '9 Brands',
-    duration: '28s',
+    duration: '32s',
     brands: [
       { name: 'Bastion', logo: '/men-brands/bastion.webp' },
       { name: 'Black Beans', logo: '/men-brands/black-beans.webp' },
@@ -39,7 +39,7 @@ export const BRAND_CATEGORIES = [
     number: '03',
     title: 'KIDS',
     count: '8 Brands',
-    duration: '26s',
+    duration: '32s',
     brands: [
       { name: 'Dua', logo: '/kids-brands/dua.webp' },
       { name: 'Fresh Sports', logo: '/kids-brands/fresh-sports.webp' },
