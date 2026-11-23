@@ -1,8 +1,9 @@
 import React from 'react';
 import { useCart } from '../context/CartContext';
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, priceLabel }) {
   const { setSelectedProduct } = useCart();
+  const effectivePrice = priceLabel || product?.priceLabel;
 
   const handleOpenDetails = (e) => {
     e.stopPropagation();
@@ -12,7 +13,10 @@ export default function ProductCard({ product }) {
   return (
     <article className="product-card">
       <div className="card-img-wrap" onClick={handleOpenDetails}>
-        <img src={product.img} alt={product.title} loading="lazy" />
+        <img src={product.img} alt={product.title} loading="lazy" draggable="false" />
+        {effectivePrice && (
+          <span className="card-price-badge">{effectivePrice}</span>
+        )}
       </div>
 
       <div className="card-body">
@@ -25,7 +29,7 @@ export default function ProductCard({ product }) {
             onClick={handleOpenDetails}
             aria-label={`View wholesale details for ${product.title}`}
           >
-            WHOLESALE DETAILS
+            Wholesale Details
           </button>
         </div>
       </div>
