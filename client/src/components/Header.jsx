@@ -144,6 +144,15 @@ export default function Header({ scrollToCategory, scrollToSection }) {
     setSearchQuery('');
   };
 
+  const handleUniversalCrossClick = () => {
+    if (searchQuery) {
+      setSearchQuery('');
+      searchInputRef.current?.focus();
+    } else {
+      handleCloseSearch();
+    }
+  };
+
   // Filter matching catalogue products & brands
   const trimmed = searchQuery.trim().toLowerCase();
 
@@ -259,123 +268,111 @@ export default function Header({ scrollToCategory, scrollToSection }) {
             </div>
           )}
 
-          {searchQuery && (
-            <button
-              type="button"
-              className="search-clear-query-btn"
-              onClick={() => {
-                setSearchQuery('');
-                searchInputRef.current?.focus();
-              }}
-              aria-label="Clear query text"
-              title="Clear text"
+          <button
+            type="button"
+            className={`search-close-cross-btn ${isSearchActive || searchQuery ? 'is-visible' : ''}`}
+            onClick={handleUniversalCrossClick}
+            aria-label={searchQuery ? 'Clear search text' : 'Close search'}
+            title={searchQuery ? 'Clear search text' : 'Close search (Esc)'}
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             >
-              ✕
-            </button>
-          )}
-
-          {isSearchActive && (
-            <button
-              type="button"
-              className="search-close-cross-btn"
-              onClick={handleCloseSearch}
-              aria-label="Close search"
-              title="Close search (Esc)"
-            >
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
-          )}
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
         </div>
 
-        {/* Expanded div below: Trending Searches suggestions & Live Results */}
-        {isSearchActive && (
-          <div className="search-results-dropdown" onClick={(e) => e.stopPropagation()}>
-            {trimmed.length === 0 ? (
-              /* Suggestions of Trending Searches when active and query is clear */
-              <div className="trending-searches-box">
-                <span className="trending-title">TRENDING SEARCHES</span>
-                <div className="trending-tags-grid">
-                  {TRENDING_SEARCHES.slice(0, 6).map((term) => (
-                    <button
-                      key={term}
-                      type="button"
-                      className="trending-tag-btn"
-                      onClick={() => handleTrendingClick(term)}
-                    >
-                      {term}
-                    </button>
-                  ))}
+        {/* Smooth Collapsible Bottom Section: Slides down and up like an opening/closing div */}
+        <div
+          className={`search-dropdown-collapsible ${isSearchActive ? 'is-open' : ''}`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="search-dropdown-inner">
+            <div className="search-results-dropdown">
+              {trimmed.length === 0 ? (
+                /* Suggestions of Trending Searches when active and query is clear */
+                <div className="trending-searches-box">
+                  <span className="trending-title">TRENDING SEARCHES</span>
+                  <div className="trending-tags-grid">
+                    {TRENDING_SEARCHES.slice(0, 6).map((term) => (
+                      <button
+                        key={term}
+                        type="button"
+                        className="trending-tag-btn"
+                        onClick={() => handleTrendingClick(term)}
+                      >
+                        {term}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ) : hasResults ? (
-              /* Live Filtered Results for user's query */
-              <>
-                {matchingProducts.length > 0 && (
-                  <div className="search-dropdown-section">
-                    <span className="search-dropdown-header">CATALOGUE STYLES</span>
-                    <div className="search-dropdown-list">
-                      {matchingProducts.map((p) => (
-                        <button
-                          key={p.id}
-                          type="button"
-                          className="search-result-item"
-                          onClick={() => handleSelectProduct(p)}
-                        >
-                          <img src={p.img} alt={p.title} className="search-result-thumb" />
-                          <div className="search-result-meta">
-                            <span className="search-result-title">{p.title}</span>
-                            <span className="search-result-sub">
-                              {p.comp} • {p.gauge}
-                            </span>
-                          </div>
-                          <span className="search-result-badge">{p.category}</span>
-                        </button>
-                      ))}
+              ) : hasResults ? (
+                /* Live Filtered Results for user's query */
+                <>
+                  {matchingProducts.length > 0 && (
+                    <div className="search-dropdown-section">
+                      <span className="search-dropdown-header">CATALOGUE STYLES</span>
+                      <div className="search-dropdown-list">
+                        {matchingProducts.map((p) => (
+                          <button
+                            key={p.id}
+                            type="button"
+                            className="search-result-item"
+                            onClick={() => handleSelectProduct(p)}
+                          >
+                            <img src={p.img} alt={p.title} className="search-result-thumb" />
+                            <div className="search-result-meta">
+                              <span className="search-result-title">{p.title}</span>
+                              <span className="search-result-sub">
+                                {p.comp} • {p.gauge}
+                              </span>
+                            </div>
+                            <span className="search-result-badge">{p.category}</span>
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {matchingBrands.length > 0 && (
-                  <div className="search-dropdown-section">
-                    <span className="search-dropdown-header">PARTNER BRANDS</span>
-                    <div className="search-brands-tags">
-                      {matchingBrands.map((b) => (
-                        <button
-                          key={b}
-                          type="button"
-                          className="search-brand-tag"
-                          onClick={() => handleSelectBrand(b)}
-                        >
-                          <span className="search-brand-dot" />
-                          {b}
-                        </button>
-                      ))}
+                  {matchingBrands.length > 0 && (
+                    <div className="search-dropdown-section">
+                      <span className="search-dropdown-header">PARTNER BRANDS</span>
+                      <div className="search-brands-tags">
+                        {matchingBrands.map((b) => (
+                          <button
+                            key={b}
+                            type="button"
+                            className="search-brand-tag"
+                            onClick={() => handleSelectBrand(b)}
+                          >
+                            <span className="search-brand-dot" />
+                            {b}
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )}
-              </>
-            ) : (
-              <div className="search-no-results">
-                <span className="search-no-results-text">No wholesale items matching "{searchQuery}"</span>
-                <span className="search-no-results-hint">
-                  Try searching for Merino, Cashmere, Waffle, Cardigan, or 450 GSM.
-                </span>
-              </div>
-            )}
+                  )}
+                </>
+              ) : (
+                <div className="search-no-results">
+                  <span className="search-no-results-text">No wholesale items matching "{searchQuery}"</span>
+                  <span className="search-no-results-hint">
+                    Try searching for Merino, Cashmere, Waffle, Cardigan, or 450 GSM.
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
-        )}
+        </div>
         </div>
       </div>
 
@@ -383,13 +380,10 @@ export default function Header({ scrollToCategory, scrollToSection }) {
       <div className="header-right-group">
         <nav className={`nav ${mobileOpen ? 'open' : ''}`} id="nav" aria-label="Main">
           <a href="#catalogue" onClick={handleCatalogueClick}>
-            CATALOGUE
+            Catalogue
           </a>
           <a href="#contact" onClick={handleContactClick}>
-            CONTACT
-          </a>
-          <a href="#about" onClick={handleAboutClick}>
-            ABOUT
+            Contact
           </a>
         </nav>
 
