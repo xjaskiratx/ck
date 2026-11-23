@@ -19,11 +19,11 @@ const STATS = [
   },
   {
     id: 'wholesalers',
-    value: 10700,
+    value: 12700,
     suffix: '+',
     hasComma: true,
-    labelLine1: 'Wholesalers',
-    labelLine2: '& Retailers',
+    labelLine1: 'Wholesalers &',
+    labelLine2: 'Retailers Served',
   },
   {
     id: 'states',
@@ -64,7 +64,7 @@ export default function HeroStatsCounter() {
       setCounts({
         exp: 40,
         brands: 500,
-        wholesalers: 10700,
+        wholesalers: 12700,
         states: 26,
         towns: 664,
       });
@@ -87,7 +87,7 @@ export default function HeroStatsCounter() {
       setCounts({
         exp: Math.round(eased * 40),
         brands: Math.round(eased * 500),
-        wholesalers: Math.round(eased * 10700),
+        wholesalers: Math.round(eased * 12700),
         states: Math.round(eased * 26),
         towns: Math.round(eased * 664),
       });

@@ -279,7 +279,7 @@ export default function Footer({ scrollToSection, scrollToCategory }) {
           {/* Right: Developer Name */}
           <div className="footer-bottom-right">
             <span className="footer-dev-label">Designed &amp; Developed by</span>
-            <span className="footer-dev-name">Jaskirat Singh</span>
+            <span className="footer-dev-name">JSX Studios</span>
           </div>
         </div>
       </div>

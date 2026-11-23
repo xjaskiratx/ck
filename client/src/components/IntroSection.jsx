@@ -380,41 +380,6 @@ export default function IntroSection({ scrollToSection }) {
             </div>
           </div>
         </div>
-
-        {/* 4 Pillars of Chaman Knitwear Infrastructure */}
-        <div className="intro-pillars-grid">
-          <div className="intro-pillar-card">
-            <div className="intro-pillar-num">01</div>
-            <h3 className="intro-pillar-title">500,000+ Units / Month</h3>
-            <p className="intro-pillar-desc">
-              High-volume capacity with streamlined batch dispatch across India and overseas retail networks.
-            </p>
-          </div>
-
-          <div className="intro-pillar-card">
-            <div className="intro-pillar-num">02</div>
-            <h3 className="intro-pillar-title">High-Gauge Circular Knitting</h3>
-            <p className="intro-pillar-desc">
-              14GG to 24GG computerized knitting machines delivering uniform loops, dense drape, and zero pilling.
-            </p>
-          </div>
-
-          <div className="intro-pillar-card">
-            <div className="intro-pillar-num">03</div>
-            <h3 className="intro-pillar-title">In-House Dyeing & Testing Lab</h3>
-            <p className="intro-pillar-desc">
-              Precision spectrophotometer shade-matching with strict international wash and color-fastness standards.
-            </p>
-          </div>
-
-          <div className="intro-pillar-card">
-            <div className="intro-pillar-num">04</div>
-            <h3 className="intro-pillar-title">Pre-Shrunk Conditioning</h3>
-            <p className="intro-pillar-desc">
-              Continuous steam stabilization ensuring zero shrinkage, stable sizing, and exceptional fabric hand-feel.
-            </p>
-          </div>
-        </div>
       </div>
     </section>
   );
