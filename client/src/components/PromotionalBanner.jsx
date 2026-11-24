@@ -13,7 +13,7 @@ const BANNERS = [
   },
   {
     id: 'banner-retro',
-    src: '/promotion_banner_1.jpg',
+    src: '/promotional_banner_1.jpg',
     alt: "Refresh Your Wardrobe! - Men's, Women's, Kids' Wear Up To 50% Off"
   }
 ];
