@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Comic+Neue:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@300;400;500;600;700;800;900&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Outfit:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400;1,700;1,900&family=Nunito:ital,wght@0,300;0,400;0,600;0,700;0,800;0,900;1,400;1,700&display=swap');
 
 :root {
   color-scheme: light;
@@ -37,25 +37,27 @@
   --theme-header-rgb: 250, 248, 245;
 
   /* Typography System:
-     - Helvetica for all normal typography throughout the site
-     - Comic Sans MS for all promotional typography throughout the site */
-  --font-helvetica: "Helvetica Neue", Helvetica, Arial, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-comic: "Comic Sans MS", "Comic Sans", "Comic Neue", "Chalkboard SE", cursive, sans-serif;
+     - Google Lato for all normal typography throughout the site
+     - Nunito for all promotional typography throughout the site */
+  --font-lato: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-nunito: "Nunito", sans-serif;
+  --font-helvetica: var(--font-lato);
+  --font-comic: var(--font-nunito);
 
   /* Semantic Typography tokens */
-  --font-normal: var(--font-helvetica);
-  --font-promo: var(--font-comic);
+  --font-normal: var(--font-lato);
+  --font-promo: var(--font-nunito);
 
-  /* Universal mapping to Helvetica for all normal typography */
-  --font-inter: var(--font-helvetica);
-  --font-baskerville: var(--font-helvetica);
-  --font-outfit: var(--font-helvetica);
+  /* Universal mapping to Lato for all normal typography */
+  --font-inter: var(--font-lato);
+  --font-baskerville: var(--font-lato);
+  --font-outfit: var(--font-lato);
   --font-logo: "Times New Roman", Times, serif;
-  --sans: var(--font-helvetica);
-  --serif: var(--font-helvetica);
-  --display: var(--font-helvetica);
-  --font-display: var(--font-helvetica);
-  --font-mono: var(--font-helvetica);
+  --sans: var(--font-lato);
+  --serif: var(--font-lato);
+  --display: var(--font-lato);
+  --font-display: var(--font-lato);
+  --font-mono: var(--font-lato);
   --nav-top: clamp(12px, 1.6vh, 20px);
   --nav-height: clamp(52px, 7vh, 70px);
   --carousel-card-width: clamp(280px, 78vw, 1160px);
@@ -70,7 +72,7 @@ html, body, input, select, textarea, optgroup {
   font-family: var(--font-normal);
 }
 
-/* Helvetica for all buttons across the entire site */
+/* Google Lato for all buttons across the entire site */
 button,
 .btn,
 a.btn,
@@ -80,7 +82,7 @@ input[type="reset"] {
   font-family: var(--font-normal) !important;
 }
 
-/* Helvetica for all section headings and titles everywhere across the site */
+/* Google Lato for all section headings and titles everywhere across the site */
 h1,
 h2,
 h3,
@@ -103,13 +105,13 @@ h6,
 }
 
 /* ==========================================================================
-   Promotional Price Typography — Comic Sans MS ONLY
+   Promotional Price Typography — Nunito ONLY
    Used strictly and exclusively for promotional price text
    ========================================================================== */
 .card-promo-price,
 .card-price-badge,
 .card-price-callout {
-  font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif !important;
+  font-family: var(--font-nunito) !important;
 }
 
 *, *::before, *::after {
@@ -618,7 +620,7 @@ svg { display: block; flex-shrink: 0; }
 }
 
 .trending-title {
-  font-family: var(--font-helvetica);
+  font-family: var(--font-lato);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.5px;
@@ -642,7 +644,7 @@ svg { display: block; flex-shrink: 0; }
   border-radius: 9999px;
   padding: 8px 16px;
   color: #ffffff;
-  font-family: var(--font-helvetica);
+  font-family: var(--font-lato);
   font-size: clamp(13px, 1.5vh, 14px);
   font-weight: 500;
   cursor: pointer;
@@ -828,7 +830,7 @@ svg { display: block; flex-shrink: 0; }
 }
 
 .search-result-badge {
-  font-family: var(--font-helvetica);
+  font-family: var(--font-lato);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.6px;
@@ -1222,7 +1224,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 }
 
 .hero-stat-number {
-  font-family: var(--font-helvetica);
+  font-family: var(--font-lato);
   font-weight: 700;
   font-size: clamp(26px, 2.9vw, 42px);
   color: var(--blue-deep);
@@ -1232,7 +1234,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 }
 
 .hero-stat-plus {
-  font-family: var(--font-helvetica);
+  font-family: var(--font-lato);
   font-weight: 700;
   font-size: clamp(18px, 2.2vw, 30px);
   color: var(--blue-vibrant);
@@ -1243,7 +1245,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 .hero-stat-label {
   display: flex;
   flex-direction: column;
-  font-family: var(--font-helvetica);
+  font-family: var(--font-lato);
   font-size: clamp(10px, 0.85vw, 12px);
   font-weight: 600;
   letter-spacing: 1.4px;
@@ -1662,7 +1664,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 }
 
 .brand-deal-more-text {
-  font-family: var(--font-helvetica);
+  font-family: var(--font-lato);
   font-size: clamp(13px, 1.6vh, 15px);
   font-weight: 700;
   font-style: italic;
@@ -1790,34 +1792,59 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   margin-bottom: clamp(24px, 3.5vh, 44px) !important;
 }
 
-/* Centered Category Heading with no right line - larger, commanding typography */
+/* Category Heading: Flush left with horizontal rule aligned to category count text */
 .category-title-row {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: clamp(12px, 1.6vw, 20px);
   width: 100%;
-  margin-bottom: clamp(24px, 3.5vh, 42px);
+  margin-bottom: clamp(20px, 3vh, 36px);
+  text-align: left;
 }
 
 .category-heading {
-  font-family: var(--font-outfit);
+  font-family: var(--font-normal);
   font-weight: 700;
-  font-size: clamp(28px, 4vw, 48px);
-  line-height: 1.15;
-  letter-spacing: clamp(2px, 0.3vw, 4px);
+  font-size: clamp(26px, 3.8vw, 42px);
+  line-height: 1;
+  letter-spacing: clamp(1.5px, 0.25vw, 3px);
   text-transform: uppercase;
   color: var(--blue-deep);
   background: none;
   -webkit-text-fill-color: initial;
-  display: inline-block;
-  text-align: center;
-  white-space: normal;
-  word-break: keep-all;
+  margin: 0;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.category-count-line-wrap {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 24px);
+  flex: 1;
+  min-width: 0;
+}
+
+.category-count {
+  font-family: var(--font-normal);
+  font-size: clamp(14px, 1.5vw, 17px);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--blue-deep);
+  opacity: 0.65;
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1;
 }
 
 .category-line {
-  display: none !important;
+  display: block !important;
+  flex: 1;
+  height: 1.5px;
+  background: rgba(var(--blue-rgb), 0.18);
+  border: none;
+  margin: 0;
 }
 
 /* 6 Products row with 4 visible cards and 35% of the 5th card peeking */
@@ -1851,8 +1878,10 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 }
 
 .category-cards-grid .product-card {
-  flex: 0 0 calc((100% - (4 * var(--category-card-gap))) / 4.35);
-  width: calc((100% - (4 * var(--category-card-gap))) / 4.35);
+  flex: 0 0 calc((100% - (5 * var(--category-card-gap))) / 5.25);
+  width: calc((100% - (5 * var(--category-card-gap))) / 5.25);
+  min-width: calc((100% - (5 * var(--category-card-gap))) / 5.25);
+  max-width: calc((100% - (5 * var(--category-card-gap))) / 5.25);
   box-sizing: border-box;
 }
 
@@ -1861,18 +1890,18 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   flex: 0 0 2px;
 }
 
-/* Sharp & Simple Product Card - Deep Navy #081542 */
+/* Refined Product Card - Modern Rounded Corners & Lighter Muted Slate Palette */
 .product-card {
-  --card-radius: 8px;
+  --card-radius: 18px;
   display: flex;
   flex-direction: column;
-  background: #081542;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #475674;
+  border: 1px solid rgba(255, 255, 255, 0.20);
   border-radius: var(--card-radius);
   overflow: hidden;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 2px 10px rgba(8, 21, 66, 0.14);
+  box-shadow: 0 4px 16px rgba(18, 25, 40, 0.10);
   transform: scale(1);
   transform-origin: center center;
   transition: box-shadow 350ms cubic-bezier(0.2, 0.7, 0.2, 1), transform 350ms cubic-bezier(0.2, 0.7, 0.2, 1), border-color 350ms ease, background 350ms ease;
@@ -1880,10 +1909,10 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 }
 
 .product-card:hover {
-  background: #0D205E;
+  background: #526385;
   transform: scale(1.025);
-  box-shadow: 0 4px 14px rgba(8, 21, 66, 0.18);
-  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 8px 24px rgba(18, 25, 40, 0.16);
+  border-color: rgba(255, 255, 255, 0.40);
   z-index: 2;
 }
 
@@ -1894,6 +1923,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   background: #f8f6f2;
   position: relative;
   cursor: pointer;
+  border-radius: var(--card-radius) var(--card-radius) 0 0;
 }
 
 .card-img-wrap img {
@@ -1909,11 +1939,82 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 }
 
 .card-body {
-  padding: clamp(10px, 1.3vh, 15px);
+  padding: clamp(10px, 1.25vh, 14px);
   display: flex;
   flex-direction: column;
   gap: 5px;
   flex: 1;
+}
+
+/* Category Cards in Catalogue: Minimalist Title + "From x99" Price ONLY */
+.product-card-category {
+  cursor: pointer;
+}
+
+.card-body-category {
+  padding: clamp(10px, 1.25vh, 14px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  flex: 1;
+}
+
+.card-body-category .card-title {
+  margin: 0;
+  font-family: var(--font-outfit) !important;
+  font-weight: 600;
+  font-size: clamp(15.5px, 1.9vh, 18px);
+  color: #ffffff;
+  line-height: 1.25;
+  letter-spacing: 0.15px;
+}
+
+.card-body-category .card-promo-price-row {
+  margin-top: auto;
+  margin-bottom: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Original price cut out diagonally to highlight promotional wholesale discount */
+.card-cutout-price {
+  position: relative;
+  display: inline-block;
+  font-family: var(--font-nunito) !important;
+  font-size: clamp(14.5px, 1.75vh, 17px);
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.60);
+  line-height: 1;
+  padding: 0 3px;
+  user-select: none;
+}
+
+.card-cutout-price::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -3px;
+  right: -3px;
+  height: 2px;
+  background: #ff4d4f;
+  transform: translateY(-50%) rotate(-16deg);
+  transform-origin: center center;
+  border-radius: 1px;
+  box-shadow: 0 0 5px rgba(255, 77, 79, 0.65);
+  pointer-events: none;
+}
+
+.card-body-category .card-promo-price {
+  font-family: var(--font-nunito) !important;
+  font-size: clamp(18.5px, 2.25vh, 22px);
+  font-weight: 800;
+  color: #ffd875;
+  letter-spacing: 0.35px;
+  line-height: 1.15;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.20);
 }
 
 .card-title {
@@ -1997,7 +2098,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   display: none;
 }
 
-/* Promotional Price Text inside Product Card (Comic Sans MS ONLY) */
+/* Promotional Price Text inside Product Card (Nunito ONLY) */
 .card-promo-price-row {
   display: flex;
   align-items: center;
@@ -2006,7 +2107,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 }
 
 .card-promo-price {
-  font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif !important;
+  font-family: var(--font-nunito) !important;
   font-size: clamp(16px, 1.9vh, 18.5px);
   font-weight: 700;
   color: #ffd875;
@@ -2067,7 +2168,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 }
 
 .deals-main-title {
-  font-family: var(--font-helvetica) !important;
+  font-family: var(--font-lato) !important;
   font-size: clamp(28px, 4.2vw, 48px);
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -2091,7 +2192,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 }
 
 .deals-row-title {
-  font-family: var(--font-helvetica) !important;
+  font-family: var(--font-lato) !important;
   font-size: clamp(19px, 2.2vw, 24px);
   font-weight: 700;
   text-transform: uppercase;
@@ -2100,30 +2201,30 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   margin: 0;
 }
 
-/* Hot Deals & Trending Now: Exactly 4 full cards visible and 5th card 35% visible */
+/* Hot Deals & Trending Now: Compact refined card grid matching catalogue */
 .deals-trending-section .category-cards-grid .product-card {
-  flex: 0 0 calc((100% - (4 * var(--category-card-gap))) / 4.35) !important;
-  width: calc((100% - (4 * var(--category-card-gap))) / 4.35) !important;
-  min-width: calc((100% - (4 * var(--category-card-gap))) / 4.35) !important;
-  max-width: calc((100% - (4 * var(--category-card-gap))) / 4.35) !important;
+  flex: 0 0 calc((100% - (5 * var(--category-card-gap))) / 5.25) !important;
+  width: calc((100% - (5 * var(--category-card-gap))) / 5.25) !important;
+  min-width: calc((100% - (5 * var(--category-card-gap))) / 5.25) !important;
+  max-width: calc((100% - (5 * var(--category-card-gap))) / 5.25) !important;
   box-sizing: border-box;
 }
 
 @media (max-width: 1024px) {
   .deals-trending-section .category-cards-grid .product-card {
-    flex: 0 0 calc((100% - (2 * var(--category-card-gap))) / 2.35) !important;
-    width: calc((100% - (2 * var(--category-card-gap))) / 2.35) !important;
-    min-width: calc((100% - (2 * var(--category-card-gap))) / 2.35) !important;
-    max-width: calc((100% - (2 * var(--category-card-gap))) / 2.35) !important;
+    flex: 0 0 calc((100% - (3 * var(--category-card-gap))) / 3.25) !important;
+    width: calc((100% - (3 * var(--category-card-gap))) / 3.25) !important;
+    min-width: calc((100% - (3 * var(--category-card-gap))) / 3.25) !important;
+    max-width: calc((100% - (3 * var(--category-card-gap))) / 3.25) !important;
   }
 }
 
 @media (max-width: 580px) {
   .deals-trending-section .category-cards-grid .product-card {
-    flex: 0 0 calc((100% - (1 * var(--category-card-gap))) / 1.35) !important;
-    width: calc((100% - (1 * var(--category-card-gap))) / 1.35) !important;
-    min-width: calc((100% - (1 * var(--category-card-gap))) / 1.35) !important;
-    max-width: calc((100% - (1 * var(--category-card-gap))) / 1.35) !important;
+    flex: 0 0 calc((100% - (1 * var(--category-card-gap))) / 1.65) !important;
+    width: calc((100% - (1 * var(--category-card-gap))) / 1.65) !important;
+    min-width: calc((100% - (1 * var(--category-card-gap))) / 1.65) !important;
+    max-width: calc((100% - (1 * var(--category-card-gap))) / 1.65) !important;
   }
 }
 
@@ -2466,10 +2567,10 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   transform: scale(1.4);
 }
 
-/* ---------- Flush Left Vertical Sections Dot Tracker (Fisheye Zoom, quiet typography fade, zero glow, words only) ---------- */
+/* ---------- Flush Left Vertical Sections Tracker (Thin Lines, reduced gap, quiet typography fade) ---------- */
 .section-dots-tracker {
   position: fixed;
-  left: clamp(14px, 2vw, 24px);
+  left: clamp(10px, 1.5vw, 20px);
   top: 0;
   bottom: 0;
   height: 100vh;
@@ -2481,17 +2582,17 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   z-index: 140;
   pointer-events: none;
   user-select: none;
-  font-family: var(--font-outfit);
+  font-family: var(--font-normal);
 }
 
 .section-dots-list {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 16px;
+  gap: 3px;
   pointer-events: auto;
-  padding: 22px 28px 22px 8px;
-  margin: -10px 0 -10px -4px;
+  padding: 8px 16px 8px 6px;
+  margin: 0;
   background: transparent;
   border: none;
   box-shadow: none;
@@ -2502,46 +2603,53 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   position: relative;
   background: transparent;
   border: none;
-  padding: 4px 0;
+  padding: 1px 0;
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   outline: none;
   pointer-events: auto;
   text-decoration: none;
   transform: none !important;
 }
 
+/* Thin horizontal line indicator */
 .section-dot-indicator {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: rgba(var(--blue-rgb), 0.35);
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(var(--blue-rgb), 0.32);
   flex-shrink: 0;
   box-shadow: none;
-  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), background 200ms ease;
+  transition: background 200ms ease;
+  transform: none !important;
 }
 
+/* Hovering over other lines does NOT expand or zoom their width */
 .section-dot-btn:hover .section-dot-indicator {
+  width: 14px !important;
   background: rgba(var(--blue-rgb), 0.55);
   box-shadow: none !important;
+  transform: none !important;
 }
 
-/* Scaled up with rich blue accent ONLY for the active section - zero glow */
+/* Only the current (active) section is zoomed in */
 .section-dot-btn.active .section-dot-indicator,
 .section-dot-btn.active:hover .section-dot-indicator {
+  width: 26px !important;
+  height: 2px;
   background: var(--blue-vibrant);
-  transform: scale(1.55);
   box-shadow: none !important;
   filter: none !important;
+  transform: none !important;
 }
 
 /* Words only: no glow, no radius, no div highlights or backgrounds, quietly fading in/out */
 .section-dot-label,
 .section-dot-tooltip {
-  font-family: var(--font-outfit);
-  font-size: 15px;
+  font-family: var(--font-normal);
+  font-size: 12.5px;
   font-weight: 500;
   letter-spacing: 0.3px;
   text-transform: none;
@@ -2557,54 +2665,54 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   -webkit-backdrop-filter: none;
   opacity: 0;
   pointer-events: none;
-  transform: none;
+  transform: none !important;
   line-height: 1;
-  transition: opacity 350ms cubic-bezier(0.16, 1, 0.3, 1), color 200ms ease;
+  transition: opacity 250ms ease, color 200ms ease;
 }
 
-/* Quietly fade in the whole menu on hover over any dot or the tracker area */
-.section-dots-tracker:hover .section-dot-label,
-.section-dots-tracker:hover .section-dot-tooltip,
-.section-dots-tracker.is-expanded .section-dot-label,
-.section-dots-tracker.is-expanded .section-dot-tooltip,
-.section-dots-tracker:has(.section-dot-btn:hover) .section-dot-label,
-.section-dots-tracker:has(.section-dot-btn:hover) .section-dot-tooltip {
+/* When hovering over tracker: only the CURRENT active section's label zooms in */
+.section-dots-tracker:hover .section-dot-btn.active .section-dot-label,
+.section-dots-tracker:hover .section-dot-btn.active .section-dot-tooltip,
+.section-dots-tracker.is-expanded .section-dot-btn.active .section-dot-label,
+.section-dots-tracker.is-expanded .section-dot-btn.active .section-dot-tooltip {
   opacity: 1;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--blue-deep);
   pointer-events: auto;
 }
 
-/* Active section item styling - only active section text is bigger and prominent */
+/* Other sections do not zoom when hovered - they only display quietly without enlargement */
+.section-dot-btn:not(.active):hover .section-dot-label,
+.section-dot-btn:not(.active):hover .section-dot-tooltip {
+  opacity: 0.85;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  color: var(--blue-primary) !important;
+  transform: none !important;
+  pointer-events: auto;
+}
+
+/* Active section item styling - zoomed in and prominent */
 .section-dot-btn.active .section-dot-label,
 .section-dot-btn.active .section-dot-tooltip {
   color: var(--blue-deep);
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 700;
   background: transparent;
   border: none;
   box-shadow: none;
-}
-
-/* On hovering other items, maintain clean 15px size and subtle hover feedback */
-.section-dot-btn:hover .section-dot-label,
-.section-dot-btn:hover .section-dot-tooltip {
-  color: var(--blue-primary);
-  font-size: 15px;
-  font-weight: 500;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  transform: none;
 }
 
 .section-dot-btn.active:hover .section-dot-label,
 .section-dot-btn.active:hover .section-dot-tooltip {
   color: var(--blue-deep);
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 700;
   background: transparent;
   border: none;
   box-shadow: none;
-  transform: none;
+  transform: none !important;
 }
 
 @media (max-width: 768px) {
@@ -3174,7 +3282,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 }
 
 .location-clean-label {
-  font-family: var(--font-helvetica) !important;
+  font-family: var(--font-lato) !important;
   font-size: clamp(11px, 1.25vh, 12.5px);
   font-weight: 700;
   text-transform: uppercase;
@@ -3183,7 +3291,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 }
 
 .location-clean-val {
-  font-family: var(--font-helvetica) !important;
+  font-family: var(--font-lato) !important;
   font-size: clamp(15.5px, 1.9vh, 18px);
   font-weight: 600;
   line-height: 1.5;
@@ -3855,8 +3963,8 @@ a.location-clean-val:hover {
 /* ---------- Responsive Breakpoints ---------- */
 @media (max-width: 1024px) {
   .category-cards-grid .product-card {
-    flex: 0 0 calc((100% - (2 * var(--category-card-gap))) / 2.35);
-    width: calc((100% - (2 * var(--category-card-gap))) / 2.35);
+    flex: 0 0 calc((100% - (3 * var(--category-card-gap))) / 3.25);
+    width: calc((100% - (3 * var(--category-card-gap))) / 3.25);
   }
 }
 
@@ -3958,8 +4066,8 @@ a.location-clean-val:hover {
 
 @media (max-width: 580px) {
   .category-cards-grid .product-card {
-    flex: 0 0 calc((100% - (1 * var(--category-card-gap))) / 1.35);
-    width: calc((100% - (1 * var(--category-card-gap))) / 1.35);
+    flex: 0 0 calc((100% - (1 * var(--category-card-gap))) / 1.65);
+    width: calc((100% - (1 * var(--category-card-gap))) / 1.65);
   }
   .card-btn-row {
     flex-wrap: wrap;
@@ -5059,7 +5167,7 @@ body::before {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  z-index: 5;
+  z-index: 150;
   transition: all 250ms cubic-bezier(0.2, 0.7, 0.2, 1);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
   opacity: 0.85;
