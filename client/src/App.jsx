@@ -4,6 +4,7 @@ import 'lenis/dist/lenis.css';
 import { CartProvider } from './context/CartContext';
 import Header from './components/Header';
 import HeroSection from './components/HeroSection';
+import PromotionalBanner from './components/PromotionalBanner';
 import HotDealsTrendingSection from './components/HotDealsTrendingSection';
 import IntroSection from './components/IntroSection';
 import HeroStatsCounter from './components/HeroStatsCounter';
@@ -22,7 +23,7 @@ import CartDrawer from './components/CartDrawer';
 import Footer from './components/Footer';
 
 function MainApp() {
-  const [activeSection, setActiveSection] = useState('introduction');
+  const [activeSection, setActiveSection] = useState('promo-banner');
   const lenisRef = useRef(null);
   const bgVidRef = useRef(null);
 
@@ -103,6 +104,7 @@ function MainApp() {
 
     // Track active section for flush-left tracker
     const sectionIds = [
+      'promo-banner',
       'introduction',
       'brands',
       'deals',
@@ -240,14 +242,17 @@ function MainApp() {
 
       {/* Continuous Page Document Flow (Continuous scrolling with Lenis) */}
       <div className="page-scroll-wrapper" id="pageScrollWrapper">
-        {/* Section 1: Dedicated Introduction Section (First section we see) */}
+        {/* Full-Width Promotional Banner Section (Right before Introduction) */}
+        <PromotionalBanner scrollToCategory={scrollToCategory} />
+
+        {/* Section 1: Dedicated Introduction Section */}
         <IntroSection scrollToSection={scrollToSection} />
 
         {/* Section 2: Brands We Deal In */}
         <BrandsSection />
 
         {/* Section 3: Hot Deals and Trending Now (just before Men's catalogue) */}
-        <HotDealsTrendingSection scrollToCategory={scrollToCategory} />
+        <HotDealsTrendingSection />
 
         {/* Section 4: Category Showcases */}
         <CatalogueOverlay />

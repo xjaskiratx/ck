@@ -116,7 +116,7 @@ export default function Header({ scrollToCategory, scrollToSection }) {
 
   const handleLogoClick = (e) => {
     e.preventDefault();
-    if (scrollToSection) scrollToSection('introduction');
+    if (scrollToSection) scrollToSection('promo-banner');
     setIsSearchActive(false);
   };
 
