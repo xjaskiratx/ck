@@ -5010,13 +5010,9 @@ body::before {
   box-shadow: none;
   border: none;
   background: #081542;
-  cursor: grab;
+  cursor: default;
   user-select: none;
   touch-action: pan-y;
-}
-
-.promo-carousel-container:active {
-  cursor: grabbing;
 }
 
 .promo-carousel-track {
@@ -5032,6 +5028,7 @@ body::before {
   position: relative;
   overflow: hidden;
   box-sizing: border-box;
+  pointer-events: none;
 }
 
 .promo-full-banner-img {
@@ -5043,31 +5040,6 @@ body::before {
   user-select: none;
   -webkit-user-drag: none;
   pointer-events: none;
-}
-
-.promo-banner-overlay-links {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  z-index: 3;
-}
-
-.promo-banner-hotspot {
-  display: block;
-  height: 100%;
-  cursor: pointer;
-  text-decoration: none;
-  transition: background-color 200ms ease;
-}
-
-.promo-banner-hotspot:hover {
-  background-color: rgba(255, 255, 255, 0.05);
-}
-
-.promo-banner-hotspot:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: -2px;
 }
 
 /* Nav arrows on sides */

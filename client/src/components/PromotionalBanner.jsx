@@ -26,7 +26,7 @@ const EXTENDED_SLIDES = [
   BANNERS[0]
 ];
 
-export default function PromotionalBanner({ scrollToCategory }) {
+export default function PromotionalBanner() {
   // Start at index 1 (Banner 0)
   const [currentIndex, setCurrentIndex] = useState(1);
   const [isTransitioning, setIsTransitioning] = useState(true);
@@ -35,7 +35,6 @@ export default function PromotionalBanner({ scrollToCategory }) {
   const [isDragging, setIsDragging] = useState(false);
 
   const dragStartX = useRef(0);
-  const hasDraggedRef = useRef(false);
   const autoPlayTimerRef = useRef(null);
   const trackRef = useRef(null);
 
@@ -93,7 +92,6 @@ export default function PromotionalBanner({ scrollToCategory }) {
   const handlePointerDown = (e) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     setIsDragging(true);
-    hasDraggedRef.current = false;
     dragStartX.current = e.clientX;
     setDragOffset(0);
   };
@@ -101,9 +99,6 @@ export default function PromotionalBanner({ scrollToCategory }) {
   const handlePointerMove = (e) => {
     if (!isDragging) return;
     const delta = e.clientX - dragStartX.current;
-    if (Math.abs(delta) > 5) {
-      hasDraggedRef.current = true;
-    }
     setDragOffset(delta);
   };
 
@@ -118,23 +113,6 @@ export default function PromotionalBanner({ scrollToCategory }) {
       handlePrev();
     }
     setDragOffset(0);
-  };
-
-  const handleCategoryNav = (catId) => (e) => {
-    if (hasDraggedRef.current) {
-      e.preventDefault();
-      e.stopPropagation();
-      return;
-    }
-    e.preventDefault();
-    if (scrollToCategory) {
-      scrollToCategory(catId);
-    } else {
-      const el = document.getElementById(`cat-${catId}`);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
-      }
-    }
   };
 
   return (
@@ -180,31 +158,6 @@ export default function PromotionalBanner({ scrollToCategory }) {
                 loading={index === 1 ? 'eager' : 'lazy'}
                 draggable="false"
               />
-
-              {/* 3 Interactive Hotspot Navigation Zones */}
-              <div className="promo-banner-overlay-links">
-                <a
-                  href="#cat-men"
-                  onClick={handleCategoryNav('men')}
-                  className="promo-banner-hotspot"
-                  aria-label="Shop Men's Wear Sale"
-                  title="Shop Men's Wear"
-                />
-                <a
-                  href="#cat-women"
-                  onClick={handleCategoryNav('women')}
-                  className="promo-banner-hotspot"
-                  aria-label="Shop Women's Wear Sale"
-                  title="Shop Women's Wear"
-                />
-                <a
-                  href="#cat-kids"
-                  onClick={handleCategoryNav('kids')}
-                  className="promo-banner-hotspot"
-                  aria-label="Shop Kids' Wear Sale"
-                  title="Shop Kids' Wear"
-                />
-              </div>
             </div>
           ))}
         </div>
