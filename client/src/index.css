@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Outfit:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Comic+Neue:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@300;400;500;600;700;800;900&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Outfit:wght@400;500;600;700;800;900&display=swap');
 
 :root {
   color-scheme: light;
@@ -12,14 +12,14 @@
   /* brightest value, pure crisp white for text on blue and highlights */
   --paper: #ffffff;
 
-  /* Happy, vibrant, uplifting blue palette */
-  --blue-deep: #122854;
-  --blue-primary: #1f4e9e;
-  --blue-vibrant: #2563eb;
-  --blue-hover: #3b82f6;
-  --blue-muted: #516f9c;
-  --blue-rgb: 31, 78, 158;
-  --blue-deep-rgb: 18, 40, 84;
+  /* Chaman Knit Deep Midnight Navy Palette (Darkened #081542, half-brightness of #102A83) */
+  --blue-deep: #081542;
+  --blue-primary: #081542;
+  --blue-vibrant: #0D205E;
+  --blue-hover: #12286E;
+  --blue-muted: #384E76;
+  --blue-rgb: 8, 21, 66;
+  --blue-deep-rgb: 8, 21, 66;
   --blue-border: rgba(var(--blue-rgb), 0.14);
   --blue-light: rgba(var(--blue-rgb), 0.06);
 
@@ -36,16 +36,26 @@
   /* must match --creme-bg, or the translucent header stays a bright bar */
   --theme-header-rgb: 250, 248, 245;
 
-  /* Typography: Outfit for Major Headings; Baskerville Old Face for Buttons & Body; Inter for Details */
-  --font-inter: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-baskerville: "Baskerville Old Face", "Baskerville", "Libre Baskerville", Garamond, Georgia, serif;
-  --font-outfit: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-logo: var(--font-baskerville);
-  --sans: var(--font-baskerville);
-  --serif: var(--font-baskerville);
-  --display: var(--font-outfit);
-  --font-display: var(--font-outfit);
-  --font-mono: var(--font-baskerville);
+  /* Typography System:
+     - Helvetica for all normal typography throughout the site
+     - Comic Sans MS for all promotional typography throughout the site */
+  --font-helvetica: "Helvetica Neue", Helvetica, Arial, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-comic: "Comic Sans MS", "Comic Sans", "Comic Neue", "Chalkboard SE", cursive, sans-serif;
+
+  /* Semantic Typography tokens */
+  --font-normal: var(--font-helvetica);
+  --font-promo: var(--font-comic);
+
+  /* Universal mapping to Helvetica for all normal typography */
+  --font-inter: var(--font-helvetica);
+  --font-baskerville: var(--font-helvetica);
+  --font-outfit: var(--font-helvetica);
+  --font-logo: "Times New Roman", Times, serif;
+  --sans: var(--font-helvetica);
+  --serif: var(--font-helvetica);
+  --display: var(--font-helvetica);
+  --font-display: var(--font-helvetica);
+  --font-mono: var(--font-helvetica);
   --nav-top: clamp(12px, 1.6vh, 20px);
   --nav-height: clamp(52px, 7vh, 70px);
   --carousel-card-width: clamp(280px, 78vw, 1160px);
@@ -57,31 +67,49 @@
 }
 
 html, body, input, select, textarea, optgroup {
-  font-family: var(--font-baskerville);
+  font-family: var(--font-normal);
 }
 
-/* Baskerville Old Face for all buttons across the entire site */
+/* Helvetica for all buttons across the entire site */
 button,
 .btn,
 a.btn,
 input[type="button"],
 input[type="submit"],
 input[type="reset"] {
-  font-family: var(--font-baskerville) !important;
+  font-family: var(--font-normal) !important;
 }
 
-/* Outfit font for all major headings across the site */
+/* Helvetica for all section headings and titles everywhere across the site */
 h1,
 h2,
+h3,
+h4,
+h5,
+h6,
 .category-heading,
 .intro-title,
 .brands-deal-title,
 .brand-deal-category-name,
+.deals-main-title,
+.deals-row-title,
+.deals-section-header h2,
+.deals-subtitle-row h3,
 .process-main-title,
 .location-facility-name,
 .modal-title,
 .drawer-header h3 {
-  font-family: var(--font-outfit) !important;
+  font-family: var(--font-normal) !important;
+}
+
+/* ==========================================================================
+   Promotional Price Typography — Comic Sans MS ONLY
+   Used strictly and exclusively for promotional price text
+   ========================================================================== */
+.card-promo-price,
+.card-price-badge,
+.card-price-callout {
+  font-family: var(--font-promo) !important;
 }
 
 *, *::before, *::after {
@@ -224,7 +252,7 @@ svg { display: block; flex-shrink: 0; }
   gap: clamp(20px, 2.5vw, 40px);
 }
 
-/* Sharp, well-defined navbar backdrop spanning 100% of header */
+/* Sharp, well-defined navbar backdrop spanning 100% of header (#081542) */
 .header-backdrop {
   position: absolute;
   inset: 0;
@@ -232,11 +260,11 @@ svg { display: block; flex-shrink: 0; }
   height: 100%;
   pointer-events: none;
   z-index: 0;
-  background: rgba(var(--blue-deep-rgb), 0.94);
+  background: rgba(8, 21, 66, 0.96);
   -webkit-backdrop-filter: blur(28px) saturate(140%);
   backdrop-filter: blur(28px) saturate(140%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 4px 20px rgba(8, 21, 66, 0.28);
   -webkit-mask-image: none;
   mask-image: none;
 }
@@ -288,7 +316,7 @@ svg { display: block; flex-shrink: 0; }
 .logo-mark-img {
   width: auto;
   height: clamp(44px, 5.8vh, 56px);
-  aspect-ratio: 338 / 321;
+  aspect-ratio: 1 / 1;
   object-fit: contain;
   flex-shrink: 0;
   display: block;
@@ -315,15 +343,16 @@ svg { display: block; flex-shrink: 0; }
   padding: 0;
 }
 
-.logo b {
+.logo b,
+.logo-brand-name {
   display: block;
-  font-family: var(--font-baskerville);
-  font-weight: 700;
+  font-family: "Times New Roman", Times, serif !important;
+  font-weight: 400;
   font-size: clamp(21px, 3.2vh, 29px);
-  letter-spacing: clamp(1.4px, 0.22vw, 2.5px);
+  letter-spacing: clamp(1.4px, 0.2vw, 2.5px);
   text-transform: uppercase;
   color: var(--paper);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.25);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.22);
   white-space: nowrap;
   line-height: 1.1;
   margin: 0;
@@ -332,18 +361,19 @@ svg { display: block; flex-shrink: 0; }
 
 .logo-subtext {
   display: block;
-  font-family: var(--font-baskerville);
-  font-weight: 600;
-  font-size: clamp(9px, 1.2vh, 11.5px);
-  letter-spacing: clamp(2.8px, 0.38vw, 4.5px);
-  text-transform: uppercase;
-  color: rgba(246, 241, 230, 0.82);
+  font-family: "Times New Roman", Times, serif !important;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(10.5px, 1.35vh, 13px);
+  letter-spacing: 0.3px;
+  text-transform: none;
+  color: rgba(246, 241, 230, 0.92);
   white-space: nowrap;
   padding: 0;
   margin: 0;
   border-left: none;
   height: auto;
-  line-height: 1;
+  line-height: 1.15;
 }
 
 /* ---------- Center Search Bar (Child 2) - Substantial, Elegant, Centered ---------- */
@@ -390,7 +420,7 @@ svg { display: block; flex-shrink: 0; }
 }
 
 .navbar-search-container.is-active .navbar-search-panel {
-  background: rgba(14, 30, 68, 0.98);
+  background: rgba(8, 21, 66, 0.98);
   border-color: rgba(255, 255, 255, 0.38);
   box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
@@ -588,7 +618,7 @@ svg { display: block; flex-shrink: 0; }
 }
 
 .trending-title {
-  font-family: var(--font-outfit);
+  font-family: var(--font-helvetica);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.5px;
@@ -612,7 +642,7 @@ svg { display: block; flex-shrink: 0; }
   border-radius: 9999px;
   padding: 8px 16px;
   color: #ffffff;
-  font-family: var(--font-outfit);
+  font-family: var(--font-helvetica);
   font-size: clamp(13px, 1.5vh, 14px);
   font-weight: 500;
   cursor: pointer;
@@ -798,7 +828,7 @@ svg { display: block; flex-shrink: 0; }
 }
 
 .search-result-badge {
-  font-family: var(--font-outfit);
+  font-family: var(--font-helvetica);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.6px;
@@ -1104,13 +1134,13 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 .btn.btn-primary,
 .btn.btn-secondary,
 .cta .btn {
-  font-family: var(--font-outfit) !important;
+  font-family: var(--font-normal) !important;
   font-weight: 600;
   letter-spacing: 0.3px;
-  color: var(--paper);
-  background: var(--blue-primary);
-  border: 1px solid var(--blue-primary);
-  box-shadow: 0 4px 18px rgba(var(--blue-rgb), 0.22);
+  color: var(--paper) !important;
+  background: #081542 !important;
+  border: 1px solid #081542 !important;
+  box-shadow: 0 4px 18px rgba(8, 21, 66, 0.28);
 }
 
 .hero .btn,
@@ -1118,7 +1148,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 .cta .btn,
 .cta a.btn,
 #heroExploreBtn {
-  font-family: var(--font-outfit) !important;
+  font-family: var(--font-normal) !important;
   font-weight: 600;
   letter-spacing: 0.3px;
 }
@@ -1127,10 +1157,10 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 .btn.btn-secondary:hover,
 .cta .btn:hover {
   transform: scale(1.05);
-  background: var(--blue-vibrant);
-  border-color: var(--blue-vibrant);
-  color: var(--paper);
-  box-shadow: 0 8px 28px rgba(38, 60, 150, 0.32);
+  background: #0D205E !important;
+  border-color: #0D205E !important;
+  color: var(--paper) !important;
+  box-shadow: 0 8px 28px rgba(8, 21, 66, 0.38);
 }
 
 .btn .arr {
@@ -1192,7 +1222,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 }
 
 .hero-stat-number {
-  font-family: var(--font-baskerville);
+  font-family: var(--font-helvetica);
   font-weight: 700;
   font-size: clamp(26px, 2.9vw, 42px);
   color: var(--blue-deep);
@@ -1202,7 +1232,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 }
 
 .hero-stat-plus {
-  font-family: var(--font-baskerville);
+  font-family: var(--font-helvetica);
   font-weight: 700;
   font-size: clamp(18px, 2.2vw, 30px);
   color: var(--blue-vibrant);
@@ -1213,7 +1243,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 .hero-stat-label {
   display: flex;
   flex-direction: column;
-  font-family: var(--font-baskerville);
+  font-family: var(--font-helvetica);
   font-size: clamp(10px, 0.85vw, 12px);
   font-weight: 600;
   letter-spacing: 1.4px;
@@ -1632,7 +1662,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 }
 
 .brand-deal-more-text {
-  font-family: var(--font-baskerville);
+  font-family: var(--font-helvetica);
   font-size: clamp(13px, 1.6vh, 15px);
   font-weight: 700;
   font-style: italic;
@@ -1825,27 +1855,28 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   flex: 0 0 2px;
 }
 
-/* Sharp & Simple Product Card - Luxury Blue Card with White Accents */
+/* Sharp & Simple Product Card - Deep Navy #081542 */
 .product-card {
   --card-radius: 8px;
   display: flex;
   flex-direction: column;
-  background: var(--blue-primary);
+  background: #081542;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: var(--card-radius);
   overflow: hidden;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 4px 14px rgba(18, 40, 84, 0.12);
+  box-shadow: 0 4px 18px rgba(8, 21, 66, 0.22);
   transform: scale(1);
   transform-origin: center center;
-  transition: box-shadow 350ms cubic-bezier(0.2, 0.7, 0.2, 1), transform 350ms cubic-bezier(0.2, 0.7, 0.2, 1), border-color 350ms ease;
+  transition: box-shadow 350ms cubic-bezier(0.2, 0.7, 0.2, 1), transform 350ms cubic-bezier(0.2, 0.7, 0.2, 1), border-color 350ms ease, background 350ms ease;
   will-change: transform, box-shadow;
 }
 
 .product-card:hover {
+  background: #0D205E;
   transform: scale(1.03);
-  box-shadow: 0 8px 20px rgba(18, 40, 84, 0.16);
+  box-shadow: 0 10px 28px rgba(8, 21, 66, 0.34);
   border-color: rgba(255, 255, 255, 0.45);
   z-index: 2;
 }
@@ -1883,7 +1914,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   font-family: var(--font-outfit) !important;
   font-weight: 600;
   font-size: clamp(17.5px, 2.25vh, 21.5px);
-  color: var(--paper);
+  color: #ffffff;
   line-height: 1.25;
   letter-spacing: 0.1px;
 }
@@ -1891,7 +1922,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 .card-desc {
   font-family: var(--font-outfit) !important;
   font-size: clamp(14px, 1.7vh, 16px);
-  color: var(--creme-subtle);
+  color: rgba(255, 255, 255, 0.88);
   line-height: 1.45;
   margin-bottom: 4px;
   display: -webkit-box;
@@ -1903,7 +1934,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   word-break: break-word;
 }
 
-/* Card Button: Single "Wholesale Details" button with creme background and blue text */
+/* Card Button: Single "Wholesale Details" button with clean white background and steel blue text */
 .card-btn-row {
   display: flex;
   align-items: center;
@@ -1920,20 +1951,20 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-outfit) !important;
+  font-family: var(--font-normal) !important;
   font-size: clamp(14px, 1.65vh, 16px);
   font-weight: 600;
   letter-spacing: 0.4px;
   text-transform: none;
-  color: var(--blue-deep) !important;
-  background: var(--paper) !important;
-  border: 1px solid var(--paper) !important;
+  color: #081542 !important;
+  background: #ffffff !important;
+  border: 1px solid #ffffff !important;
   border-radius: 4px;
   padding: clamp(10px, 1.35vh, 13px) 16px;
   text-align: center;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
   transition: background 250ms ease, border-color 250ms ease, color 250ms ease, box-shadow 250ms ease, transform 150ms ease;
 }
 
@@ -1943,8 +1974,8 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 .product-card button:hover {
   background: #ffffff !important;
   border-color: #ffffff !important;
-  color: var(--blue-primary) !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  color: #1537a6 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
   transform: none;
 }
 
@@ -1960,6 +1991,23 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   display: none;
 }
 
+/* Promotional Price Text inside Product Card (Comic Sans MS ONLY) */
+.card-promo-price-row {
+  display: flex;
+  align-items: center;
+  margin-top: 6px;
+  margin-bottom: 2px;
+}
+
+.card-promo-price {
+  font-family: var(--font-promo) !important;
+  font-size: clamp(16px, 1.9vh, 18.5px);
+  font-weight: 700;
+  color: #ffd875;
+  letter-spacing: 0.3px;
+  line-height: 1.2;
+}
+
 /* Strategic Pricing Callout & Badges - Prominent Luxury Pill */
 .card-price-badge {
   position: absolute;
@@ -1970,7 +2018,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   -webkit-backdrop-filter: blur(12px);
   border: 1.5px solid rgba(255, 255, 255, 0.35);
   color: #ffffff;
-  font-family: var(--font-outfit);
+  font-family: var(--font-promo) !important;
   font-size: clamp(14px, 1.7vh, 16px);
   font-weight: 700;
   letter-spacing: 0.3px;
@@ -1981,15 +2029,15 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   pointer-events: none;
 }
 
-/* ---------- Section: Hot Deals & Trending Now (Home Section Replacement) ---------- */
+/* ---------- Section: Hot Deals & Trending Now (Just before Men's Catalogue) ---------- */
 .deals-trending-section {
   --category-card-gap: clamp(10px, 1.2vw, 16px);
   width: 100%;
   min-height: auto;
   position: relative;
   z-index: 10;
-  padding-top: calc(var(--nav-top) + var(--nav-height) + clamp(24px, 4vh, 48px));
-  padding-bottom: clamp(60px, 8vh, 100px);
+  padding-top: clamp(36px, 5vh, 60px);
+  padding-bottom: clamp(40px, 5vh, 64px);
   box-sizing: border-box;
 }
 
@@ -2013,7 +2061,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 }
 
 .deals-main-title {
-  font-family: var(--font-outfit) !important;
+  font-family: var(--font-helvetica) !important;
   font-size: clamp(28px, 4.2vw, 48px);
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -2023,27 +2071,56 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   line-height: 1.15;
 }
 
-.deals-row-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+/* Promotion Banner Card in place of Product Card Rows */
+.deals-banner-card {
+  position: relative;
+  width: 100%;
+  border-radius: clamp(12px, 1.6vw, 20px);
+  overflow: hidden;
+  box-shadow: 0 12px 36px rgba(8, 21, 66, 0.16);
+  border: 1px solid rgba(8, 21, 66, 0.12);
+  transition: transform 350ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 350ms ease;
+  background: #0d1224;
 }
 
-.deals-subtitle-row {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  margin-bottom: 2px;
+.deals-banner-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 48px rgba(8, 21, 66, 0.25);
 }
 
-.deals-row-title {
-  font-family: var(--font-outfit) !important;
-  font-size: clamp(19px, 2.2vw, 24px);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--blue-deep);
-  margin: 0;
+.deals-promo-banner-img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3584 / 1184;
+  display: block;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.deals-banner-overlay-links {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  z-index: 3;
+}
+
+.deals-banner-hotspot {
+  display: block;
+  height: 100%;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 200ms ease;
+}
+
+.deals-banner-hotspot:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.deals-banner-hotspot:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -2px;
 }
 
 /* Modal for Product Details */
@@ -3852,8 +3929,8 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   .logo-mark-img { height: 24px; }
   .logo-lockup { gap: 6px; white-space: nowrap; }
   .logo-text-group { gap: 2px; flex-direction: column; align-items: flex-start; white-space: nowrap; }
-  .logo b { font-size: clamp(13px, 3.4vw, 17px); letter-spacing: 1.2px; white-space: nowrap; }
-  .logo-subtext { font-size: clamp(6.5px, 1.6vw, 8px); letter-spacing: 1.5px; white-space: nowrap; padding-left: 0; border-left: none; }
+  .logo b, .logo-brand-name { font-size: clamp(13px, 3.4vw, 17px); font-weight: 400; letter-spacing: 1.2px; white-space: nowrap; }
+  .logo-subtext { font-size: clamp(6.5px, 1.6vw, 8px); font-weight: 400; letter-spacing: 1.5px; white-space: nowrap; padding-left: 0; border-left: none; }
   .tools { gap: 4px; }
   .icon-btn { width: 34px; height: 34px; }
   .icon-btn svg { width: 20px; height: 20px; }
@@ -4256,7 +4333,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 }
 
 .footer-business-name {
-  font-family: var(--sans);
+  font-family: var(--font-logo);
   font-size: clamp(15.5px, 1.75vh, 17.5px);
   font-weight: 700;
   color: var(--paper);
@@ -4865,7 +4942,10 @@ body::before {
 .intro-section {
   position: relative;
   z-index: 10;
-  padding: clamp(64px, 8vw, 112px) clamp(20px, 4vw, 64px);
+  padding-top: calc(var(--nav-top) + var(--nav-height) + clamp(24px, 4vh, 48px));
+  padding-bottom: clamp(60px, 8vh, 100px);
+  padding-left: clamp(20px, 4vw, 64px);
+  padding-right: clamp(20px, 4vw, 64px);
   width: 100%;
 }
 
