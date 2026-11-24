@@ -1,40 +1,64 @@
 import React from 'react';
 import { useCart } from '../context/CartContext';
 
-export default function ProductCard({ product, priceLabel }) {
+export default function ProductCard({
+  product,
+  priceLabel,
+  cutoutPrice,
+  isCategoryCard = false
+}) {
   const { setSelectedProduct } = useCart();
-  const effectivePrice = priceLabel || product?.priceLabel;
+  const effectivePrice = priceLabel || product?.fromPriceLabel || product?.priceLabel;
+  const effectiveCutoutPrice = cutoutPrice || product?.cutoutPrice;
+  const cardTitle = product?.categoryName || product?.title;
 
   const handleOpenDetails = (e) => {
     e.stopPropagation();
-    setSelectedProduct(product);
+    setSelectedProduct({
+      ...product,
+      ...(effectivePrice ? { priceLabel: effectivePrice } : {}),
+      ...(effectiveCutoutPrice ? { cutoutPrice: effectiveCutoutPrice } : {})
+    });
   };
 
   return (
-    <article className="product-card">
-      <div className="card-img-wrap" onClick={handleOpenDetails}>
-        <img src={product.img} alt={product.title} loading="lazy" draggable="false" />
+    <article
+      className="product-card product-card-category"
+      onClick={handleOpenDetails}
+      title={`View wholesale specifications for ${cardTitle}`}
+      style={{ cursor: 'pointer' }}
+    >
+      <div className="card-img-wrap">
+        <img
+          src={product.img}
+          alt={cardTitle}
+          loading="lazy"
+          draggable="false"
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = '/men1.webp';
+          }}
+        />
       </div>
 
-      <div className="card-body">
-        <h4 className="card-title">{product.title}</h4>
-        <p className="card-desc">{product.desc}</p>
+      <div className="card-body card-body-category">
+        <h4 className="card-title">{cardTitle}</h4>
 
-        {effectivePrice && (
+        {(effectivePrice || effectiveCutoutPrice) && (
           <div className="card-promo-price-row">
-            <span className="card-promo-price">{effectivePrice}</span>
+            {effectivePrice && (
+              <span className="card-promo-price">{effectivePrice}</span>
+            )}
+            {effectiveCutoutPrice && (
+              <span
+                className="card-cutout-price"
+                aria-label={`Original wholesale price ${effectiveCutoutPrice}`}
+              >
+                {effectiveCutoutPrice}
+              </span>
+            )}
           </div>
         )}
-
-        <div className="card-btn-row">
-          <button
-            className="btn-card-details"
-            onClick={handleOpenDetails}
-            aria-label={`View wholesale details for ${product.title}`}
-          >
-            Wholesale Details
-          </button>
-        </div>
       </div>
     </article>
   );

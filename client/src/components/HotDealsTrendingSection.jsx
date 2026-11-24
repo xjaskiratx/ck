@@ -2,58 +2,118 @@ import React, { useRef, useEffect } from 'react';
 import { PRODUCTS } from '../data/products';
 import ProductCard from './ProductCard';
 
-// Strategic wholesale pricing tiers
+// Strategic wholesale pricing tiers from actual Chaman Knit catalogue
 const HOT_DEALS = [
   {
-    product: PRODUCTS.find((p) => p.id === 'prod-11') || PRODUCTS[0],
-    priceLabel: 'From Rs 199'
+    product: PRODUCTS.find((p) => p.id === 'ck-1523') || PRODUCTS[0],
+    priceLabel: '₹148',
+    cutoutPrice: '₹249'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'prod-9') || PRODUCTS[1],
-    priceLabel: 'From Rs 299'
+    product: PRODUCTS.find((p) => p.id === 'ck-2300') || PRODUCTS[1],
+    priceLabel: '₹183',
+    cutoutPrice: '₹299'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'prod-1') || PRODUCTS[2],
-    priceLabel: 'From Rs 399'
+    product: PRODUCTS.find((p) => p.id === 'ck-1522') || PRODUCTS[2],
+    priceLabel: '₹196',
+    cutoutPrice: '₹320'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'prod-2') || PRODUCTS[3],
-    priceLabel: 'From Rs 499'
+    product: PRODUCTS.find((p) => p.id === 'ck-1629') || PRODUCTS[3],
+    priceLabel: '₹222',
+    cutoutPrice: '₹360'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'prod-8') || PRODUCTS[4],
-    priceLabel: 'From Rs 599'
+    product: PRODUCTS.find((p) => p.id === 'ck-2019') || PRODUCTS[4],
+    priceLabel: '₹230',
+    cutoutPrice: '₹380'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'prod-5') || PRODUCTS[5],
-    priceLabel: 'From Rs 699'
+    product: PRODUCTS.find((p) => p.id === 'ck-2339') || PRODUCTS[5],
+    priceLabel: '₹235',
+    cutoutPrice: '₹390'
+  },
+  {
+    product: PRODUCTS.find((p) => p.id === 'ck-1756') || PRODUCTS[6],
+    priceLabel: '₹309',
+    cutoutPrice: '₹499'
+  },
+  {
+    product: PRODUCTS.find((p) => p.id === 'ck-1770') || PRODUCTS[7],
+    priceLabel: '₹440',
+    cutoutPrice: '₹690'
+  },
+  {
+    product: PRODUCTS.find((p) => p.id === 'ck-1343') || PRODUCTS[8],
+    priceLabel: '₹510',
+    cutoutPrice: '₹799'
+  },
+  {
+    product: PRODUCTS.find((p) => p.id === 'ck-1774') || PRODUCTS[9],
+    priceLabel: '₹610',
+    cutoutPrice: '₹950'
+  },
+  {
+    product: PRODUCTS.find((p) => p.id === 'ck-1575') || PRODUCTS[10],
+    priceLabel: '₹680',
+    cutoutPrice: '₹1,050'
+  },
+  {
+    product: PRODUCTS.find((p) => p.id === 'ck-1394') || PRODUCTS[11],
+    priceLabel: '₹690',
+    cutoutPrice: '₹1,090'
   }
 ];
 
 const TRENDING_NOW = [
   {
-    product: PRODUCTS.find((p) => p.id === 'prod-3') || PRODUCTS[6],
-    priceLabel: 'From Rs 499'
+    product: PRODUCTS.find((p) => p.id === 'ck-1761') || PRODUCTS[0],
+    priceLabel: 'From ₹710'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'prod-6') || PRODUCTS[7],
-    priceLabel: 'From Rs 699'
+    product: PRODUCTS.find((p) => p.id === 'ck-1782') || PRODUCTS[1],
+    priceLabel: 'From ₹750'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'prod-13') || PRODUCTS[8],
-    priceLabel: 'From Rs 799'
+    product: PRODUCTS.find((p) => p.id === 'ck-1381') || PRODUCTS[2],
+    priceLabel: 'From ₹760'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'prod-14') || PRODUCTS[9],
-    priceLabel: 'From Rs 899'
+    product: PRODUCTS.find((p) => p.id === 'ck-2263') || PRODUCTS[3],
+    priceLabel: 'From ₹770'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'prod-4') || PRODUCTS[10],
-    priceLabel: 'From Rs 999'
+    product: PRODUCTS.find((p) => p.id === 'ck-2262') || PRODUCTS[4],
+    priceLabel: 'From ₹835'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'prod-15') || PRODUCTS[11],
-    priceLabel: 'From Rs 1299'
+    product: PRODUCTS.find((p) => p.id === 'ck-1404') || PRODUCTS[5],
+    priceLabel: 'From ₹895'
+  },
+  {
+    product: PRODUCTS.find((p) => p.id === 'ck-2166') || PRODUCTS[6],
+    priceLabel: 'From ₹929'
+  },
+  {
+    product: PRODUCTS.find((p) => p.id === 'ck-2384') || PRODUCTS[7],
+    priceLabel: 'From ₹962'
+  },
+  {
+    product: PRODUCTS.find((p) => p.id === 'ck-2385') || PRODUCTS[8],
+    priceLabel: 'From ₹962'
+  },
+  {
+    product: PRODUCTS.find((p) => p.id === 'ck-1468') || PRODUCTS[9],
+    priceLabel: 'From ₹1030'
+  },
+  {
+    product: PRODUCTS.find((p) => p.id === 'ck-1467') || PRODUCTS[10],
+    priceLabel: 'From ₹1035'
+  },
+  {
+    product: PRODUCTS.find((p) => p.id === 'ck-2261') || PRODUCTS[11],
+    priceLabel: 'From ₹1054'
   }
 ];
 
@@ -143,6 +203,7 @@ function DealsCarouselRow({ title, items }) {
             key={item.product.id}
             product={item.product}
             priceLabel={item.priceLabel}
+            cutoutPrice={item.cutoutPrice}
           />
         ))}
       </div>
