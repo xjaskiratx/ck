@@ -35,7 +35,7 @@ export default function CartDrawer() {
       <aside className="drawer-panel" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-header">
           <div className="drawer-title-lockup">
-            <img src="/logo-mark.png" alt="CK Logo" className="drawer-logo-img" />
+            <img src="/logo-mark.webp" alt="CK Logo" className="drawer-logo-img" />
             <h3>Wholesale Order Inquiry</h3>
           </div>
           <button className="drawer-close" onClick={() => setIsCartOpen(false)}>✕</button>

@@ -3,17 +3,17 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 const BANNERS = [
   {
     id: 'banner-sale',
-    src: '/promotion_banner.jpg',
+    src: '/promotion_banner.webp',
     alt: "The Big Clothing Sale - Men's Wear, Women's Wear, Kids' Wear Up To 50% Off"
   },
   {
     id: 'banner-seasonal',
-    src: '/promotion_banner_0.jpg',
+    src: '/promotion_banner_0.webp',
     alt: "The Seasonal Sale - Refresh Your Wardrobe - Men's, Women's, Kids' Up To 50% Off"
   },
   {
     id: 'banner-retro',
-    src: '/promotional_banner_1.jpg',
+    src: '/promotional_banner_1.webp',
     alt: "Refresh Your Wardrobe! - Men's, Women's, Kids' Wear Up To 50% Off"
   }
 ];

@@ -195,7 +195,7 @@ export default function Footer({ scrollToSection, scrollToCategory }) {
           <div className="footer-bottom-left">
             <div className="footer-brand-lockup">
               <img
-                src="/logo-mark.png"
+                src="/logo-mark.webp"
                 alt="Chaman Knit Logo"
                 className="footer-logo-img"
               />
