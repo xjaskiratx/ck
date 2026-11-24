@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 
 const SECTIONS = [
-  { id: 'hero', label: 'Deals & Trending' },
   { id: 'introduction', label: 'Introduction' },
   { id: 'brands', label: 'Brands' },
+  { id: 'deals', label: 'Deals & Trending' },
   { id: 'catalogue', label: 'Catalogue' },
   { id: 'gallery', label: 'Facility' },
   { id: 'testimonials', label: 'Testimonials' },
@@ -11,7 +11,7 @@ const SECTIONS = [
   { id: 'faqs', label: 'FAQs' }
 ];
 
-export default function SectionDotsTracker({ activeSection = 'hero', scrollToSection }) {
+export default function SectionDotsTracker({ activeSection = 'introduction', scrollToSection }) {
   const [isHovered, setIsHovered] = useState(false);
 
   return (

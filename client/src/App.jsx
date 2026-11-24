@@ -22,7 +22,7 @@ import CartDrawer from './components/CartDrawer';
 import Footer from './components/Footer';
 
 function MainApp() {
-  const [activeSection, setActiveSection] = useState('hero');
+  const [activeSection, setActiveSection] = useState('introduction');
   const lenisRef = useRef(null);
   const bgVidRef = useRef(null);
 
@@ -103,9 +103,9 @@ function MainApp() {
 
     // Track active section for flush-left tracker
     const sectionIds = [
-      'hero',
       'introduction',
       'brands',
+      'deals',
       'catalogue',
       'gallery',
       // 'process',
@@ -240,29 +240,16 @@ function MainApp() {
 
       {/* Continuous Page Document Flow (Continuous scrolling with Lenis) */}
       <div className="page-scroll-wrapper" id="pageScrollWrapper">
-        {/* Section 1: Hero Landing View (Home Page) - Commented Out */}
-        {/*
-        <section className="hero-landing-section" id="hero">
-          <main>
-            <HeroSection
-              openCatalogue={() => scrollToSection('catalogue')}
-              openContact={() => scrollToSection('location')}
-            />
-          </main>
-          <HeroStatsCounter />
-        </section>
-        */}
-
-        {/* Section 1: Hot Deals and Trending Now */}
-        <HotDealsTrendingSection />
-
-        {/* Section 2: Dedicated Introduction Section */}
+        {/* Section 1: Dedicated Introduction Section (First section we see) */}
         <IntroSection scrollToSection={scrollToSection} />
 
-        {/* Section: Brands We Deal In */}
+        {/* Section 2: Brands We Deal In */}
         <BrandsSection />
 
-        {/* Section 2: Category Showcases */}
+        {/* Section 3: Hot Deals and Trending Now (just before Men's catalogue) */}
+        <HotDealsTrendingSection scrollToCategory={scrollToCategory} />
+
+        {/* Section 4: Category Showcases */}
         <CatalogueOverlay />
 
         {/* Section 3: Facility & Production Gallery */}
