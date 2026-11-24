@@ -109,7 +109,7 @@ h6,
 .card-promo-price,
 .card-price-badge,
 .card-price-callout {
-  font-family: var(--font-promo) !important;
+  font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif !important;
 }
 
 *, *::before, *::after {
@@ -349,7 +349,7 @@ svg { display: block; flex-shrink: 0; }
   font-family: "Times New Roman", Times, serif !important;
   font-weight: 400;
   font-size: clamp(21px, 3.2vh, 29px);
-  letter-spacing: clamp(1.4px, 0.2vw, 2.5px);
+  letter-spacing: 0.35px;
   text-transform: uppercase;
   color: var(--paper);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.22);
@@ -1764,8 +1764,8 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   width: 90vw;
   max-width: 90vw;
   margin: 0 auto;
-  padding-top: clamp(70px, 10vh, 120px);
-  padding-bottom: clamp(80px, 11vh, 130px);
+  padding-top: clamp(60px, 8vh, 100px);
+  padding-bottom: 0;
   padding-left: 0;
   padding-right: 0;
   display: flex;
@@ -1777,11 +1777,17 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 .category-section {
   --category-card-gap: clamp(10px, 1.2vw, 16px);
   width: 100%;
-  margin-bottom: clamp(100px, 15vh, 180px);
+  margin-bottom: clamp(64px, 8vh, 100px);
 }
 
 .category-section:first-child {
   margin-top: clamp(20px, 3vh, 36px);
+}
+
+/* Reduced bottom gap after kid's catalogue row (last category) */
+.category-section:last-of-type,
+.category-section:last-child {
+  margin-bottom: clamp(24px, 3.5vh, 44px) !important;
 }
 
 /* Centered Category Heading with no right line - larger, commanding typography */
@@ -1866,7 +1872,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   overflow: hidden;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 4px 18px rgba(8, 21, 66, 0.22);
+  box-shadow: 0 2px 10px rgba(8, 21, 66, 0.14);
   transform: scale(1);
   transform-origin: center center;
   transition: box-shadow 350ms cubic-bezier(0.2, 0.7, 0.2, 1), transform 350ms cubic-bezier(0.2, 0.7, 0.2, 1), border-color 350ms ease, background 350ms ease;
@@ -1875,8 +1881,8 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 
 .product-card:hover {
   background: #0D205E;
-  transform: scale(1.03);
-  box-shadow: 0 10px 28px rgba(8, 21, 66, 0.34);
+  transform: scale(1.025);
+  box-shadow: 0 4px 14px rgba(8, 21, 66, 0.18);
   border-color: rgba(255, 255, 255, 0.45);
   z-index: 2;
 }
@@ -2000,7 +2006,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 }
 
 .card-promo-price {
-  font-family: var(--font-promo) !important;
+  font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif !important;
   font-size: clamp(16px, 1.9vh, 18.5px);
   font-weight: 700;
   color: #ffd875;
@@ -2071,56 +2077,54 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   line-height: 1.15;
 }
 
-/* Promotion Banner Card in place of Product Card Rows */
-.deals-banner-card {
-  position: relative;
-  width: 100%;
-  border-radius: clamp(12px, 1.6vw, 20px);
-  overflow: hidden;
-  box-shadow: 0 12px 36px rgba(8, 21, 66, 0.16);
-  border: 1px solid rgba(8, 21, 66, 0.12);
-  transition: transform 350ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 350ms ease;
-  background: #0d1224;
+.deals-row-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.deals-banner-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 48px rgba(8, 21, 66, 0.25);
+.deals-subtitle-row {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 2px;
 }
 
-.deals-promo-banner-img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 3584 / 1184;
-  display: block;
-  object-fit: cover;
-  user-select: none;
-  -webkit-user-drag: none;
+.deals-row-title {
+  font-family: var(--font-helvetica) !important;
+  font-size: clamp(19px, 2.2vw, 24px);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--blue-deep);
+  margin: 0;
 }
 
-.deals-banner-overlay-links {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  z-index: 3;
+/* Hot Deals & Trending Now: Exactly 4 full cards visible and 5th card 35% visible */
+.deals-trending-section .category-cards-grid .product-card {
+  flex: 0 0 calc((100% - (4 * var(--category-card-gap))) / 4.35) !important;
+  width: calc((100% - (4 * var(--category-card-gap))) / 4.35) !important;
+  min-width: calc((100% - (4 * var(--category-card-gap))) / 4.35) !important;
+  max-width: calc((100% - (4 * var(--category-card-gap))) / 4.35) !important;
+  box-sizing: border-box;
 }
 
-.deals-banner-hotspot {
-  display: block;
-  height: 100%;
-  cursor: pointer;
-  text-decoration: none;
-  transition: background-color 200ms ease;
+@media (max-width: 1024px) {
+  .deals-trending-section .category-cards-grid .product-card {
+    flex: 0 0 calc((100% - (2 * var(--category-card-gap))) / 2.35) !important;
+    width: calc((100% - (2 * var(--category-card-gap))) / 2.35) !important;
+    min-width: calc((100% - (2 * var(--category-card-gap))) / 2.35) !important;
+    max-width: calc((100% - (2 * var(--category-card-gap))) / 2.35) !important;
+  }
 }
 
-.deals-banner-hotspot:hover {
-  background-color: rgba(255, 255, 255, 0.05);
-}
-
-.deals-banner-hotspot:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: -2px;
+@media (max-width: 580px) {
+  .deals-trending-section .category-cards-grid .product-card {
+    flex: 0 0 calc((100% - (1 * var(--category-card-gap))) / 1.35) !important;
+    width: calc((100% - (1 * var(--category-card-gap))) / 1.35) !important;
+    min-width: calc((100% - (1 * var(--category-card-gap))) / 1.35) !important;
+    max-width: calc((100% - (1 * var(--category-card-gap))) / 1.35) !important;
+  }
 }
 
 /* Modal for Product Details */
@@ -2204,8 +2208,8 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   pointer-events: auto;
   display: flex;
   flex-direction: column;
-  padding-top: clamp(80px, 11vh, 130px);
-  padding-bottom: clamp(90px, 12vh, 140px);
+  padding-top: clamp(28px, 4vh, 48px);
+  padding-bottom: clamp(28px, 4vh, 48px);
 }
 
 .gallery-overlay.active {
@@ -2854,8 +2858,8 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   background: transparent;
   color: var(--blue-primary);
   z-index: 30;
-  padding-top: clamp(80px, 11vh, 130px);
-  padding-bottom: clamp(90px, 12vh, 140px);
+  padding-top: clamp(28px, 4vh, 48px);
+  padding-bottom: clamp(60px, 8vh, 100px);
   overflow: hidden;
   box-sizing: border-box;
 }
@@ -3156,6 +3160,44 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   gap: clamp(16px, 2.2vh, 24px);
 }
 
+/* Cleaned up right side of map info */
+.location-info-clean {
+  justify-content: center;
+  padding: clamp(28px, 4vw, 52px);
+  gap: clamp(20px, 3vh, 32px);
+}
+
+.location-clean-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.location-clean-label {
+  font-family: var(--font-helvetica) !important;
+  font-size: clamp(11px, 1.25vh, 12.5px);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  color: var(--tan);
+}
+
+.location-clean-val {
+  font-family: var(--font-helvetica) !important;
+  font-size: clamp(15.5px, 1.9vh, 18px);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--blue-deep);
+  margin: 0;
+  text-decoration: none;
+  transition: color 200ms ease;
+}
+
+a.location-clean-val:hover {
+  color: var(--blue-vibrant);
+  text-decoration: underline;
+}
+
 .location-info-block {
   display: flex;
   flex-direction: column;
@@ -3403,14 +3445,17 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
 }
 
 .faq-sub {
-  font-family: var(--font-baskerville);
-  font-size: clamp(15.5px, 1.35vw, 19px);
+  font-family: var(--font-normal);
+  font-size: clamp(13px, 1.15vw, 16px);
   color: var(--blue-muted);
   text-align: center;
-  margin: 0 auto clamp(28px, 4.5vh, 48px) auto;
-  max-width: 740px;
+  margin: 0 auto clamp(24px, 3.5vh, 40px) auto;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   letter-spacing: 0.2px;
-  line-height: 1.6;
+  line-height: 1.4;
 }
 
 /* Left-Flush FAQ List and Divs */
@@ -3573,8 +3618,8 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   pointer-events: auto;
   display: flex;
   flex-direction: column;
-  padding-top: clamp(80px, 11vh, 130px);
-  padding-bottom: clamp(90px, 12vh, 140px);
+  padding-top: clamp(28px, 4vh, 48px);
+  padding-bottom: clamp(28px, 4vh, 48px);
 }
 
 .reviews-overlay.active {
@@ -3929,7 +3974,7 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   .logo-mark-img { height: 24px; }
   .logo-lockup { gap: 6px; white-space: nowrap; }
   .logo-text-group { gap: 2px; flex-direction: column; align-items: flex-start; white-space: nowrap; }
-  .logo b, .logo-brand-name { font-size: clamp(13px, 3.4vw, 17px); font-weight: 400; letter-spacing: 1.2px; white-space: nowrap; }
+  .logo b, .logo-brand-name { font-size: clamp(13px, 3.4vw, 17px); font-weight: 400; letter-spacing: 0.25px; white-space: nowrap; }
   .logo-subtext { font-size: clamp(6.5px, 1.6vw, 8px); font-weight: 400; letter-spacing: 1.5px; white-space: nowrap; padding-left: 0; border-left: none; }
   .tools { gap: 4px; }
   .icon-btn { width: 34px; height: 34px; }
@@ -4435,8 +4480,8 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   background: transparent;
   color: var(--paper);
   z-index: 30;
-  padding-top: clamp(80px, 11vh, 130px);
-  padding-bottom: clamp(90px, 12vh, 140px);
+  padding-top: clamp(28px, 4vh, 48px);
+  padding-bottom: clamp(60px, 8vh, 100px);
   overflow: hidden;
   box-sizing: border-box;
 }
@@ -4937,12 +4982,150 @@ body::before {
 }
 
 /* ==========================================================================
+   Full-Width Endless Promotional Banners Carousel (Right before Introduction)
+   Spans 100% viewport width edge-to-edge & loops endlessly one after the other
+   ========================================================================== */
+.promo-full-banner-section {
+  width: 100%;
+  max-width: 100vw;
+  margin: 0;
+  padding-top: calc(var(--nav-top) + var(--nav-height));
+  padding-bottom: clamp(16px, 2.5vh, 32px);
+  padding-left: 0;
+  padding-right: 0;
+  position: relative;
+  z-index: 10;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.promo-carousel-container {
+  width: 100%;
+  max-width: 100vw;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+  display: block;
+  box-shadow: none;
+  border: none;
+  background: #081542;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.promo-carousel-container:active {
+  cursor: grabbing;
+}
+
+.promo-carousel-track {
+  display: flex;
+  width: 100%;
+  will-change: transform;
+}
+
+.promo-carousel-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  max-width: 100vw;
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.promo-full-banner-img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3584 / 1184;
+  display: block;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.promo-banner-overlay-links {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  z-index: 3;
+}
+
+.promo-banner-hotspot {
+  display: block;
+  height: 100%;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 200ms ease;
+}
+
+.promo-banner-hotspot:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.promo-banner-hotspot:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -2px;
+}
+
+/* Nav arrows on sides */
+.promo-carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(8, 21, 66, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 5;
+  transition: all 250ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  opacity: 0.85;
+}
+
+.promo-carousel-arrow:hover {
+  background: rgba(8, 21, 66, 0.95);
+  border-color: rgba(255, 255, 255, 0.65);
+  transform: translateY(-50%) scale(1.08);
+  opacity: 1;
+}
+
+.promo-carousel-arrow.prev {
+  left: clamp(14px, 2.5vw, 36px);
+}
+
+.promo-carousel-arrow.next {
+  right: clamp(14px, 2.5vw, 36px);
+}
+
+@media (max-width: 768px) {
+  .promo-carousel-arrow {
+    width: 36px;
+    height: 36px;
+  }
+  .promo-carousel-arrow svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* ==========================================================================
    Section: Dedicated Brand Introduction Video Section (#introduction)
    ========================================================================== */
 .intro-section {
   position: relative;
   z-index: 10;
-  padding-top: calc(var(--nav-top) + var(--nav-height) + clamp(24px, 4vh, 48px));
+  padding-top: clamp(48px, 6vh, 80px);
   padding-bottom: clamp(60px, 8vh, 100px);
   padding-left: clamp(20px, 4vw, 64px);
   padding-right: clamp(20px, 4vw, 64px);
