@@ -116,7 +116,7 @@ export default function Header({ scrollToCategory, scrollToSection }) {
 
   const handleLogoClick = (e) => {
     e.preventDefault();
-    if (scrollToSection) scrollToSection('hero');
+    if (scrollToSection) scrollToSection('introduction');
     setIsSearchActive(false);
   };
 
@@ -203,18 +203,18 @@ export default function Header({ scrollToCategory, scrollToSection }) {
         href="#"
         className="logo"
         id="logoLink"
-        aria-label="Chaman Knit – Wholesale Fashion"
+        aria-label="Chaman Knit – Don't just buy, buy right!"
         onClick={handleLogoClick}
       >
         <span className="logo-lockup">
           <img
-            src="/logo-mark.png"
-            alt="CK Logo"
+            src="/chaman_knit_diamond_logo.png"
+            alt="Chaman Knit Logo"
             className="logo-mark-img"
           />
           <span className="logo-text-group">
-            <b>CHAMAN KNIT</b>
-            <span className="logo-subtext">WHOLESALE FASHION</span>
+            <span className="logo-brand-name">CHAMAN KNIT</span>
+            <span className="logo-subtext">Don't just buy, buy right!</span>
           </span>
         </span>
       </a>
