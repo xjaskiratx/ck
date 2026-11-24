@@ -1,5 +1,5 @@
 import React from 'react';
-import { CATEGORIES, PRODUCTS } from '../data/products';
+import { CATEGORIES, CATALOGUE_PRODUCTS } from '../data/products';
 import CategorySection from './CategorySection';
 
 export default function CatalogueOverlay({ blackSectionRef }) {
@@ -13,7 +13,7 @@ export default function CatalogueOverlay({ blackSectionRef }) {
     >
       <div className="catalogue-scroll-container">
         {CATEGORIES.map((cat) => {
-          const catProducts = PRODUCTS.filter((p) => p.category === cat.id);
+          const catProducts = CATALOGUE_PRODUCTS.filter((p) => p.category === cat.id);
           return (
             <CategorySection
               key={cat.id}

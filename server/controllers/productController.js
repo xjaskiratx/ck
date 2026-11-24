@@ -1,20 +1,21 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import Product from '../models/Product.js';
 
-// Seed initial fallback catalog
-const MOCK_PRODUCTS = [
-  { id: 'prod-1', title: 'Milano Cable-Knit Crewneck', desc: '100% Extra-fine Merino Wool, 7-gauge textured cable twist.', img: '/men1.webp', category: 'men', comp: '100% Extra-fine Merino Wool', gauge: '7 Gauge Heavy Knit', moq: '50 pcs', lead: '14 Days' },
-  { id: 'prod-2', title: 'Heritage Textured Pullover', desc: 'Combed Scottish wool with heavyweight waffle rib structure.', img: '/men2.webp', category: 'men', comp: '85% Scottish Wool, 15% Silk', gauge: '10 Gauge Medium Waffle', moq: '40 pcs', lead: '18 Days' },
-  { id: 'prod-3', title: 'Ribbed Minimalist Zip Cardigan', desc: 'Fine wool & mulberry silk blend with antique brass two-way zip.', img: '/men3.webp', category: 'men', comp: '70% Fine Wool, 30% Mulberry Silk', gauge: '12 Gauge Fine Rib', moq: '45 pcs', lead: '14 Days' },
-  { id: 'prod-4', title: 'Cashmere Blend Mockneck', desc: 'Super-soft 14-gauge seamless knit for tailored luxury layering.', img: '/men4.webp', category: 'men', comp: '50% Mongolian Cashmere, 50% Wool', gauge: '14 Gauge Ultra-soft', moq: '35 pcs', lead: '21 Days' },
-  { id: 'prod-5', title: 'Royal Embroidered Kurta Tunic', desc: 'Hand-embroidered silk-velvet blend with ornate artisanal cuffs.', img: '/men1.webp', category: 'women', comp: 'Silk-Velvet Blend', gauge: 'Handcrafted Artisanal', moq: '30 pcs', lead: '21 Days' },
-  { id: 'prod-6', title: 'Cashmere Ribbed Knit Wrap', desc: 'Grade-A Mongolian cashmere with featherweight ribbed drape.', img: '/men2.webp', category: 'women', comp: '100% Grade-A Mongolian Cashmere', gauge: '16 Gauge Featherweight', moq: '35 pcs', lead: '18 Days' },
-  { id: 'prod-7', title: 'Artisanal Woven Knit Overlay', desc: 'Fine merino wool blend with subtle dual-tone yarn accents.', img: '/men3.webp', category: 'women', comp: '75% Fine Merino, 25% Viscose', gauge: '12 Gauge Custom Weave', moq: '40 pcs', lead: '14 Days' },
-  { id: 'prod-8', title: 'Milano Ribbed Knit Tunic', desc: 'Structured knit silhouette with elegant fluted hemline.', img: '/men4.webp', category: 'women', comp: '80% Wool, 20% Spun Silk', gauge: '12 Gauge Structured Rib', moq: '35 pcs', lead: '18 Days' },
-  { id: 'prod-9', title: 'Junior Nordic Cable Jumper', desc: 'Hypoallergenic cotton-wool blend with heritage cable twist.', img: '/men1.webp', category: 'kids', comp: '70% Combed Cotton, 30% Merino', gauge: '7 Gauge Soft Twist', moq: '60 pcs', lead: '12 Days' },
-  { id: 'prod-10', title: 'Blush Embroidered Cardigan', desc: 'Soft organic wool knit with delicate tonal floral motifs.', img: '/men2.webp', category: 'kids', comp: '100% Organic Soft Wool', gauge: '10 Gauge Fine Knit', moq: '50 pcs', lead: '14 Days' },
-  { id: 'prod-11', title: 'Ribbed Daily Crewneck', desc: 'Double-stitched combed cotton for breathable daily wear.', img: '/men3.webp', category: 'kids', comp: '100% Ring-Spun Combed Cotton', gauge: '12 Gauge Rib Knit', moq: '80 pcs', lead: '10 Days' },
-  { id: 'prod-12', title: 'Cozy Zip Knit Jacket', desc: 'Thermal lined chunky knit with soft ribbed cuffs.', img: '/men4.webp', category: 'kids', comp: 'Cotton-Fleece Lined Knit', gauge: '7 Gauge Outer', moq: '50 pcs', lead: '14 Days' }
-];
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Load real products from catalogue data
+let MOCK_PRODUCTS = [];
+try {
+  const dataPath = path.resolve(__dirname, '../data/products.json');
+  if (fs.existsSync(dataPath)) {
+    MOCK_PRODUCTS = JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
+  }
+} catch (e) {
+  console.error('[Product Controller] Error loading products.json:', e);
+}
 
 export const getProducts = async (req, res) => {
   try {

@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import ProductCard from './ProductCard';
 
 export default function CategorySection({ category, products }) {
@@ -78,6 +78,10 @@ export default function CategorySection({ category, products }) {
     <section className="category-section" id={`cat-${category.id}`}>
       <div className="category-title-row">
         <h3 className="category-heading">{category.name}</h3>
+        <div className="category-count-line-wrap">
+          <span className="category-count">({products.length} Categories)</span>
+          <div className="category-line" aria-hidden="true" />
+        </div>
       </div>
 
       <div
@@ -85,7 +89,11 @@ export default function CategorySection({ category, products }) {
         ref={gridRef}
       >
         {products.map((product) => (
-          <ProductCard key={product.id} product={product} />
+          <ProductCard
+            key={product.id}
+            product={product}
+            isCategoryCard={true}
+          />
         ))}
       </div>
     </section>
