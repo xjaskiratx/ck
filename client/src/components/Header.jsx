@@ -158,12 +158,14 @@ export default function Header({ scrollToCategory, scrollToSection }) {
 
   const matchingProducts = trimmed
     ? PRODUCTS.filter((p) =>
-        p.title.toLowerCase().includes(trimmed) ||
-        p.category.toLowerCase().includes(trimmed) ||
-        p.comp.toLowerCase().includes(trimmed) ||
-        p.desc.toLowerCase().includes(trimmed) ||
-        p.gauge.toLowerCase().includes(trimmed)
-      ).slice(0, 4)
+        (p.title && p.title.toLowerCase().includes(trimmed)) ||
+        (p.brand && p.brand.toLowerCase().includes(trimmed)) ||
+        (p.artNo && p.artNo.toLowerCase().includes(trimmed)) ||
+        (p.category && p.category.toLowerCase().includes(trimmed)) ||
+        (p.desc && p.desc.toLowerCase().includes(trimmed)) ||
+        (p.comp && p.comp.toLowerCase().includes(trimmed)) ||
+        (p.gauge && p.gauge.toLowerCase().includes(trimmed))
+      ).slice(0, 6)
     : [];
 
   const allBrandNames = Array.from(
@@ -208,7 +210,7 @@ export default function Header({ scrollToCategory, scrollToSection }) {
       >
         <span className="logo-lockup">
           <img
-            src="/chaman_knit_diamond_logo.png"
+            src="/chaman_knit_diamond_logo.webp"
             alt="Chaman Knit Logo"
             className="logo-mark-img"
           />
@@ -409,8 +411,8 @@ export default function Header({ scrollToCategory, scrollToSection }) {
           <button
             className="icon-btn"
             id="cartBtn"
-            aria-label="Shopping bag"
-            title="Wholesale Order Inquiry"
+            aria-label="Wishlist and Saved Inquiries"
+            title="Wishlist & Wholesale Inquiry"
             onClick={() => setIsCartOpen(true)}
           >
             <svg
@@ -420,10 +422,10 @@ export default function Header({ scrollToCategory, scrollToSection }) {
               fill="none"
               stroke="currentColor"
               strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             >
-              <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <path d="M16 10a4 4 0 01-8 0" />
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
             </svg>
             {cartCount > 0 && <span className="cart-badge pop">{cartCount}</span>}
           </button>
