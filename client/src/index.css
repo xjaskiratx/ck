@@ -162,7 +162,7 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
 :focus-visible { outline: 2px solid var(--tan); outline-offset: 2px; }
 svg { display: block; flex-shrink: 0; }
 
-/* ---------- Background Video & Cinematic Fade-In Color Filter Overlay ---------- */
+/* ---------- Ambient Atmosphere & Soft Warm Glow ---------- */
 .bg-canvas-wrapper {
   position: fixed;
   inset: 0;
@@ -172,56 +172,10 @@ svg { display: block; flex-shrink: 0; }
 }
 
 .bg-video {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  width: 100dvw;
-  height: 100vh;
-  height: 100dvh;
-  object-fit: cover;
-  z-index: 0;
-  pointer-events: none;
-  transform-origin: center;
-  transform: translateZ(0) scale(var(--scroll-scale, 1));
-  opacity: calc(0.82 - (var(--scroll-filter-opacity, 0) * 0.30));
-  will-change: opacity;
+  display: none !important;
 }
 
-/* Layer 1: Base translucent warm crème veil (always softly present) */
-.video-overlay,
-.video-overlay-base {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  width: 100dvw;
-  height: 100vh;
-  height: 100dvh;
-  z-index: 1;
-  background:
-    radial-gradient(ellipse 90% 70% at 50% 50%, rgba(var(--theme-header-rgb), 0.22) 0%, rgba(var(--theme-header-rgb), 0.48) 100%),
-    linear-gradient(to bottom, rgba(var(--theme-header-rgb), 0.15) 0%, rgba(var(--theme-header-rgb), 0.40) 100%);
-  pointer-events: none;
-}
-
-/* Layer 2: Scrolled color filter overlay - 1:1 hardware composited continuous dissolve */
-.video-overlay-color {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  width: 100dvw;
-  height: 100vh;
-  height: 100dvh;
-  z-index: 2;
-  pointer-events: none;
-  opacity: var(--scroll-filter-opacity, 0);
-  will-change: opacity;
-  background:
-    radial-gradient(ellipse 85% 65% at 50% 25%, rgba(195, 215, 250, 0.22) 0%, transparent 72%),
-    radial-gradient(ellipse 75% 55% at 85% 80%, rgba(240, 225, 205, 0.25) 0%, transparent 65%),
-    linear-gradient(to bottom, rgba(var(--theme-header-rgb), 0.84) 0%, rgba(var(--theme-header-rgb), 0.94) 100%);
-}
-
-/* Layer 3: Ambient chromatic color wash with continuous atmospheric response */
+/* Ambient chromatic color wash with continuous atmospheric response */
 .ambient-color-glow {
   position: fixed;
   inset: 0;
@@ -1896,26 +1850,26 @@ h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
   flex: 0 0 2px;
 }
 
-/* Refined Product Card - Modern Rounded Corners & Lighter Muted Slate Palette */
+/* Sharp & Refined Product Card - Navbar Deep Midnight Navy #081542 */
 .product-card {
   --card-radius: 18px;
   display: flex;
   flex-direction: column;
-  background: #475674;
-  border: 1px solid rgba(255, 255, 255, 0.20);
+  background: #081542;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: var(--card-radius);
   overflow: hidden;
-  box-shadow: 0 4px 16px rgba(18, 25, 40, 0.10);
+  box-shadow: 0 4px 16px rgba(8, 21, 66, 0.14);
   transform: scale(1);
   transform-origin: center center;
   transition: box-shadow 250ms ease, transform 250ms ease, border-color 250ms ease, background 250ms ease;
 }
 
 .product-card:hover {
-  background: #526385;
+  background: #0D205E;
   transform: scale(1.025);
-  box-shadow: 0 8px 24px rgba(18, 25, 40, 0.16);
-  border-color: rgba(255, 255, 255, 0.40);
+  box-shadow: 0 8px 24px rgba(8, 21, 66, 0.22);
+  border-color: rgba(255, 255, 255, 0.45);
   z-index: 2;
 }
 

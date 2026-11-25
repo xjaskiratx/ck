@@ -22,7 +22,6 @@ const CartDrawer = lazy(() => import('./components/CartDrawer'));
 function MainApp() {
   const [activeSection, setActiveSection] = useState('promo-banner');
   const lenisRef = useRef(null);
-  const bgVidRef = useRef(null);
   const bgCanvasRef = useRef(null);
 
   useEffect(() => {
@@ -33,25 +32,6 @@ function MainApp() {
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem('ck_active_theme');
     }
-
-    // Ensure background video plays smoothly
-    if (bgVidRef.current) {
-      bgVidRef.current.defaultMuted = true;
-      bgVidRef.current.muted = true;
-      bgVidRef.current.play().catch(() => {});
-    }
-
-    // Stop background video when tab is inactive / hidden, resume when active
-    const handleVisibilityChange = () => {
-      const vid = bgVidRef.current;
-      if (!vid) return;
-      if (document.hidden) {
-        vid.pause();
-      } else {
-        vid.play().catch(() => {});
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     // Responsive, silky-smooth scrolling with zero input-lag
     const lenis = new Lenis({
@@ -81,9 +61,6 @@ function MainApp() {
         if (bgCanvasRef.current) {
           bgCanvasRef.current.style.setProperty('--scroll-filter-opacity', eased.toFixed(4));
           bgCanvasRef.current.style.setProperty('--scroll-scale', (1 + eased * 0.04).toFixed(4));
-        }
-        if (bgVidRef.current) {
-          bgVidRef.current.volume = Math.max(0.15, Math.min(1, 1 - eased * 0.85));
         }
       }
     };
@@ -137,7 +114,6 @@ function MainApp() {
     return () => {
       cancelAnimationFrame(rafId);
       lenis.destroy();
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
       observers.forEach((obs) => obs.disconnect());
     };
   }, []);
@@ -166,25 +142,6 @@ function MainApp() {
     <>
       {/* Isolated Ambient Background Container */}
       <div className="bg-canvas-wrapper" ref={bgCanvasRef} aria-hidden="true">
-        <video
-          className="bg-video"
-          id="bgVideo"
-          ref={bgVidRef}
-          src="/bgVideoNew.mp4"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          onCanPlay={(e) => {
-            e.currentTarget.muted = true;
-            e.currentTarget.play().catch(() => {});
-          }}
-        >
-          <source src="/bgVideoNew.mp4" type="video/mp4" />
-        </video>
-        <div className="video-overlay video-overlay-base" id="videoOverlay" />
-        <div className="video-overlay-color" id="videoOverlayColor" />
         <div className="ambient-color-glow" />
       </div>
 
