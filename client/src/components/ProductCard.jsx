@@ -32,7 +32,10 @@ function ProductCard({
         <img
           src={product.img}
           alt={cardTitle}
+          width="400"
+          height="380"
           loading="lazy"
+          decoding="async"
           draggable="false"
           onError={(e) => {
             e.currentTarget.onerror = null;

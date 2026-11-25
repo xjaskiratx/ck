@@ -32,6 +32,7 @@ export default function VideoTestimonialsSection() {
                       src={item.image}
                       alt={item.alt}
                       loading="lazy"
+                      decoding="async"
                       draggable="false"
                       className="vtest-img"
                     />
@@ -47,6 +48,7 @@ export default function VideoTestimonialsSection() {
                       src={item.image}
                       alt={item.alt}
                       loading="lazy"
+                      decoding="async"
                       draggable="false"
                       className="vtest-img"
                     />

@@ -183,7 +183,7 @@ export default function IntroSection({ scrollToSection }) {
               muted={isMuted}
               loop
               playsInline
-              preload="auto"
+              preload="metadata"
               onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
               onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
               onPlay={() => setIsPlaying(true)}
@@ -194,7 +194,6 @@ export default function IntroSection({ scrollToSection }) {
               }}
             >
               <source src="/introVideo.mp4" type="video/mp4" />
-              <source src="/introVideo.webm" type="video/webm" />
               Your browser does not support video playback.
             </video>
 

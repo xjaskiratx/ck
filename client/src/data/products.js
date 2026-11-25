@@ -1,4 +1,3 @@
-import productsData from './products.json';
 import catalogueCategories from './catalogueCategories.json';
 
 export const CATEGORIES = [
@@ -10,9 +9,11 @@ export const CATEGORIES = [
 // Catalogue categories (1 representative product from each requested category)
 export const CATALOGUE_PRODUCTS = catalogueCategories;
 
-// All products available for global search, cart, and fallback lookups
-export const PRODUCTS = productsData;
-export const ALL_PRODUCTS = productsData;
+// Async loader for full catalogue products (lazy-loaded on search)
+export async function getFullProducts() {
+  const mod = await import('./products.json');
+  return mod.default || mod;
+}
 
 export const BRANDS = [
   'MOST',

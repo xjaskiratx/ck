@@ -1,6 +1,6 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useCart } from '../context/CartContext';
-import { PRODUCTS, BRANDS } from '../data/products';
+import { CATALOGUE_PRODUCTS, getFullProducts, BRANDS } from '../data/products';
 import { BRAND_CATEGORIES } from '../data/brands';
 
 const SEARCH_WORDS = [
@@ -27,6 +27,24 @@ export default function Header({ scrollToCategory, scrollToSection }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [allSearchProducts, setAllSearchProducts] = useState(CATALOGUE_PRODUCTS);
+  const productsLoadedRef = useRef(false);
+
+  const loadFullProducts = useCallback(() => {
+    if (productsLoadedRef.current) return;
+    productsLoadedRef.current = true;
+    getFullProducts()
+      .then((data) => {
+        if (Array.isArray(data)) setAllSearchProducts(data);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (isSearchActive) {
+      loadFullProducts();
+    }
+  }, [isSearchActive, loadFullProducts]);
 
   // Typewriter state for constant typing and backspacing animation looping across 7 words
   const [wordIndex, setWordIndex] = useState(0);
@@ -157,7 +175,7 @@ export default function Header({ scrollToCategory, scrollToSection }) {
   const trimmed = searchQuery.trim().toLowerCase();
 
   const matchingProducts = trimmed
-    ? PRODUCTS.filter((p) =>
+    ? allSearchProducts.filter((p) =>
         (p.title && p.title.toLowerCase().includes(trimmed)) ||
         (p.brand && p.brand.toLowerCase().includes(trimmed)) ||
         (p.artNo && p.artNo.toLowerCase().includes(trimmed)) ||
@@ -213,6 +231,9 @@ export default function Header({ scrollToCategory, scrollToSection }) {
             src="/chaman_knit_diamond_logo.webp"
             alt="Chaman Knit Logo"
             className="logo-mark-img"
+            width="48"
+            height="48"
+            fetchPriority="high"
           />
           <span className="logo-text-group">
             <span className="logo-brand-name">CHAMAN KNIT</span>
@@ -227,7 +248,7 @@ export default function Header({ scrollToCategory, scrollToSection }) {
         ref={searchContainerRef}
         role="search"
       >
-        <div className="navbar-search-panel">
+        <div className="navbar-search-panel" onMouseEnter={loadFullProducts}>
           <div className="navbar-search-box">
           <span className="search-bar-icon" aria-hidden="true">
             <svg

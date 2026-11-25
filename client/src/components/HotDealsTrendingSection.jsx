@@ -1,66 +1,66 @@
 import React, { useRef, useEffect } from 'react';
-import { PRODUCTS } from '../data/products';
+import DEALS_MAP from '../data/dealsMap.json';
 import ProductCard from './ProductCard';
 
 // Strategic wholesale pricing tiers from actual Chaman Knit catalogue
 const HOT_DEALS = [
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-1523') || PRODUCTS[0],
+    product: DEALS_MAP['ck-1523'],
     priceLabel: '₹148',
     cutoutPrice: '₹249'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-2300') || PRODUCTS[1],
+    product: DEALS_MAP['ck-2300'],
     priceLabel: '₹183',
     cutoutPrice: '₹299'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-1522') || PRODUCTS[2],
+    product: DEALS_MAP['ck-1522'],
     priceLabel: '₹196',
     cutoutPrice: '₹320'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-1629') || PRODUCTS[3],
+    product: DEALS_MAP['ck-1629'],
     priceLabel: '₹222',
     cutoutPrice: '₹360'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-2019') || PRODUCTS[4],
+    product: DEALS_MAP['ck-2019'],
     priceLabel: '₹230',
     cutoutPrice: '₹380'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-2339') || PRODUCTS[5],
+    product: DEALS_MAP['ck-2339'],
     priceLabel: '₹235',
     cutoutPrice: '₹390'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-1756') || PRODUCTS[6],
+    product: DEALS_MAP['ck-1756'],
     priceLabel: '₹309',
     cutoutPrice: '₹499'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-1770') || PRODUCTS[7],
+    product: DEALS_MAP['ck-1770'],
     priceLabel: '₹440',
     cutoutPrice: '₹690'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-1343') || PRODUCTS[8],
+    product: DEALS_MAP['ck-1343'],
     priceLabel: '₹510',
     cutoutPrice: '₹799'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-1774') || PRODUCTS[9],
+    product: DEALS_MAP['ck-1774'],
     priceLabel: '₹610',
     cutoutPrice: '₹950'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-1575') || PRODUCTS[10],
+    product: DEALS_MAP['ck-1575'],
     priceLabel: '₹680',
     cutoutPrice: '₹1,050'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-1394') || PRODUCTS[11],
+    product: DEALS_MAP['ck-1394'],
     priceLabel: '₹690',
     cutoutPrice: '₹1,090'
   }
@@ -68,51 +68,51 @@ const HOT_DEALS = [
 
 const TRENDING_NOW = [
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-1761') || PRODUCTS[0],
+    product: DEALS_MAP['ck-1761'],
     priceLabel: 'From ₹710'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-1782') || PRODUCTS[1],
+    product: DEALS_MAP['ck-1782'],
     priceLabel: 'From ₹750'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-1381') || PRODUCTS[2],
+    product: DEALS_MAP['ck-1381'],
     priceLabel: 'From ₹760'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-2263') || PRODUCTS[3],
+    product: DEALS_MAP['ck-2263'],
     priceLabel: 'From ₹770'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-2262') || PRODUCTS[4],
+    product: DEALS_MAP['ck-2262'],
     priceLabel: 'From ₹835'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-1404') || PRODUCTS[5],
+    product: DEALS_MAP['ck-1404'],
     priceLabel: 'From ₹895'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-2166') || PRODUCTS[6],
+    product: DEALS_MAP['ck-2166'],
     priceLabel: 'From ₹929'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-2384') || PRODUCTS[7],
+    product: DEALS_MAP['ck-2384'],
     priceLabel: 'From ₹962'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-2385') || PRODUCTS[8],
+    product: DEALS_MAP['ck-2385'],
     priceLabel: 'From ₹962'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-1468') || PRODUCTS[9],
+    product: DEALS_MAP['ck-1468'],
     priceLabel: 'From ₹1030'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-1467') || PRODUCTS[10],
+    product: DEALS_MAP['ck-1467'],
     priceLabel: 'From ₹1035'
   },
   {
-    product: PRODUCTS.find((p) => p.id === 'ck-2261') || PRODUCTS[11],
+    product: DEALS_MAP['ck-2261'],
     priceLabel: 'From ₹1054'
   }
 ];

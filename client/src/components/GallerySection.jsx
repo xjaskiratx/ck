@@ -222,6 +222,7 @@ export default function GallerySection({ gallerySectionRef }) {
                         src={slide.src}
                         alt={slide.title}
                         loading="lazy"
+                        decoding="async"
                         draggable="false"
                       />
                       <div className="gallery-card-gradient" />

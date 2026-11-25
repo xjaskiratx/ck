@@ -155,7 +155,10 @@ export default function PromotionalBanner() {
                 src={banner.src}
                 alt={banner.alt}
                 className="promo-full-banner-img"
+                width="3584"
+                height="1184"
                 loading={index === 1 ? 'eager' : 'lazy'}
+                fetchPriority={index === 1 ? 'high' : 'low'}
                 draggable="false"
               />
             </div>

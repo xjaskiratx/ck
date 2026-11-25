@@ -1,26 +1,23 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback, lazy, Suspense } from 'react';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { CartProvider } from './context/CartContext';
 import Header from './components/Header';
-import HeroSection from './components/HeroSection';
 import PromotionalBanner from './components/PromotionalBanner';
 import HotDealsTrendingSection from './components/HotDealsTrendingSection';
 import IntroSection from './components/IntroSection';
-import HeroStatsCounter from './components/HeroStatsCounter';
 import BrandsSection from './components/BrandsSection';
 import CatalogueOverlay from './components/CatalogueOverlay';
-import GallerySection from './components/GallerySection';
-import ProcessSection from './components/ProcessSection';
-import WhoWeServeSection from './components/WhoWeServeSection';
-import VideoTestimonialsSection from './components/VideoTestimonialsSection';
-import LocationSection from './components/LocationSection';
-import FaqSection from './components/FaqSection';
-import ReviewsSection from './components/ReviewsSection';
 import SectionDotsTracker from './components/SectionDotsTracker';
-import ProductModal from './components/ProductModal';
-import CartDrawer from './components/CartDrawer';
-import Footer from './components/Footer';
+
+// Code-split below-the-fold sections and interaction-only overlays to keep initial bundle ultra-light
+const GallerySection = lazy(() => import('./components/GallerySection'));
+const VideoTestimonialsSection = lazy(() => import('./components/VideoTestimonialsSection'));
+const LocationSection = lazy(() => import('./components/LocationSection'));
+const FaqSection = lazy(() => import('./components/FaqSection'));
+const Footer = lazy(() => import('./components/Footer'));
+const ProductModal = lazy(() => import('./components/ProductModal'));
+const CartDrawer = lazy(() => import('./components/CartDrawer'));
 
 function MainApp() {
   const [activeSection, setActiveSection] = useState('promo-banner');
@@ -220,37 +217,24 @@ function MainApp() {
         {/* Section 4: Category Showcases */}
         <CatalogueOverlay />
 
-        {/* Section 3: Facility & Production Gallery */}
-        <GallerySection />
-
-        {/* Section: 3-Step Process Flow (Commented out for now) */}
-        {/* <ProcessSection scrollToSection={scrollToSection} /> */}
-
-        {/* Section 4: Who We Serve (Commented out for now) */}
-        {/* <WhoWeServeSection /> */}
-
-        {/* Section 5: Customer Reviews (Commented out for now) */}
-        {/* <ReviewsSection /> */}
-
-        {/* Section 6: Video Testimonials */}
-        <VideoTestimonialsSection />
-
-        {/* Section 7: Factory Location & Direct Contact */}
-        <LocationSection />
-
-        {/* Section 8: Frequently Asked Questions */}
-        <FaqSection />
-
-        {/* Section 9: Footer */}
-        <Footer
-          scrollToSection={scrollToSection}
-          scrollToCategory={scrollToCategory}
-        />
+        {/* Lazy-Loaded Below-The-Fold Sections */}
+        <Suspense fallback={null}>
+          <GallerySection />
+          <VideoTestimonialsSection />
+          <LocationSection />
+          <FaqSection />
+          <Footer
+            scrollToSection={scrollToSection}
+            scrollToCategory={scrollToCategory}
+          />
+        </Suspense>
       </div>
 
-      {/* Modals & Drawers */}
-      <ProductModal />
-      <CartDrawer />
+      {/* Lazy-Loaded Modals & Drawers */}
+      <Suspense fallback={null}>
+        <ProductModal />
+        <CartDrawer />
+      </Suspense>
     </>
   );
 }
