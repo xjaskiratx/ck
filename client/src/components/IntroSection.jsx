@@ -1,21 +1,17 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 
 export default function IntroSection({ scrollToSection }) {
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(78.68);
-  const [fadeOpacity, setFadeOpacity] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showControls, setShowControls] = useState(true);
 
   const videoRef = useRef(null);
   const theaterRef = useRef(null);
   const controlsTimeoutRef = useRef(null);
-  const rafRef = useRef(null);
   const wasPlayingRef = useRef(true);
-
-  const FADE_DURATION = 2.4; // 2.4s cinematic ease for smooth loop transitions
 
   // Format seconds to mm:ss
   const formatTime = (secs) => {
@@ -25,74 +21,6 @@ export default function IntroSection({ scrollToSection }) {
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
-  // Continuous frame-accurate loop fading and scroll volume controller
-  const updateLoopFade = useCallback(() => {
-    const vid = videoRef.current;
-    if (vid && vid.duration && !isNaN(vid.duration)) {
-      const cur = vid.currentTime;
-      const dur = vid.duration;
-
-      let opacity = 1.0;
-      if (cur < FADE_DURATION) {
-        // Introductory seconds: silky cosine fade-in from 0 to 1
-        const p = Math.max(0, Math.min(1, cur / FADE_DURATION));
-        opacity = 0.5 * (1 - Math.cos(Math.PI * p));
-      } else if (cur > dur - FADE_DURATION) {
-        // Ending seconds: silky cosine fade-out from 1 to 0
-        const rem = Math.max(0, dur - cur);
-        const p = Math.max(0, Math.min(1, rem / FADE_DURATION));
-        opacity = 0.5 * (1 - Math.cos(Math.PI * p));
-      }
-
-      setFadeOpacity(opacity);
-      setCurrentTime(cur);
-      setDuration(dur);
-    }
-
-    // Reduce video volume when the user has scrolled past the video theater
-    const theater = theaterRef.current;
-    if (theater && vid) {
-      if (document.fullscreenElement || document.webkitFullscreenElement) {
-        if (Math.abs(vid.volume - 1.0) > 0.01) {
-          vid.volume = 1.0;
-        }
-      } else {
-        const rect = theater.getBoundingClientRect();
-        const windowHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
-        const MIN_VOL = 0.15; // Soft ambient volume when scrolled away
-        const MAX_VOL = 1.0;  // Full volume when in view
-        let targetVol = MAX_VOL;
-
-        if (rect.bottom < windowHeight * 0.35) {
-          // User has scrolled past the video (theater is exiting or completely above viewport)
-          const distancePast = (windowHeight * 0.35) - rect.bottom;
-          const fadeRange = windowHeight * 0.65;
-          const progress = Math.min(Math.max(distancePast / fadeRange, 0), 1);
-          // Silky cosine fade curve from 1 down to 0
-          const ease = 0.5 * (1 + Math.cos(Math.PI * progress));
-          targetVol = MIN_VOL + ease * (MAX_VOL - MIN_VOL);
-        } else if (rect.top > windowHeight * 0.7) {
-          // Video is below the viewport (user is above the video)
-          const distanceBefore = rect.top - (windowHeight * 0.7);
-          const fadeRange = windowHeight * 0.65;
-          const progress = Math.min(Math.max(distanceBefore / fadeRange, 0), 1);
-          const ease = 0.5 * (1 + Math.cos(Math.PI * progress));
-          targetVol = MIN_VOL + ease * (MAX_VOL - MIN_VOL);
-        } else {
-          // Video is in primary view
-          targetVol = MAX_VOL;
-        }
-
-        const clamped = Math.max(0, Math.min(1, targetVol));
-        if (Math.abs(vid.volume - clamped) > 0.01) {
-          vid.volume = clamped;
-        }
-      }
-    }
-
-    rafRef.current = requestAnimationFrame(updateLoopFade);
-  }, []);
-
   useEffect(() => {
     const vid = videoRef.current;
     if (vid) {
@@ -101,18 +29,40 @@ export default function IntroSection({ scrollToSection }) {
       vid.play().catch(() => {});
     }
 
-    rafRef.current = requestAnimationFrame(updateLoopFade);
+    // Zero-overhead scroll volume fading using IntersectionObserver (runs off main thread)
+    const theater = theaterRef.current;
+    let observer = null;
+    if (theater) {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          const v = videoRef.current;
+          if (!v) return;
+          if (document.fullscreenElement || document.webkitFullscreenElement) {
+            v.volume = 1.0;
+            return;
+          }
+          const ratio = entry.intersectionRatio;
+          const targetVol = 0.15 + ratio * 0.85;
+          v.volume = Math.max(0.15, Math.min(1.0, targetVol));
+        },
+        {
+          root: null,
+          threshold: [0, 0.2, 0.4, 0.6, 0.8, 1.0],
+        }
+      );
+      observer.observe(theater);
+    }
 
     const handleVisibilityChange = () => {
-      const vid = videoRef.current;
-      if (!vid) return;
+      const v = videoRef.current;
+      if (!v) return;
       if (document.hidden) {
-        wasPlayingRef.current = !vid.paused;
-        vid.pause();
+        wasPlayingRef.current = !v.paused;
+        v.pause();
         setIsPlaying(false);
       } else {
         if (wasPlayingRef.current) {
-          vid.play().catch(() => {});
+          v.play().catch(() => {});
           setIsPlaying(true);
         }
       }
@@ -127,19 +77,15 @@ export default function IntroSection({ scrollToSection }) {
 
     document.addEventListener('fullscreenchange', handleFullscreenChange);
     document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
-    window.addEventListener('scroll', updateLoopFade, { passive: true });
-    window.addEventListener('resize', updateLoopFade, { passive: true });
 
     return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      if (observer) observer.disconnect();
       if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
-      window.removeEventListener('scroll', updateLoopFade);
-      window.removeEventListener('resize', updateLoopFade);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
       document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
     };
-  }, [updateLoopFade]);
+  }, []);
 
   // Autohide controls on idle
   const handleMouseMove = () => {
@@ -238,7 +184,8 @@ export default function IntroSection({ scrollToSection }) {
               loop
               playsInline
               preload="auto"
-              style={{ opacity: fadeOpacity }}
+              onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+              onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
               onPlay={() => setIsPlaying(true)}
               onPause={() => setIsPlaying(false)}
               onEnded={(e) => {

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useCart } from '../context/CartContext';
 
-export default function ProductCard({
+function ProductCard({
   product,
   priceLabel,
   cutoutPrice,
@@ -63,3 +63,5 @@ export default function ProductCard({
     </article>
   );
 }
+
+export default React.memo(ProductCard);

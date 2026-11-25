@@ -26,6 +26,7 @@ function MainApp() {
   const [activeSection, setActiveSection] = useState('promo-banner');
   const lenisRef = useRef(null);
   const bgVidRef = useRef(null);
+  const bgCanvasRef = useRef(null);
 
   useEffect(() => {
     // Reset any legacy theme attribute or storage
@@ -55,38 +56,35 @@ function MainApp() {
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
-    // Heavy, gooey smooth scrolling with ease-out momentum
+    // Responsive, silky-smooth scrolling with zero input-lag
     const lenis = new Lenis({
-      duration: 1.6,
+      duration: 0.85,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
-      wheelMultiplier: 0.85,
-      touchMultiplier: 1.2,
+      wheelMultiplier: 1.0,
+      touchMultiplier: 1.0,
       infinite: false,
     });
 
     lenisRef.current = lenis;
 
-    // Continuous, buttery-smooth fade-in scroll listener for video blur and color filter
+    // Isolate scroll-linked background properties to bgCanvasRef to avoid global DOM recalculations
     let lastProgress = -1;
     const handleScroll = ({ scroll }) => {
       const heroHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
-      // Start fading once user begins scrolling past the hero (12% of viewport)
       const start = heroHeight * 0.12;
-      // Complete fade right as hero finishes exiting into the next section (92% of viewport)
       const end = heroHeight * 0.92;
       const progress = Math.min(Math.max((scroll - start) / (end - start), 0), 1);
-
-      // Quintic smootherstep curve: zero jerk and zero acceleration at both ends for a cinematic photographic dissolve
       const eased = progress * progress * progress * (progress * (progress * 6 - 15) + 10);
 
-      if (Math.abs(eased - lastProgress) > 0.002) {
+      if (Math.abs(eased - lastProgress) > 0.003) {
         lastProgress = eased;
-        document.documentElement.style.setProperty('--scroll-filter-opacity', eased.toFixed(4));
-        document.documentElement.style.setProperty('--scroll-blur', (eased * 18).toFixed(1) + 'px');
-        document.documentElement.style.setProperty('--scroll-scale', (1 + eased * 0.04).toFixed(4));
+        if (bgCanvasRef.current) {
+          bgCanvasRef.current.style.setProperty('--scroll-filter-opacity', eased.toFixed(4));
+          bgCanvasRef.current.style.setProperty('--scroll-scale', (1 + eased * 0.04).toFixed(4));
+        }
         if (bgVidRef.current) {
           bgVidRef.current.volume = Math.max(0.15, Math.min(1, 1 - eased * 0.85));
         }
@@ -110,9 +108,6 @@ function MainApp() {
       'deals',
       'catalogue',
       'gallery',
-      // 'process',
-      // 'serve',
-      // 'reviews',
       'testimonials',
       'location',
       'faqs'
@@ -142,63 +137,29 @@ function MainApp() {
       observers.push(observer);
     });
 
-    // Smooth cosine fade at the loop boundary to prevent video loop jerk
-    let loopRafId = null;
-    const LOOP_FADE = 0.75; // 0.75s cosine fade at end and start of video loop
-
-    const updateLoopFade = () => {
-      const vid = bgVidRef.current;
-      if (vid && vid.duration && !isNaN(vid.duration)) {
-        const cur = vid.currentTime;
-        const dur = vid.duration;
-
-        let fade = 1.0;
-        if (cur < LOOP_FADE) {
-          const p = Math.max(0, Math.min(1, cur / LOOP_FADE));
-          fade = 0.5 * (1 - Math.cos(Math.PI * p));
-        } else if (cur > dur - LOOP_FADE) {
-          const rem = Math.max(0, dur - cur);
-          const p = Math.max(0, Math.min(1, rem / LOOP_FADE));
-          fade = 0.5 * (1 - Math.cos(Math.PI * p));
-        }
-
-        document.documentElement.style.setProperty('--bg-video-loop-fade', fade.toFixed(4));
-      }
-      loopRafId = requestAnimationFrame(updateLoopFade);
-    };
-
-    loopRafId = requestAnimationFrame(updateLoopFade);
-
     return () => {
       cancelAnimationFrame(rafId);
-      if (loopRafId) cancelAnimationFrame(loopRafId);
       lenis.destroy();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       observers.forEach((obs) => obs.disconnect());
-      if (typeof document !== 'undefined') {
-        document.documentElement.style.removeProperty('--scroll-filter-opacity');
-        document.documentElement.style.removeProperty('--scroll-blur');
-        document.documentElement.style.removeProperty('--scroll-scale');
-        document.documentElement.style.removeProperty('--bg-video-loop-fade');
-      }
     };
   }, []);
 
   const scrollToSection = useCallback((id) => {
     if (id === 'hero') {
-      lenisRef.current?.scrollTo(0, { duration: 1.6 });
+      lenisRef.current?.scrollTo(0, { duration: 0.9 });
       return;
     }
     const el = document.getElementById(id);
     if (el && lenisRef.current) {
-      lenisRef.current.scrollTo(el, { offset: -140, duration: 1.6 });
+      lenisRef.current.scrollTo(el, { offset: -140, duration: 0.9 });
     }
   }, []);
 
   const scrollToCategory = useCallback((catId) => {
     const el = document.getElementById(`cat-${catId}`);
     if (el && lenisRef.current) {
-      lenisRef.current.scrollTo(el, { offset: -160, duration: 1.6 });
+      lenisRef.current.scrollTo(el, { offset: -160, duration: 0.9 });
     } else {
       scrollToSection('catalogue');
     }
@@ -206,27 +167,29 @@ function MainApp() {
 
   return (
     <>
-      {/* Ambient Background Video for Landing & Page Flow */}
-      <video
-        className="bg-video"
-        id="bgVideo"
-        ref={bgVidRef}
-        src="/bgVideoNew.mp4"
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        onCanPlay={(e) => {
-          e.currentTarget.muted = true;
-          e.currentTarget.play().catch(() => {});
-        }}
-      >
-        <source src="/bgVideoNew.mp4" type="video/mp4" />
-      </video>
-      <div className="video-overlay video-overlay-base" id="videoOverlay" />
-      <div className="video-overlay-color" id="videoOverlayColor" />
-      <div className="ambient-color-glow" aria-hidden="true" />
+      {/* Isolated Ambient Background Container */}
+      <div className="bg-canvas-wrapper" ref={bgCanvasRef} aria-hidden="true">
+        <video
+          className="bg-video"
+          id="bgVideo"
+          ref={bgVidRef}
+          src="/bgVideoNew.mp4"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          onCanPlay={(e) => {
+            e.currentTarget.muted = true;
+            e.currentTarget.play().catch(() => {});
+          }}
+        >
+          <source src="/bgVideoNew.mp4" type="video/mp4" />
+        </video>
+        <div className="video-overlay video-overlay-base" id="videoOverlay" />
+        <div className="video-overlay-color" id="videoOverlayColor" />
+        <div className="ambient-color-glow" />
+      </div>
 
       {/* Transparent Frameless Persistent Header (Always on Top) */}
       <Header
