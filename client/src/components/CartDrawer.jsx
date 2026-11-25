@@ -14,7 +14,8 @@ export default function CartDrawer() {
     setSubmitting(true);
     try {
       // Connects to Express MERN backend if available, or mock success
-      const res = await fetch('http://localhost:5001/api/inquiries', {
+      const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5001';
+      const res = await fetch(`${apiBase}/api/inquiries`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ buyer: buyerInfo, items: cart })

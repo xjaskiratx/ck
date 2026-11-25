@@ -12,6 +12,7 @@ export default function IntroSection({ scrollToSection }) {
   const theaterRef = useRef(null);
   const controlsTimeoutRef = useRef(null);
   const wasPlayingRef = useRef(true);
+  const lastTimeRef = useRef(0);
 
   // Format seconds to mm:ss
   const formatTime = (secs) => {
@@ -26,10 +27,9 @@ export default function IntroSection({ scrollToSection }) {
     if (vid) {
       vid.defaultMuted = true;
       vid.muted = true;
-      vid.play().catch(() => {});
     }
 
-    // Zero-overhead scroll volume fading using IntersectionObserver (runs off main thread)
+    // Zero-overhead scroll volume fading and auto-pause when offscreen using IntersectionObserver
     const theater = theaterRef.current;
     let observer = null;
     if (theater) {
@@ -42,12 +42,23 @@ export default function IntroSection({ scrollToSection }) {
             return;
           }
           const ratio = entry.intersectionRatio;
+          if (ratio > 0.05) {
+            if (wasPlayingRef.current && v.paused) {
+              v.play().catch(() => {});
+              setIsPlaying(true);
+            }
+          } else {
+            if (!v.paused) {
+              v.pause();
+              setIsPlaying(false);
+            }
+          }
           const targetVol = 0.15 + ratio * 0.85;
           v.volume = Math.max(0.15, Math.min(1.0, targetVol));
         },
         {
           root: null,
-          threshold: [0, 0.2, 0.4, 0.6, 0.8, 1.0],
+          threshold: [0, 0.1, 0.3, 0.6, 0.9, 1.0],
         }
       );
       observer.observe(theater);
@@ -179,12 +190,17 @@ export default function IntroSection({ scrollToSection }) {
               ref={videoRef}
               className="intro-video-el"
               src="/introVideo.mp4"
-              autoPlay
               muted={isMuted}
               loop
               playsInline
               preload="metadata"
-              onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+              onTimeUpdate={(e) => {
+                const t = e.currentTarget.currentTime;
+                if (Math.abs(t - lastTimeRef.current) >= 0.5) {
+                  lastTimeRef.current = t;
+                  setCurrentTime(t);
+                }
+              }}
               onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
               onPlay={() => setIsPlaying(true)}
               onPause={() => setIsPlaying(false)}
@@ -193,7 +209,6 @@ export default function IntroSection({ scrollToSection }) {
                 e.currentTarget.play().catch(() => {});
               }}
             >
-              <source src="/introVideo.mp4" type="video/mp4" />
               Your browser does not support video playback.
             </video>
 

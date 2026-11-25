@@ -60,7 +60,6 @@ function MainApp() {
         lastProgress = eased;
         if (bgCanvasRef.current) {
           bgCanvasRef.current.style.setProperty('--scroll-filter-opacity', eased.toFixed(4));
-          bgCanvasRef.current.style.setProperty('--scroll-scale', (1 + eased * 0.04).toFixed(4));
         }
       }
     };

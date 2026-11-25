@@ -17,9 +17,6 @@ export default defineConfig({
             if (id.includes('react') || id.includes('react-dom') || id.includes('scheduler')) {
               return 'vendor-react';
             }
-            if (id.includes('matter-js')) {
-              return 'vendor-matter';
-            }
             if (id.includes('lenis')) {
               return 'vendor-lenis';
             }

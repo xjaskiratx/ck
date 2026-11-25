@@ -33,7 +33,9 @@ export default function PromotionalBanner() {
   const [isHovered, setIsHovered] = useState(false);
   const [dragOffset, setDragOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
+  const [isInView, setIsInView] = useState(true);
 
+  const sectionRef = useRef(null);
   const dragStartX = useRef(0);
   const autoPlayTimerRef = useRef(null);
   const trackRef = useRef(null);
@@ -50,9 +52,39 @@ export default function PromotionalBanner() {
     setCurrentIndex((prev) => prev - 1);
   }, []);
 
-  // Auto-play interval: loop endlessly every 4.5 seconds when not hovered/dragging
+  // Pause carousel autoplay when offscreen or tab hidden to save CPU/battery
   useEffect(() => {
-    if (isHovered || isDragging) return;
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsInView(entry.isIntersecting);
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        setIsInView(false);
+      } else if (el) {
+        const rect = el.getBoundingClientRect();
+        setIsInView(rect.bottom > 0 && rect.top < window.innerHeight);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
+
+  // Auto-play interval: loop endlessly every 4.5 seconds only when in viewport and not hovered/dragging
+  useEffect(() => {
+    if (!isInView || isHovered || isDragging) return;
 
     autoPlayTimerRef.current = setInterval(() => {
       handleNext();
@@ -63,7 +95,7 @@ export default function PromotionalBanner() {
         clearInterval(autoPlayTimerRef.current);
       }
     };
-  }, [isHovered, isDragging, handleNext]);
+  }, [isInView, isHovered, isDragging, handleNext]);
 
   // Seamless jump when transitioning to cloned slides
   const handleTransitionEnd = () => {
@@ -117,6 +149,7 @@ export default function PromotionalBanner() {
 
   return (
     <section
+      ref={sectionRef}
       className="promo-full-banner-section"
       id="promo-banner"
       aria-label="Promotional Banners Carousel"

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useCart } from '../context/CartContext';
 import { CATALOGUE_PRODUCTS, getFullProducts, BRANDS } from '../data/products';
 import { BRAND_CATEGORIES } from '../data/brands';
@@ -21,6 +21,61 @@ const TRENDING_SEARCHES = [
   'Cotton Jacquards',
   'Oversized Pullovers',
 ];
+
+// Pre-computed static brand names to avoid recalculating on each render
+const ALL_BRAND_NAMES = Array.from(
+  new Set([
+    ...BRANDS,
+    ...BRAND_CATEGORIES.flatMap((c) => c.brands.map((b) => b.name))
+  ])
+);
+
+// Isolated typewriter text subcomponent to avoid re-rendering entire Header on every character tick
+const TypewriterText = React.memo(function TypewriterText() {
+  const [wordIndex, setWordIndex] = useState(0);
+  const [displayText, setDisplayText] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    const fullWord = SEARCH_WORDS[wordIndex];
+    let timer;
+
+    if (!isDeleting) {
+      if (displayText.length < fullWord.length) {
+        timer = setTimeout(() => {
+          setDisplayText(fullWord.slice(0, displayText.length + 1));
+        }, 75);
+      } else {
+        timer = setTimeout(() => {
+          setIsDeleting(true);
+        }, 1800);
+      }
+    } else {
+      if (displayText.length > 0) {
+        timer = setTimeout(() => {
+          setDisplayText(displayText.slice(0, -1));
+        }, 38);
+      } else {
+        timer = setTimeout(() => {
+          setIsDeleting(false);
+          setWordIndex((prev) => (prev + 1) % SEARCH_WORDS.length);
+        }, 300);
+      }
+    }
+
+    return () => clearTimeout(timer);
+  }, [displayText, isDeleting, wordIndex]);
+
+  return (
+    <div className="search-typewriter-text" aria-hidden="true">
+      <span className="typewriter-prefix">Search</span>
+      <span className="typewriter-quote">"</span>
+      <span className="typewriter-word">{displayText}</span>
+      <span className="typewriter-cursor">|</span>
+      <span className="typewriter-quote">"</span>
+    </div>
+  );
+});
 
 export default function Header({ scrollToCategory, scrollToSection }) {
   const { cartCount, setIsCartOpen, setSelectedProduct } = useCart();
@@ -46,50 +101,8 @@ export default function Header({ scrollToCategory, scrollToSection }) {
     }
   }, [isSearchActive, loadFullProducts]);
 
-  // Typewriter state for constant typing and backspacing animation looping across 7 words
-  const [wordIndex, setWordIndex] = useState(0);
-  const [displayText, setDisplayText] = useState('');
-  const [isDeleting, setIsDeleting] = useState(false);
-
   const searchInputRef = useRef(null);
   const searchContainerRef = useRef(null);
-
-  // Constant typing, holding, backspacing, and looping animation
-  useEffect(() => {
-    if (isSearchActive || searchQuery) return; // When search is open/active, pause animation
-
-    const fullWord = SEARCH_WORDS[wordIndex];
-    let timer;
-
-    if (!isDeleting) {
-      if (displayText.length < fullWord.length) {
-        // Typing characters one by one
-        timer = setTimeout(() => {
-          setDisplayText(fullWord.slice(0, displayText.length + 1));
-        }, 75);
-      } else {
-        // Full word typed: hold for 1.8 seconds before backspacing
-        timer = setTimeout(() => {
-          setIsDeleting(true);
-        }, 1800);
-      }
-    } else {
-      if (displayText.length > 0) {
-        // Backspacing characters one by one
-        timer = setTimeout(() => {
-          setDisplayText(displayText.slice(0, -1));
-        }, 38);
-      } else {
-        // Completed backspacing: pause 300ms then move to next word
-        timer = setTimeout(() => {
-          setIsDeleting(false);
-          setWordIndex((prev) => (prev + 1) % SEARCH_WORDS.length);
-        }, 300);
-      }
-    }
-
-    return () => clearTimeout(timer);
-  }, [displayText, isDeleting, wordIndex, isSearchActive, searchQuery]);
 
   // Click outside listener to dismiss the expanded dropdown
   useEffect(() => {
@@ -171,11 +184,15 @@ export default function Header({ scrollToCategory, scrollToSection }) {
     }
   };
 
-  // Filter matching catalogue products & brands
+  // Filter matching catalogue products & brands with early termination and useMemo
   const trimmed = searchQuery.trim().toLowerCase();
 
-  const matchingProducts = trimmed
-    ? allSearchProducts.filter((p) =>
+  const matchingProducts = useMemo(() => {
+    if (!trimmed) return [];
+    const results = [];
+    for (let i = 0; i < allSearchProducts.length; i++) {
+      const p = allSearchProducts[i];
+      if (
         (p.title && p.title.toLowerCase().includes(trimmed)) ||
         (p.brand && p.brand.toLowerCase().includes(trimmed)) ||
         (p.artNo && p.artNo.toLowerCase().includes(trimmed)) ||
@@ -183,19 +200,26 @@ export default function Header({ scrollToCategory, scrollToSection }) {
         (p.desc && p.desc.toLowerCase().includes(trimmed)) ||
         (p.comp && p.comp.toLowerCase().includes(trimmed)) ||
         (p.gauge && p.gauge.toLowerCase().includes(trimmed))
-      ).slice(0, 6)
-    : [];
+      ) {
+        results.push(p);
+        if (results.length === 6) break;
+      }
+    }
+    return results;
+  }, [allSearchProducts, trimmed]);
 
-  const allBrandNames = Array.from(
-    new Set([
-      ...BRANDS,
-      ...BRAND_CATEGORIES.flatMap((c) => c.brands.map((b) => b.name))
-    ])
-  );
-
-  const matchingBrands = trimmed
-    ? allBrandNames.filter((b) => b.toLowerCase().includes(trimmed)).slice(0, 4)
-    : [];
+  const matchingBrands = useMemo(() => {
+    if (!trimmed) return [];
+    const results = [];
+    for (let i = 0; i < ALL_BRAND_NAMES.length; i++) {
+      const b = ALL_BRAND_NAMES[i];
+      if (b.toLowerCase().includes(trimmed)) {
+        results.push(b);
+        if (results.length === 4) break;
+      }
+    }
+    return results;
+  }, [trimmed]);
 
   const hasResults = matchingProducts.length > 0 || matchingBrands.length > 0;
 
@@ -278,18 +302,7 @@ export default function Header({ scrollToCategory, scrollToSection }) {
           />
 
           {/* Typing and backspacing placeholder animation when inactive & empty */}
-          {!isSearchActive && !searchQuery && (
-            <div
-              className="search-typewriter-text"
-              aria-hidden="true"
-            >
-              <span className="typewriter-prefix">Search</span>
-              <span className="typewriter-quote">"</span>
-              <span className="typewriter-word">{displayText}</span>
-              <span className="typewriter-cursor">|</span>
-              <span className="typewriter-quote">"</span>
-            </div>
-          )}
+          {!isSearchActive && !searchQuery && <TypewriterText />}
 
           <button
             type="button"

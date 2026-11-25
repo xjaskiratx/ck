@@ -59,6 +59,8 @@ export default function GallerySection({ gallerySectionRef }) {
   const [currentIndex, setCurrentIndex] = useState(COUNT); // Start in middle set
   const [isTransitioning, setIsTransitioning] = useState(true);
 
+  const containerRef = useRef(null);
+  const isInViewRef = useRef(false);
   const autoPlayTimerRef = useRef(null);
   const transitionFallbackRef = useRef(null);
   const currentIndexRef = useRef(currentIndex);
@@ -72,7 +74,7 @@ export default function GallerySection({ gallerySectionRef }) {
 
   // Function to advance to next slide safely
   const advanceSlide = useCallback(() => {
-    if (document.hidden) return;
+    if (document.hidden || !isInViewRef.current) return;
 
     setIsTransitioning(true);
     setCurrentIndex((prev) => prev + 1);
@@ -91,16 +93,29 @@ export default function GallerySection({ gallerySectionRef }) {
   // Restart autoplay timer
   const resetAutoPlay = useCallback(() => {
     if (autoPlayTimerRef.current) clearInterval(autoPlayTimerRef.current);
-    if (document.hidden) return;
+    if (document.hidden || !isInViewRef.current) return;
 
     autoPlayTimerRef.current = setInterval(() => {
       advanceSlide();
     }, 4000);
   }, [advanceSlide]);
 
-  // Manage autoplay interval & handle visibility change to prevent background queue bundling
+  // Manage autoplay interval & handle visibility + viewport intersection change
   useEffect(() => {
-    resetAutoPlay();
+    const el = containerRef.current;
+    let observer = null;
+    if (el) {
+      observer = new IntersectionObserver(([entry]) => {
+        isInViewRef.current = entry.isIntersecting;
+        if (entry.isIntersecting) {
+          resetAutoPlay();
+        } else if (autoPlayTimerRef.current) {
+          clearInterval(autoPlayTimerRef.current);
+          autoPlayTimerRef.current = null;
+        }
+      }, { threshold: 0.05 });
+      observer.observe(el);
+    }
 
     const handleVisibilityChange = () => {
       if (document.hidden) {
@@ -111,13 +126,13 @@ export default function GallerySection({ gallerySectionRef }) {
         }
         if (transitionFallbackRef.current) clearTimeout(transitionFallbackRef.current);
       } else {
-        // Tab returned to active: normalize cleanly without transition, then restart fresh timer
+        // Tab returned to active: normalize cleanly without transition, then restart fresh timer if in view
         setIsTransitioning(false);
         setCurrentIndex((prev) => getNormalizedIndex(prev));
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
             setIsTransitioning(true);
-            resetAutoPlay();
+            if (isInViewRef.current) resetAutoPlay();
           });
         });
       }
@@ -126,6 +141,7 @@ export default function GallerySection({ gallerySectionRef }) {
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
+      if (observer) observer.disconnect();
       if (autoPlayTimerRef.current) clearInterval(autoPlayTimerRef.current);
       if (transitionFallbackRef.current) clearTimeout(transitionFallbackRef.current);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
@@ -181,7 +197,13 @@ export default function GallerySection({ gallerySectionRef }) {
     <section
       className="gallery-overlay gallery-section-wrap"
       id="gallery"
-      ref={gallerySectionRef}
+      ref={(el) => {
+        containerRef.current = el;
+        if (gallerySectionRef) {
+          if (typeof gallerySectionRef === 'function') gallerySectionRef(el);
+          else gallerySectionRef.current = el;
+        }
+      }}
       role="region"
       aria-label="Facility Gallery"
     >
