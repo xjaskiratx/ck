@@ -2,19 +2,19 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 
 const BANNERS = [
   {
-    id: 'banner-sale',
-    src: '/promotion_banner.webp',
-    alt: "The Big Clothing Sale - Men's Wear, Women's Wear, Kids' Wear Up To 50% Off"
+    id: 'banner-final-1',
+    src: '/banner_final1.jpg',
+    alt: "Chaman Knitwear Wholesale Collection - Men's, Women's, Kids'"
   },
   {
-    id: 'banner-seasonal',
-    src: '/promotion_banner_0.webp',
-    alt: "The Seasonal Sale - Refresh Your Wardrobe - Men's, Women's, Kids' Up To 50% Off"
+    id: 'banner-final-2',
+    src: '/banner_final2.jpg',
+    alt: "Seasonal Knitwear Fashion - Direct Manufacturer Supply"
   },
   {
-    id: 'banner-retro',
-    src: '/promotional_banner_1.webp',
-    alt: "Refresh Your Wardrobe! - Men's, Women's, Kids' Wear Up To 50% Off"
+    id: 'banner-final-3',
+    src: '/banner_final3.jpg',
+    alt: "Premium Winter Knitwear & Exclusive Wholesale Deals"
   }
 ];
 
@@ -188,10 +188,10 @@ export default function PromotionalBanner() {
                 src={banner.src}
                 alt={banner.alt}
                 className="promo-full-banner-img"
-                width="3584"
-                height="1184"
-                loading={index === 1 ? 'eager' : 'lazy'}
-                fetchPriority={index === 1 ? 'high' : 'low'}
+                width="3168"
+                height="1344"
+                loading="lazy"
+                decoding="async"
                 draggable="false"
               />
             </div>

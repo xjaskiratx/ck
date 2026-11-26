@@ -1,9 +1,9 @@
 import catalogueCategories from './catalogueCategories.json';
 
 export const CATEGORIES = [
-  { id: 'men', name: 'MEN', count: 5 },
-  { id: 'women', name: 'WOMEN', count: 15 },
-  { id: 'kids', name: 'KIDS', count: 27 }
+  { id: 'men', name: 'Men', count: 5 },
+  { id: 'women', name: 'Women', count: 15 },
+  { id: 'kids', name: 'Kids', count: 27 }
 ];
 
 // Catalogue categories (1 representative product from each requested category)

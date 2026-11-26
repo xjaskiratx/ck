@@ -18,8 +18,8 @@ export default function LocationSection() {
           <div className="location-map-column">
             <div className="location-map-wrapper">
               <iframe
-                title="Chaman Knit Ludhiana Factory Location"
-                src="https://maps.google.com/maps?q=30.9009,75.8942&t=&z=14&ie=UTF8&iwloc=&output=embed"
+                title="Chaman Knit Ludhiana Location"
+                src="https://maps.google.com/maps?q=Chaman+Knit,+Near+Daresi+Ground,+Police+Station+Division+No.+4,+Purana+Bazar,+Ludhiana,+Punjab&t=&z=15&ie=UTF8&iwloc=&output=embed"
                 sandbox="allow-scripts allow-same-origin"
                 loading="lazy"
                 allowFullScreen
@@ -43,7 +43,7 @@ export default function LocationSection() {
             <div className="location-clean-item">
               <span className="location-clean-label">Address</span>
               <p className="location-clean-val">
-                Phase-V, Focal Point Industrial Area, Ludhiana, Punjab 141010, India
+                Chaman Knit, Near Daresi Ground, Police Station Division No. 4, Purana Bazar, Ludhiana, Punjab
               </p>
             </div>
 
@@ -57,8 +57,35 @@ export default function LocationSection() {
             <div className="location-clean-item">
               <span className="location-clean-label">Visiting Hours</span>
               <p className="location-clean-val">
-                Monday – Saturday: 09:00 AM – 07:00 PM IST
+                Monday – Saturday: 9:00 AM – 8:00 PM<br />
+                Sunday: 8:00 AM – 2:00 PM
               </p>
+            </div>
+
+            {/* Directions Button for Google Maps */}
+            <div className="location-directions-row">
+              <a
+                href="https://www.google.com/maps/dir/?api=1&destination=Chaman+Knit,+Near+Daresi+Ground,+Police+Station+Division+No.+4,+Purana+Bazar,+Ludhiana,+Punjab"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-location-directions"
+                title="Open directions to Chaman Knit in Google Maps (opens in new tab)"
+              >
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <polygon points="3 11 22 2 13 21 11 13 3 11" />
+                </svg>
+                <span>Get Directions</span>
+              </a>
             </div>
           </div>
         </div>

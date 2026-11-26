@@ -162,7 +162,7 @@ export default function Footer({ scrollToSection, scrollToCategory }) {
             <ul className="footer-links-list">
               <li>
                 <a href="#location" onClick={(e) => handleNav(e, 'location')}>
-                  Focal Point Plant Map
+                  Factory &amp; Store Map
                 </a>
               </li>
               <li>

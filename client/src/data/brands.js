@@ -2,8 +2,8 @@ export const BRAND_CATEGORIES = [
   {
     id: 'men',
     number: '01',
-    title: 'MEN',
-    count: '9 Brands',
+    title: 'Men',
+    count: '8 Brands',
     duration: '32s',
     brands: [
       { name: 'Bastion', logo: '/men-brands/bastion.webp' },
@@ -13,14 +13,13 @@ export const BRAND_CATEGORIES = [
       { name: 'Collective Homme', logo: '/men-brands/collective-homme.webp' },
       { name: 'Cosmo BC9', logo: '/men-brands/cosmo-bc9.webp' },
       { name: 'Eltham Street', logo: '/men-brands/eltham-street.webp' },
-      { name: 'Free Mind', logo: '/men-brands/freemind.webp' },
-      { name: 'French Cuff', logo: '/men-brands/french-cuff.webp' }
+      { name: 'Free Mind', logo: '/men-brands/freemind.webp' }
     ]
   },
   {
     id: 'women',
     number: '02',
-    title: 'WOMEN',
+    title: 'Women',
     count: '8 Brands',
     duration: '32s',
     brands: [
@@ -37,7 +36,7 @@ export const BRAND_CATEGORIES = [
   {
     id: 'kids',
     number: '03',
-    title: 'KIDS',
+    title: 'Kids',
     count: '8 Brands',
     duration: '32s',
     brands: [

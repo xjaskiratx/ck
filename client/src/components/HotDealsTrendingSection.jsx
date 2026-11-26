@@ -7,62 +7,74 @@ const HOT_DEALS = [
   {
     product: DEALS_MAP['ck-1523'],
     priceLabel: '₹148',
-    cutoutPrice: '₹249'
+    cutoutPrice: '₹249',
+    discount: '41%'
   },
   {
     product: DEALS_MAP['ck-2300'],
     priceLabel: '₹183',
-    cutoutPrice: '₹299'
+    cutoutPrice: '₹299',
+    discount: '39%'
   },
   {
     product: DEALS_MAP['ck-1522'],
     priceLabel: '₹196',
-    cutoutPrice: '₹320'
+    cutoutPrice: '₹320',
+    discount: '39%'
   },
   {
     product: DEALS_MAP['ck-1629'],
     priceLabel: '₹222',
-    cutoutPrice: '₹360'
+    cutoutPrice: '₹360',
+    discount: '38%'
   },
   {
     product: DEALS_MAP['ck-2019'],
     priceLabel: '₹230',
-    cutoutPrice: '₹380'
+    cutoutPrice: '₹380',
+    discount: '39%'
   },
   {
     product: DEALS_MAP['ck-2339'],
     priceLabel: '₹235',
-    cutoutPrice: '₹390'
+    cutoutPrice: '₹390',
+    discount: '40%'
   },
   {
     product: DEALS_MAP['ck-1756'],
     priceLabel: '₹309',
-    cutoutPrice: '₹499'
+    cutoutPrice: '₹499',
+    discount: '38%'
   },
   {
     product: DEALS_MAP['ck-1770'],
     priceLabel: '₹440',
-    cutoutPrice: '₹690'
+    cutoutPrice: '₹690',
+    discount: '36%'
   },
   {
     product: DEALS_MAP['ck-1343'],
     priceLabel: '₹510',
-    cutoutPrice: '₹799'
+    cutoutPrice: '₹799',
+    discount: '36%'
   },
   {
     product: DEALS_MAP['ck-1774'],
     priceLabel: '₹610',
-    cutoutPrice: '₹950'
+    cutoutPrice: '₹950',
+    discount: '36%'
   },
   {
     product: DEALS_MAP['ck-1575'],
     priceLabel: '₹680',
-    cutoutPrice: '₹1,050'
+    cutoutPrice: '₹1,050',
+    discount: '35%'
   },
   {
     product: DEALS_MAP['ck-1394'],
     priceLabel: '₹690',
-    cutoutPrice: '₹1,090'
+    cutoutPrice: '₹1,090',
+    discount: '37%'
   }
 ];
 
@@ -124,6 +136,23 @@ function DealsCarouselRow({ title, items }) {
     const grid = gridRef.current;
     if (!grid) return;
 
+    // Directional wheel listener:
+    // - Horizontal scroll: only scroll carousel and lock site scroll
+    // - Vertical scroll: allow site scroll to naturally pass through (scroll in and out of carousels)
+    const handleWheel = (e) => {
+      const rawDeltaX = e.deltaX || (e.shiftKey ? e.deltaY : 0);
+      const rawDeltaY = e.shiftKey ? 0 : e.deltaY;
+      const isHorizontal = Math.abs(rawDeltaX) > Math.abs(rawDeltaY);
+
+      if (isHorizontal) {
+        e.preventDefault();
+        e.stopPropagation();
+        const multiplier = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
+        grid.scrollLeft += rawDeltaX * multiplier;
+      }
+      // Vertical scroll bubbles naturally to scroll the site in and out of carousels
+    };
+
     let isDown = false;
     let startX = 0;
     let initialScrollLeft = 0;
@@ -167,10 +196,12 @@ function DealsCarouselRow({ title, items }) {
       }
     };
 
+    grid.addEventListener('wheel', handleWheel, { passive: false });
     grid.addEventListener('mousedown', handleMouseDown);
     grid.addEventListener('click', handleClickCapture, true);
 
     return () => {
+      grid.removeEventListener('wheel', handleWheel);
       grid.removeEventListener('mousedown', handleMouseDown);
       grid.removeEventListener('click', handleClickCapture, true);
       window.removeEventListener('mousemove', handleMouseMove);
@@ -192,6 +223,7 @@ function DealsCarouselRow({ title, items }) {
             product={item.product}
             priceLabel={item.priceLabel}
             cutoutPrice={item.cutoutPrice}
+            discount={item.discount}
           />
         ))}
       </div>
@@ -204,16 +236,16 @@ export default function HotDealsTrendingSection() {
     <section className="deals-trending-section" id="deals">
       <div className="deals-trending-container">
         <div className="deals-section-header">
-          <h2 className="deals-main-title">HOT DEALS AND TRENDING NOW</h2>
+          <h2 className="deals-main-title">Hot Deals &amp; Trending Now</h2>
         </div>
 
         <DealsCarouselRow
-          title="HOT DEALS"
+          title="Hot Deals"
           items={HOT_DEALS}
         />
 
         <DealsCarouselRow
-          title="TRENDING NOW"
+          title="Trending Now"
           items={TRENDING_NOW}
         />
       </div>

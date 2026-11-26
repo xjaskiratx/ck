@@ -3,12 +3,15 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { CartProvider } from './context/CartContext';
 import Header from './components/Header';
+import HeroSection from './components/HeroSection';
 import PromotionalBanner from './components/PromotionalBanner';
+import HeroStatsCounter from './components/HeroStatsCounter';
 import HotDealsTrendingSection from './components/HotDealsTrendingSection';
 import IntroSection from './components/IntroSection';
 import BrandsSection from './components/BrandsSection';
 import CatalogueOverlay from './components/CatalogueOverlay';
 import SectionDotsTracker from './components/SectionDotsTracker';
+import WhatsAppWidget from './components/WhatsAppWidget';
 
 // Code-split below-the-fold sections and interaction-only overlays to keep initial bundle ultra-light
 const GallerySection = lazy(() => import('./components/GallerySection'));
@@ -20,7 +23,7 @@ const ProductModal = lazy(() => import('./components/ProductModal'));
 const CartDrawer = lazy(() => import('./components/CartDrawer'));
 
 function MainApp() {
-  const [activeSection, setActiveSection] = useState('promo-banner');
+  const [activeSection, setActiveSection] = useState('introduction');
   const lenisRef = useRef(null);
   const bgCanvasRef = useRef(null);
 
@@ -75,9 +78,10 @@ function MainApp() {
 
     // Track active section for flush-left tracker
     const sectionIds = [
-      'promo-banner',
+      'hero',
       'introduction',
       'brands',
+      'promo-banner',
       'deals',
       'catalogue',
       'gallery',
@@ -158,14 +162,23 @@ function MainApp() {
 
       {/* Continuous Page Document Flow (Continuous scrolling with Lenis) */}
       <div className="page-scroll-wrapper" id="pageScrollWrapper">
-        {/* Full-Width Promotional Banner Section (Right before Introduction) */}
-        <PromotionalBanner scrollToCategory={scrollToCategory} />
+        {/* Hero Section (Before Introduction Video) */}
+        <HeroSection
+          scrollToSection={scrollToSection}
+          scrollToCategory={scrollToCategory}
+        />
+
+        {/* Manufacturing & Wholesale Scale Statistics Counter */}
+        <HeroStatsCounter />
 
         {/* Section 1: Dedicated Introduction Section */}
         <IntroSection scrollToSection={scrollToSection} />
 
         {/* Section 2: Brands We Deal In */}
         <BrandsSection />
+
+        {/* Full-Width Promotional Banner Section (Just before Hot Deals & Trending Now) */}
+        <PromotionalBanner scrollToCategory={scrollToCategory} />
 
         {/* Section 3: Hot Deals and Trending Now (just before Men's catalogue) */}
         <HotDealsTrendingSection />
@@ -191,6 +204,9 @@ function MainApp() {
         <ProductModal />
         <CartDrawer />
       </Suspense>
+
+      {/* Floating WhatsApp Action Widget (Bottom Right) */}
+      <WhatsAppWidget />
     </>
   );
 }

@@ -1,10 +1,32 @@
 import React from 'react';
 import { useCart } from '../context/CartContext';
 
+function formatDiscount(discountVal) {
+  if (!discountVal) return null;
+  const str = String(discountVal).trim();
+  const match = str.match(/(\d+)%/);
+  if (match) return `${match[1]}%`;
+  const num = parseFloat(str.replace(/[^0-9.]/g, ''));
+  if (num && !isNaN(num)) return `${Math.round(num)}%`;
+  return str.replace(/\s*off\b/gi, '').trim();
+}
+
+function calculateDiscount(price, original) {
+  if (!price || !original) return null;
+  const numPrice = parseFloat(String(price).replace(/[^0-9.]/g, ''));
+  const numOriginal = parseFloat(String(original).replace(/[^0-9.]/g, ''));
+  if (!numPrice || !numOriginal || numOriginal <= numPrice) return null;
+  const pct = Math.round(((numOriginal - numPrice) / numOriginal) * 100);
+  return pct > 0 ? `${pct}%` : null;
+}
+
 export default function ProductModal() {
   const { selectedProduct, setSelectedProduct, addToCart } = useCart();
 
   if (!selectedProduct) return null;
+
+  const rawDiscount = selectedProduct.discount || calculateDiscount(selectedProduct.priceLabel, selectedProduct.cutoutPrice);
+  const discountBadge = formatDiscount(rawDiscount);
 
   return (
     <div
@@ -41,11 +63,11 @@ export default function ProductModal() {
               {selectedProduct.priceLabel && (
                 <div className="modal-spec-item">
                   <span className="spec-label">WHOLESALE RATE</span>
-                  <span className="spec-val" style={{ color: '#e5a93c', fontWeight: 700, display: 'inline-flex', alignItems: 'baseline', gap: '8px' }}>
+                  <span className="spec-val" style={{ color: '#e5a93c', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
                     <span>{selectedProduct.priceLabel}</span>
-                    {selectedProduct.cutoutPrice && (
-                      <span className="card-cutout-price" style={{ color: '#888' }}>
-                        {selectedProduct.cutoutPrice}
+                    {discountBadge && (
+                      <span className="card-discount-badge">
+                        {discountBadge}
                       </span>
                     )}
                   </span>

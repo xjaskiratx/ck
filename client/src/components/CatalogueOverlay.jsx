@@ -21,6 +21,10 @@ export default function CatalogueOverlay({ blackSectionRef }) {
       aria-label="Product Showcase"
     >
       <div className="catalogue-scroll-container">
+        <div className="deals-section-header catalogue-section-header">
+          <h2 className="deals-main-title">Shop by Category</h2>
+        </div>
+
         {CATEGORIES.map((cat) => (
           <CategorySection
             key={cat.id}
