@@ -3,49 +3,49 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 const GALLERY_IMAGES = [
   {
     id: 1,
-    src: '/hero-clean.webp',
+    src: '/facility.webp',
     title: 'Main Manufacturing Complex & Facility',
     subtitle: 'High-Capacity Automated Knitting Plant – Ludhiana Facility'
   },
   {
     id: 2,
-    src: '/thumb_1672.webp',
+    src: '/facility.webp',
     title: 'Circular Knitting Machinery Bays',
     subtitle: 'Precision Multi-Gauge Production Line'
   },
   {
     id: 3,
-    src: '/ColorPalettes.webp',
+    src: '/facility.webp',
     title: 'Yarn Lab & Color Development Center',
     subtitle: 'In-House Dyeing, Spectrophotometry & Shade Matching'
   },
   {
     id: 4,
-    src: '/thumb_2880.webp',
+    src: '/facility.webp',
     title: 'Industrial Finishing & Steaming Plant',
     subtitle: 'Pre-Shrunk Conditioning & Continuous Quality Inspection'
   },
   {
     id: 5,
-    src: '/hero-full.webp',
+    src: '/facility.webp',
     title: 'Corporate Headquarters & Facade',
     subtitle: 'Administrative & Merchandising Executive Offices'
   },
   {
     id: 6,
-    src: '/hero-gallery.webp',
+    src: '/facility.webp',
     title: 'Design Studio & Client Showroom',
     subtitle: 'Buyer Presentation Floor & Seasonal Knitwear Range'
   },
   {
     id: 7,
-    src: '/master-reference.webp',
+    src: '/facility.webp',
     title: 'Master Showroom & Swatch Archive',
     subtitle: 'Comprehensive Knitwear Library & Prototype Hub'
   },
   {
     id: 8,
-    src: '/hero-clean@2x.webp',
+    src: '/facility.webp',
     title: 'Logistics, Warehouse & FOB Staging Area',
     subtitle: 'Bulk Packaging, Palletizing & Global Export Despatch'
   }
@@ -243,6 +243,8 @@ export default function GallerySection({ gallerySectionRef }) {
                       <img
                         src={slide.src}
                         alt={slide.title}
+                        width="1600"
+                        height="893"
                         loading="lazy"
                         decoding="async"
                         draggable="false"

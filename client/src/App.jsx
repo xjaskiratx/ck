@@ -12,20 +12,35 @@ import BrandsSection from './components/BrandsSection';
 import CatalogueOverlay from './components/CatalogueOverlay';
 import SectionDotsTracker from './components/SectionDotsTracker';
 import WhatsAppWidget from './components/WhatsAppWidget';
+import GallerySection from './components/GallerySection';
+import VideoTestimonialsSection from './components/VideoTestimonialsSection';
+import LocationSection from './components/LocationSection';
+import FaqSection from './components/FaqSection';
+import Footer from './components/Footer';
 
-// Code-split below-the-fold sections and interaction-only overlays to keep initial bundle ultra-light
-const GallerySection = lazy(() => import('./components/GallerySection'));
-const VideoTestimonialsSection = lazy(() => import('./components/VideoTestimonialsSection'));
-const LocationSection = lazy(() => import('./components/LocationSection'));
-const FaqSection = lazy(() => import('./components/FaqSection'));
-const Footer = lazy(() => import('./components/Footer'));
+// Code-split interaction-only overlays
 const ProductModal = lazy(() => import('./components/ProductModal'));
 const CartDrawer = lazy(() => import('./components/CartDrawer'));
+
+const SECTION_IDS = [
+  'hero',
+  'introduction',
+  'brands',
+  'promo-banner',
+  'deals',
+  'catalogue',
+  'gallery',
+  'testimonials',
+  'location',
+  'faqs'
+];
 
 function MainApp() {
   const [activeSection, setActiveSection] = useState('introduction');
   const lenisRef = useRef(null);
   const bgCanvasRef = useRef(null);
+  const isScrollingToSectionRef = useRef(false);
+  const scrollTimeoutRef = useRef(null);
 
   useEffect(() => {
     // Reset any legacy theme attribute or storage
@@ -52,6 +67,54 @@ function MainApp() {
 
     // Isolate scroll-linked background properties to bgCanvasRef to avoid global DOM recalculations
     let lastProgress = -1;
+    let lastActiveSection = '';
+
+    const updateActiveSection = (scroll) => {
+      if (isScrollingToSectionRef.current) return;
+
+      const scrollY = typeof scroll === 'number' ? scroll : (window.scrollY || document.documentElement.scrollTop || 0);
+      const windowHeight = window.innerHeight;
+      const docHeight = document.documentElement.scrollHeight;
+
+      // Bottom of page: activate last section
+      if (scrollY + windowHeight >= docHeight - 120) {
+        if (lastActiveSection !== 'faqs') {
+          lastActiveSection = 'faqs';
+          setActiveSection('faqs');
+        }
+        return;
+      }
+
+      // Very top of page: activate hero
+      if (scrollY < 180) {
+        if (lastActiveSection !== 'hero') {
+          lastActiveSection = 'hero';
+          setActiveSection('hero');
+        }
+        return;
+      }
+
+      // Focal reading line around upper-middle of viewport
+      const focalLine = windowHeight * 0.48;
+      let matched = null;
+
+      for (let i = SECTION_IDS.length - 1; i >= 0; i--) {
+        const id = SECTION_IDS[i];
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= focalLine) {
+          matched = id;
+          break;
+        }
+      }
+
+      if (matched && matched !== lastActiveSection) {
+        lastActiveSection = matched;
+        setActiveSection(matched);
+      }
+    };
+
     const handleScroll = ({ scroll }) => {
       const heroHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
       const start = heroHeight * 0.12;
@@ -65,9 +128,21 @@ function MainApp() {
           bgCanvasRef.current.style.setProperty('--scroll-filter-opacity', eased.toFixed(4));
         }
       }
+
+      updateActiveSection(scroll);
     };
 
     lenis.on('scroll', handleScroll);
+
+    // Initial check after layout settles
+    const initialTimer = setTimeout(() => {
+      updateActiveSection(window.scrollY);
+    }, 100);
+
+    const handleResize = () => {
+      updateActiveSection(window.scrollY);
+    };
+    window.addEventListener('resize', handleResize);
 
     let rafId;
     function raf(time) {
@@ -76,52 +151,22 @@ function MainApp() {
     }
     rafId = requestAnimationFrame(raf);
 
-    // Track active section for flush-left tracker
-    const sectionIds = [
-      'hero',
-      'introduction',
-      'brands',
-      'promo-banner',
-      'deals',
-      'catalogue',
-      'gallery',
-      'testimonials',
-      'location',
-      'faqs'
-    ];
-    const observers = [];
-
-    sectionIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              setActiveSection(id);
-            }
-          });
-        },
-        {
-          root: null,
-          rootMargin: '-20% 0px -40% 0px',
-          threshold: 0.1,
-        }
-      );
-
-      observer.observe(el);
-      observers.push(observer);
-    });
-
     return () => {
       cancelAnimationFrame(rafId);
+      clearTimeout(initialTimer);
+      window.removeEventListener('resize', handleResize);
       lenis.destroy();
-      observers.forEach((obs) => obs.disconnect());
     };
   }, []);
 
   const scrollToSection = useCallback((id) => {
+    setActiveSection(id);
+    isScrollingToSectionRef.current = true;
+    if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
+    scrollTimeoutRef.current = setTimeout(() => {
+      isScrollingToSectionRef.current = false;
+    }, 1000);
+
     if (id === 'hero') {
       lenisRef.current?.scrollTo(0, { duration: 0.9 });
       return;
@@ -186,17 +231,15 @@ function MainApp() {
         {/* Section 4: Category Showcases */}
         <CatalogueOverlay />
 
-        {/* Lazy-Loaded Below-The-Fold Sections */}
-        <Suspense fallback={null}>
-          <GallerySection />
-          <VideoTestimonialsSection />
-          <LocationSection />
-          <FaqSection />
-          <Footer
-            scrollToSection={scrollToSection}
-            scrollToCategory={scrollToCategory}
-          />
-        </Suspense>
+        {/* Below-The-Fold Sections */}
+        <GallerySection />
+        <VideoTestimonialsSection />
+        <LocationSection />
+        <FaqSection />
+        <Footer
+          scrollToSection={scrollToSection}
+          scrollToCategory={scrollToCategory}
+        />
       </div>
 
       {/* Lazy-Loaded Modals & Drawers */}

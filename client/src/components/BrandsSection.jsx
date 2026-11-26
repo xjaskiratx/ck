@@ -1,16 +1,18 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { BRAND_CATEGORIES } from '../data/brands';
 
-const SPEED = 28; // Exact same constant speed (px/sec) across all 3 carousels
-const SETS_COUNT = 3; // Seamless endless wrapping
+const SPEED = 42; // px/sec - steady, readable speed
+const END_PAUSE_SECONDS = 1.4; // pause at each end (left start and right flush end)
 
 function BrandCategoryRow({ cat }) {
   const viewportRef = useRef(null);
   const trackRef = useRef(null);
   const offsetRef = useRef(0);
+  const directionRef = useRef(1); // 1 = towards right end, -1 = towards left start
+  const pauseTimerRef = useRef(0);
   const lastTimeRef = useRef(null);
   const rafIdRef = useRef(null);
-  const singleSetWidthRef = useRef(0);
+  const maxScrollRef = useRef(0);
 
   const isHoveredRef = useRef(false);
   const isDraggingRef = useRef(false);
@@ -19,30 +21,29 @@ function BrandCategoryRow({ cat }) {
 
   const [isDragging, setIsDragging] = useState(false);
 
-  // Measure 1 complete set width accurately (brands + "& many more..." cell)
-  const measureSetWidth = useCallback(() => {
-    if (!trackRef.current) return;
-    const cards = trackRef.current.querySelectorAll('.brand-deal-card');
-    const itemsPerSet = cat.brands.length + 1;
-    if (cards.length > itemsPerSet) {
-      const setWidth = cards[itemsPerSet].offsetLeft - cards[0].offsetLeft;
-      if (setWidth > 0) {
-        singleSetWidthRef.current = setWidth;
+  const updateMaxScroll = useCallback(() => {
+    if (!trackRef.current || !viewportRef.current) return;
+    const maxScroll = Math.max(0, trackRef.current.scrollWidth - viewportRef.current.clientWidth);
+    maxScrollRef.current = maxScroll;
+    if (offsetRef.current > maxScroll) {
+      offsetRef.current = maxScroll;
+      if (trackRef.current) {
+        trackRef.current.style.transform = `translate3d(-${maxScroll}px, 0, 0)`;
       }
     }
-  }, [cat.brands.length]);
+  }, []);
 
   useEffect(() => {
-    measureSetWidth();
-    window.addEventListener('resize', measureSetWidth);
-    const timer = setTimeout(measureSetWidth, 300);
+    updateMaxScroll();
+    window.addEventListener('resize', updateMaxScroll);
+    const timer = setTimeout(updateMaxScroll, 350);
     return () => {
-      window.removeEventListener('resize', measureSetWidth);
+      window.removeEventListener('resize', updateMaxScroll);
       clearTimeout(timer);
     };
-  }, [measureSetWidth]);
+  }, [updateMaxScroll]);
 
-  // Synchronized continuous auto-scroll at exact same speed & direction
+  // Pendulum auto-scroll: glides from left end to right flush end, pauses, then glides back
   useEffect(() => {
     const animate = (timestamp) => {
       if (lastTimeRef.current === null) {
@@ -51,14 +52,31 @@ function BrandCategoryRow({ cat }) {
       const dt = Math.min((timestamp - lastTimeRef.current) / 1000, 0.1);
       lastTimeRef.current = timestamp;
 
-      const setWidth = singleSetWidthRef.current;
-      if (!isDraggingRef.current && !isHoveredRef.current && setWidth > 0) {
-        offsetRef.current += SPEED * dt;
-        if (offsetRef.current >= setWidth) {
-          offsetRef.current -= setWidth;
-        }
-        if (trackRef.current) {
-          trackRef.current.style.transform = `translate3d(-${offsetRef.current}px, 0, 0)`;
+      if (!isDraggingRef.current && !isHoveredRef.current && trackRef.current && viewportRef.current) {
+        const maxScroll = Math.max(0, trackRef.current.scrollWidth - viewportRef.current.clientWidth);
+        maxScrollRef.current = maxScroll;
+
+        if (maxScroll > 0) {
+          if (pauseTimerRef.current > 0) {
+            pauseTimerRef.current -= dt;
+          } else {
+            let nextOffset = offsetRef.current + directionRef.current * SPEED * dt;
+
+            if (nextOffset >= maxScroll) {
+              nextOffset = maxScroll;
+              directionRef.current = -1; // reverse towards left
+              pauseTimerRef.current = END_PAUSE_SECONDS; // pause at right flush end
+            } else if (nextOffset <= 0) {
+              nextOffset = 0;
+              directionRef.current = 1; // reverse towards right
+              pauseTimerRef.current = END_PAUSE_SECONDS; // pause at left end
+            }
+
+            offsetRef.current = nextOffset;
+            trackRef.current.style.transform = `translate3d(-${nextOffset}px, 0, 0)`;
+          }
+        } else {
+          trackRef.current.style.transform = 'translate3d(0, 0, 0)';
         }
       }
 
@@ -74,9 +92,7 @@ function BrandCategoryRow({ cat }) {
     };
   }, []);
 
-  // Directional wheel listener on brand carousel:
-  // - Horizontal scroll: scroll carousel offset and lock site scroll
-  // - Vertical scroll: allow site scroll to naturally pass through
+  // Directional wheel listener:
   useEffect(() => {
     const vp = viewportRef.current;
     if (!vp) return;
@@ -90,11 +106,13 @@ function BrandCategoryRow({ cat }) {
         e.preventDefault();
         e.stopPropagation();
         const multiplier = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
-        const setWidth = singleSetWidthRef.current;
-        if (setWidth > 0) {
+        const maxScroll = maxScrollRef.current;
+        if (maxScroll > 0) {
           let newOffset = offsetRef.current + rawDeltaX * multiplier;
-          newOffset = ((newOffset % setWidth) + setWidth) % setWidth;
+          newOffset = Math.max(0, Math.min(maxScroll, newOffset));
           offsetRef.current = newOffset;
+          if (rawDeltaX > 0) directionRef.current = 1;
+          else if (rawDeltaX < 0) directionRef.current = -1;
           if (trackRef.current) {
             trackRef.current.style.transform = `translate3d(-${newOffset}px, 0, 0)`;
           }
@@ -124,21 +142,23 @@ function BrandCategoryRow({ cat }) {
   const handlePointerMove = (e) => {
     if (!isDraggingRef.current) return;
     const deltaX = e.clientX - dragStartXRef.current;
-    let newOffset = dragStartOffsetRef.current - deltaX;
-
-    const setWidth = singleSetWidthRef.current;
-    if (setWidth > 0) {
-      newOffset = ((newOffset % setWidth) + setWidth) % setWidth;
-    }
-
-    offsetRef.current = newOffset;
-    if (trackRef.current) {
-      trackRef.current.style.transform = `translate3d(-${newOffset}px, 0, 0)`;
+    const maxScroll = maxScrollRef.current;
+    if (maxScroll > 0) {
+      let newOffset = dragStartOffsetRef.current - deltaX;
+      newOffset = Math.max(0, Math.min(maxScroll, newOffset));
+      offsetRef.current = newOffset;
+      if (trackRef.current) {
+        trackRef.current.style.transform = `translate3d(-${newOffset}px, 0, 0)`;
+      }
     }
   };
 
   const handlePointerUp = (e) => {
     if (!isDraggingRef.current) return;
+    const deltaX = e.clientX - dragStartXRef.current;
+    if (Math.abs(deltaX) > 5) {
+      directionRef.current = deltaX < 0 ? 1 : -1;
+    }
     isDraggingRef.current = false;
     setIsDragging(false);
 
@@ -154,7 +174,7 @@ function BrandCategoryRow({ cat }) {
         <h3 className="brand-deal-category-name">{cat.title}</h3>
       </div>
 
-      {/* Synchronized & Draggable Carousel Viewport */}
+      {/* Draggable Pendulum Carousel Viewport */}
       <div
         className={`brand-deal-carousel-viewport ${isDragging ? 'is-dragging' : ''}`}
         ref={viewportRef}
@@ -174,32 +194,28 @@ function BrandCategoryRow({ cat }) {
           ref={trackRef}
           className={`brand-deal-carousel-track brand-deal-track-${cat.id}`}
         >
-          {Array.from({ length: SETS_COUNT }).map((_, setIdx) => (
-            <React.Fragment key={`set-${setIdx}`}>
-              {cat.brands.map((brand, bIdx) => (
-                <div
-                  key={`${cat.id}-${setIdx}-${brand.name}-${bIdx}`}
-                  className="brand-deal-card"
-                  title={brand.name}
-                >
-                  <img
-                    src={brand.logo}
-                    alt={brand.name}
-                    className="brand-deal-logo"
-                    loading="lazy"
-                    draggable="false"
-                  />
-                </div>
-              ))}
-              <div
-                key={`${cat.id}-${setIdx}-more`}
-                className="brand-deal-card brand-deal-more-card"
-                title="And many more wholesale brands"
-              >
-                <span className="brand-deal-more-text">&amp; many more...</span>
-              </div>
-            </React.Fragment>
+          {cat.brands.map((brand, bIdx) => (
+            <div
+              key={`${cat.id}-${brand.name}-${bIdx}`}
+              className="brand-deal-card"
+              title={brand.name}
+            >
+              <img
+                src={brand.logo}
+                alt={brand.name}
+                className="brand-deal-logo"
+                loading="lazy"
+                draggable="false"
+              />
+            </div>
           ))}
+          {/* "& many more..." card on the right flush end */}
+          <div
+            className="brand-deal-card brand-deal-more-card"
+            title="And many more wholesale brands"
+          >
+            <span className="brand-deal-more-text">&amp; many more...</span>
+          </div>
         </div>
       </div>
     </div>
@@ -218,7 +234,7 @@ export default function BrandsSection() {
           </p>
         </div>
 
-        {/* 3 Scrolling Category Rows */}
+        {/* 3 Pendulum Category Rows */}
         <div className="brands-deal-rows">
           {BRAND_CATEGORIES.map((cat) => (
             <BrandCategoryRow key={cat.id} cat={cat} />

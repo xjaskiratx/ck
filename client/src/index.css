@@ -58,12 +58,18 @@
   --font-baskerville: var(--font-lora);
   --font-logo: "Times New Roman", Times, serif;
   --sans: var(--font-outfit);
+
+  /* Card Typography Hierarchy:
+     Brand name and Price have the same text size;
+     Product name is strictly 80% of original brand name & price */
+  --card-brand-price-size: clamp(20px, 2.4vh, 23px);
+  --card-product-name-size: clamp(16px, 1.92vh, 18.4px);
   --serif: var(--font-lora);
   --display: var(--font-lora);
   --font-display: var(--font-lora);
   --font-mono: var(--font-outfit);
   --nav-top: clamp(12px, 1.6vh, 20px);
-  --nav-height: clamp(52px, 7vh, 70px);
+  --nav-height: clamp(74px, 9.6vh, 94px);
   --carousel-card-width: clamp(280px, 78vw, 1160px);
   --carousel-card-gap: clamp(16px, 2.8vw, 40px);
   --card-radius: 8px;
@@ -300,31 +306,34 @@ svg { display: block; flex-shrink: 0; }
   display: inline-flex;
   align-items: center;
   justify-content: flex-start;
-  gap: clamp(12px, 1.4vw, 18px);
+  gap: clamp(10px, 1.2vw, 14px);
   text-decoration: none;
   white-space: nowrap;
   flex-direction: row;
   flex-wrap: nowrap;
-  margin: 0;
-  padding: 0;
+  margin: clamp(6px, 1vh, 10px) 0;
+  background: #ffffff;
+  padding: 8px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
 }
 
 .logo-mark-img {
   width: auto;
-  height: clamp(44px, 5.8vh, 56px);
+  height: clamp(58px, 7.4vh, 70px);
   aspect-ratio: 1 / 1;
   object-fit: contain;
   flex-shrink: 0;
   display: block;
   margin: 0;
   vertical-align: middle;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
-  transition: transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1), filter 300ms ease;
+  filter: none;
+  transition: transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .logo:hover .logo-mark-img {
-  transform: scale(1.06) rotate(-2deg);
-  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
+  transform: scale(1.05);
 }
 
 .logo-text-group {
@@ -333,7 +342,7 @@ svg { display: block; flex-shrink: 0; }
   align-items: flex-start;
   justify-content: center;
   white-space: nowrap;
-  gap: 3px;
+  gap: 2px;
   line-height: 1;
   margin: 0;
   padding: 0;
@@ -343,8 +352,8 @@ svg { display: block; flex-shrink: 0; }
 .logo-brand-name {
   display: block;
   font-family: "Times New Roman", Times, serif !important;
-  font-weight: 700;
-  font-size: clamp(21px, 3.2vh, 29px);
+  font-weight: 500;
+  font-size: clamp(18px, 2.6vh, 24px);
   letter-spacing: 0.35px;
   text-transform: uppercase;
   color: #081542;
@@ -360,8 +369,8 @@ svg { display: block; flex-shrink: 0; }
   font-family: "Times New Roman", Times, serif !important;
   font-style: italic;
   font-weight: 500;
-  font-size: clamp(10.5px, 1.35vh, 13px);
-  letter-spacing: 0.3px;
+  font-size: clamp(13px, 1.65vh, 15.5px);
+  letter-spacing: 0.2px;
   text-transform: none;
   color: rgba(8, 21, 66, 0.88);
   white-space: nowrap;
@@ -1133,7 +1142,7 @@ main {
   margin: 0;
 }
 
-/* Carousel Viewport: Feathered Edge Fade + Draggable Track */
+/* Carousel Viewport: Draggable Pendulum Track */
 .brand-deal-carousel-viewport {
   flex: 1 1 0%;
   min-width: 0;
@@ -1143,20 +1152,8 @@ main {
   user-select: none;
   -webkit-user-select: none;
   touch-action: pan-y;
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    black clamp(14px, 2vw, 32px),
-    black calc(100% - clamp(16px, 2.5vw, 36px)),
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    black clamp(14px, 2vw, 32px),
-    black calc(100% - clamp(16px, 2.5vw, 36px)),
-    transparent 100%
-  );
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .brand-deal-carousel-viewport.is-dragging {
@@ -1412,7 +1409,7 @@ main {
   border: 1px solid #e2e5ea;
   border-radius: var(--card-radius);
   overflow: hidden;
-  box-shadow: 0 0 14px 1px rgba(8, 21, 66, 0.16), 0 0 4px rgba(8, 21, 66, 0.08);
+  box-shadow: none;
   transform: scale(1);
   transform-origin: center center;
   transition: box-shadow 250ms ease, transform 250ms ease, border-color 250ms ease;
@@ -1429,7 +1426,7 @@ main {
 .product-card:hover {
   background: transparent;
   transform: scale(1.008);
-  box-shadow: 0 0 24px 2px rgba(8, 21, 66, 0.35), 0 0 8px rgba(8, 21, 66, 0.20);
+  box-shadow: 0 8px 24px rgba(8, 21, 66, 0.22);
   border-color: #cbd2dc;
   z-index: 2;
 }
@@ -1452,7 +1449,7 @@ main {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 8px 8px 0 0;
+  border-radius: 8px;
   transform: scale(1);
   transition: transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
@@ -1490,11 +1487,11 @@ main {
   gap: 1px;
 }
 
-/* Line 1: Bold brand name */
+/* Line 1: Bold brand name (same text size as price) */
 .card-brand-name {
   display: block;
   font-family: var(--font-outfit) !important;
-  font-size: clamp(17px, 2.1vh, 19.5px);
+  font-size: var(--card-brand-price-size, clamp(20px, 2.4vh, 23px));
   font-weight: 800;
   color: #081542;
   letter-spacing: 0.5px;
@@ -1503,11 +1500,11 @@ main {
   margin: 0;
 }
 
-/* Line 2: Product name in a lighter font weight (tight gap directly below brand) */
+/* Line 2: Product name in a lighter font weight (80% of original brand & price) */
 .card-product-name {
   display: block;
   font-family: var(--font-outfit) !important;
-  font-size: clamp(15px, 1.85vh, 17px);
+  font-size: var(--card-product-name-size, clamp(16px, 1.92vh, 18.4px));
   font-weight: 400;
   color: var(--blue-muted);
   letter-spacing: 0.1px;
@@ -1578,10 +1575,10 @@ main {
   pointer-events: none;
 }
 
-/* Price in bold font */
+/* Price in bold font (same text size as brand name) */
 .card-body-category .card-promo-price {
   font-family: var(--font-outfit) !important;
-  font-size: clamp(21px, 2.6vh, 26px);
+  font-size: var(--card-brand-price-size, clamp(20px, 2.4vh, 23px));
   font-weight: 800;
   color: #081542;
   letter-spacing: 0.3px;
@@ -1682,7 +1679,7 @@ main {
 
 .card-promo-price {
   font-family: var(--font-outfit) !important;
-  font-size: clamp(22px, 2.8vh, 27px);
+  font-size: var(--card-brand-price-size, clamp(20px, 2.4vh, 23px));
   font-weight: 800;
   color: #081542;
   letter-spacing: 0.3px;
@@ -2338,7 +2335,7 @@ main {
   margin-bottom: 0;
 }
 
-/* Matched Card Dimensions & Aspect-Ratio with Catalogue Product Cards */
+/* Testimonials Carousel Wrapper & Stage */
 .testimonials-carousel-wrapper {
   position: relative;
   width: 100%;
@@ -2351,54 +2348,65 @@ main {
   width: 100%;
   overflow: hidden;
   position: relative;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.testimonials-stage.is-dragging {
+  cursor: grabbing;
 }
 
 .testimonials-track {
   display: flex;
+  align-items: stretch;
+  gap: clamp(16px, 2vw, 24px);
   width: max-content;
   will-change: transform;
-  animation: vtestMarquee 32s linear infinite;
 }
 
-.testimonials-track:has(.vtest-card:hover) {
-  animation-play-state: paused;
-}
-
-.testimonials-group {
-  display: flex;
-  align-items: center;
-  gap: var(--category-card-gap);
-  padding-right: var(--category-card-gap);
-  flex-shrink: 0;
-}
-
+/* 9:16 Vertical Card with 12px padding all around */
 .vtest-card {
-  flex: 0 0 var(--catalogue-card-width);
-  width: var(--catalogue-card-width);
-  aspect-ratio: 4 / 3.8;
-  position: relative;
-  border-radius: var(--card-radius, 8px);
-  overflow: hidden;
+  flex: 0 0 clamp(220px, 18vw, 260px);
+  width: clamp(220px, 18vw, 260px);
   background: var(--creme-surface);
-  box-shadow: 0 4px 18px rgba(var(--blue-rgb), 0.08);
   border: 1px solid var(--blue-border);
+  border-radius: 12px;
+  padding: 12px;
   box-sizing: border-box;
-  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 18px rgba(var(--blue-rgb), 0.06);
   flex-shrink: 0;
   user-select: none;
-  transition: box-shadow 400ms cubic-bezier(0.2, 0.7, 0.2, 1), transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1), border-color 400ms ease;
+  -webkit-user-select: none;
+  transition: transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1),
+              box-shadow 300ms cubic-bezier(0.2, 0.7, 0.2, 1),
+              border-color 300ms ease;
 }
 
 .vtest-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 34px rgba(var(--blue-rgb), 0.16);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(var(--blue-rgb), 0.14);
   border-color: rgba(var(--blue-rgb), 0.24);
+}
+
+/* Vertical 9:16 Media Box */
+.vtest-media-box {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(var(--blue-rgb), 0.05);
+  position: relative;
+  flex-shrink: 0;
 }
 
 .vtest-img {
   width: 100%;
   height: 100%;
-  aspect-ratio: 4 / 3.8;
+  aspect-ratio: 9 / 16;
   object-fit: cover;
   object-position: center;
   display: block;
@@ -2413,13 +2421,50 @@ main {
   transform: scale(1.035);
 }
 
-@keyframes vtestMarquee {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
+/* Space Below: 5 Stars + Customer Name */
+.vtest-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  text-align: left;
+  padding-top: 10px;
+  gap: 4px;
+}
+
+.vtest-stars {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 3px;
+  margin-bottom: 2px;
+}
+
+.vtest-star-icon {
+  width: 16px;
+  height: 16px;
+  fill: #f59e0b;
+  color: #f59e0b;
+  flex-shrink: 0;
+}
+
+.vtest-customer-name {
+  font-family: var(--font-outfit), sans-serif;
+  font-size: clamp(14px, 1.1vw, 16px);
+  font-weight: 600;
+  color: var(--blue-deep);
+  text-transform: none;
+  letter-spacing: 0.2px;
+  line-height: 1.25;
+}
+
+.vtest-customer-loc {
+  font-family: var(--font-outfit), sans-serif;
+  font-size: clamp(11.5px, 0.9vw, 13px);
+  font-weight: 400;
+  color: var(--blue-muted);
+  text-transform: none;
+  line-height: 1.2;
 }
 
 /* ---------- Section 5: Location & Contact (Continuous Flow) ---------- */
@@ -2501,29 +2546,25 @@ main {
   flex: 1 1 auto;
   border-radius: 12px;
   overflow: hidden;
-  isolation: isolate;
-  transform: translateZ(0);
   border: 1px solid var(--blue-border);
-  background: var(--blue-deep);
-  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.4);
+  background: #f1ede7;
+  box-shadow: none;
 }
 
 .location-map-iframe {
   position: absolute;
-  top: -220px;
-  left: -20px;
-  width: calc(100% + 40px);
-  height: calc(100% + 300px);
-  min-height: calc(100% + 300px);
+  top: -90px;
+  left: 0;
+  width: 100%;
+  height: calc(100% + 90px);
   border: 0;
   display: block;
-  filter: invert(90%) hue-rotate(180deg) contrast(115%) brightness(92%);
+  filter: none;
   opacity: 1;
-  transition: filter 0.3s ease, opacity 0.3s ease;
 }
 
 .location-map-iframe:hover {
-  filter: invert(90%) hue-rotate(180deg) contrast(118%) brightness(98%);
+  filter: none;
   opacity: 1;
 }
 
@@ -3218,11 +3259,11 @@ a.location-clean-val:hover {
 
 @media (max-width: 520px) {
   .header { height: 81px; min-height: 72px; padding: 0 12px; }
-  .logo-mark-img { height: 24px; }
-  .logo-lockup { gap: 6px; white-space: nowrap; }
+  .logo-mark-img { height: 42px; }
+  .logo-lockup { gap: 6px; white-space: nowrap; padding: 8px; margin: 4px 0; }
   .logo-text-group { gap: 2px; flex-direction: column; align-items: flex-start; white-space: nowrap; }
-  .logo b, .logo-brand-name { font-size: clamp(13px, 3.4vw, 17px); font-weight: 400; letter-spacing: 0.25px; white-space: nowrap; }
-  .logo-subtext { font-size: clamp(6.5px, 1.6vw, 8px); font-weight: 400; letter-spacing: 1.5px; white-space: nowrap; padding-left: 0; border-left: none; }
+  .logo b, .logo-brand-name { font-size: clamp(13px, 3.4vw, 17px); font-weight: 500; letter-spacing: 0.25px; white-space: nowrap; }
+  .logo-subtext { font-size: clamp(9px, 2.2vw, 11px); font-weight: 500; letter-spacing: 0.2px; white-space: nowrap; padding-left: 0; border-left: none; }
   .tools { gap: 4px; }
   .icon-btn { width: 34px; height: 34px; }
   .icon-btn svg { width: 20px; height: 20px; }
@@ -3962,18 +4003,19 @@ body::before {
   cursor: pointer;
   text-decoration: none;
   box-shadow: none;
-  transition: all 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: center center;
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1), background 300ms ease, border-color 300ms ease;
 }
 
 .hero-btn-primary:hover {
   background: #ffc41e;
   border-color: #ffc41e;
-  transform: translateY(-2px);
+  transform: scale(1.05);
   box-shadow: none;
 }
 
 .hero-btn-primary:active {
-  transform: translateY(0);
+  transform: scale(1.02);
 }
 
 .hero-btn-secondary {
@@ -3982,31 +4024,31 @@ body::before {
   justify-content: center;
   gap: 10px;
   padding: clamp(12px, 1.6vh, 15px) clamp(20px, 2.2vw, 28px);
-  background: rgba(252, 184, 0, 0.12);
-  color: #fcb800;
+  background: #fcb800;
+  color: #081542;
   font-family: var(--font-outfit);
   font-size: clamp(14.5px, 1.6vh, 16px);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.3px;
   border: 2px solid #fcb800;
   border-radius: 8px;
   cursor: pointer;
   text-decoration: none;
   box-shadow: none;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  transition: all 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: center center;
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1), background 300ms ease, border-color 300ms ease;
 }
 
 .hero-btn-secondary:hover {
-  background: #fcb800;
+  background: #ffc41e;
+  border-color: #ffc41e;
   color: #081542;
-  transform: translateY(-2px);
+  transform: scale(1.05);
   box-shadow: none;
 }
 
 .hero-btn-secondary:active {
-  transform: translateY(0);
+  transform: scale(1.02);
 }
 
 .hero-perks-row {
@@ -4642,19 +4684,18 @@ body::before {
   border-radius: 50%;
   background: #25D366;
   color: #ffffff;
-  box-shadow: 0 0 24px rgba(37, 211, 102, 0.70), 0 0 50px rgba(37, 211, 102, 0.40), 0 8px 24px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
   transition: transform 250ms cubic-bezier(0.2, 0.7, 0.2, 1),
               box-shadow 250ms ease,
               background 200ms ease;
   text-decoration: none;
   cursor: pointer;
-  animation: waButtonGlow 5.2s ease-in-out infinite;
 }
 
 .whatsapp-widget-btn:hover {
   background: #20ba59;
   transform: scale(1.1) translateY(-3px);
-  box-shadow: 0 0 36px rgba(37, 211, 102, 0.95), 0 0 75px rgba(37, 211, 102, 0.60), 0 12px 30px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
   color: #ffffff;
 }
 
@@ -4675,31 +4716,31 @@ body::before {
   inset: -5px;
   border-radius: 50%;
   border: 2px solid rgba(37, 211, 102, 0.70);
-  box-shadow: 0 0 18px rgba(37, 211, 102, 0.45);
+  box-shadow: none;
   opacity: 0;
   pointer-events: none;
-  animation: whatsappPulse 5.2s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+  animation: whatsappPulse 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 .whatsapp-pulse-ring-glow {
   position: absolute;
   inset: -12px;
   border-radius: 50%;
-  border: 1.5px solid rgba(37, 211, 102, 0.40);
-  box-shadow: 0 0 24px rgba(37, 211, 102, 0.35);
+  border: 1.5px solid rgba(37, 211, 102, 0.24);
+  box-shadow: none;
   opacity: 0;
   pointer-events: none;
-  animation: whatsappPulse 5.2s cubic-bezier(0.2, 0.7, 0.3, 1) 1s infinite;
+  animation: whatsappPulse 5.2s cubic-bezier(0.22, 1, 0.36, 1) 1s infinite;
 }
 
 @keyframes whatsappPulse {
   0% {
     transform: scale(0.92);
-    opacity: 0.8;
+    opacity: 0.28;
   }
   42% {
     transform: scale(1.45);
-    opacity: 0.22;
+    opacity: 0.08;
   }
   58% {
     transform: scale(1.65);
@@ -4708,15 +4749,6 @@ body::before {
   100% {
     transform: scale(1.65);
     opacity: 0;
-  }
-}
-
-@keyframes waButtonGlow {
-  0%, 100% {
-    box-shadow: 0 0 22px rgba(37, 211, 102, 0.65), 0 0 46px rgba(37, 211, 102, 0.35), 0 8px 24px rgba(0, 0, 0, 0.28);
-  }
-  50% {
-    box-shadow: 0 0 32px rgba(37, 211, 102, 0.90), 0 0 65px rgba(37, 211, 102, 0.55), 0 8px 24px rgba(0, 0, 0, 0.28);
   }
 }
 

@@ -250,20 +250,20 @@ export default function Header({ scrollToCategory, scrollToSection }) {
         aria-label="Chaman Knit – Don't just buy, buy right!"
         onClick={handleLogoClick}
       >
-        <span className="logo-lockup">
+        <div className="logo-lockup">
           <img
             src="/chaman_knit_diamond_logo.webp"
             alt="Chaman Knit Logo"
             className="logo-mark-img"
-            width="48"
-            height="48"
+            width="70"
+            height="70"
             fetchPriority="high"
           />
-          <span className="logo-text-group">
+          <div className="logo-text-group">
             <span className="logo-brand-name">CHAMAN KNIT</span>
             <span className="logo-subtext">Don't just buy, buy right!</span>
-          </span>
-        </span>
+          </div>
+        </div>
       </a>
 
       {/* Center Search Bar with constant typing animation & combined unified dropdown */}

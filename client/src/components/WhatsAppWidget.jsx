@@ -21,7 +21,7 @@ export default function WhatsAppWidget() {
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
-        {/* Radiant Animated Glow Rings */}
+        {/* Subtle expanding pulse waves */}
         <span className="whatsapp-pulse-ring" aria-hidden="true" />
         <span className="whatsapp-pulse-ring-glow" aria-hidden="true" />
 

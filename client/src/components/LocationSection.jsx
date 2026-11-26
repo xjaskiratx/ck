@@ -20,9 +20,9 @@ export default function LocationSection() {
               <iframe
                 title="Chaman Knit Ludhiana Location"
                 src="https://maps.google.com/maps?q=Chaman+Knit,+Near+Daresi+Ground,+Police+Station+Division+No.+4,+Purana+Bazar,+Ludhiana,+Punjab&t=&z=15&ie=UTF8&iwloc=&output=embed"
-                sandbox="allow-scripts allow-same-origin"
                 loading="lazy"
                 allowFullScreen
+                referrerPolicy="no-referrer-when-downgrade"
                 className="location-map-iframe"
               />
             </div>
