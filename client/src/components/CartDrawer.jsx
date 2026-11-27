@@ -104,8 +104,17 @@ export default function CartDrawer() {
 
         {!user ? (
           <div className="drawer-empty drawer-auth-gate">
-            <h4>Login Required</h4>
-            <p>You need to log in with OTP verification before accessing your liked items.</p>
+            {wishlistItems.length > 0 && (
+              <span className="drawer-saved-pill">
+                {wishlistItems.length} {wishlistItems.length === 1 ? 'Liked Item' : 'Liked Items'} Saved
+              </span>
+            )}
+            <h4>{wishlistItems.length > 0 ? 'Unlock Your Liked Items' : 'Login Required'}</h4>
+            <p>
+              {wishlistItems.length > 0
+                ? `You have ${wishlistItems.length} liked ${wishlistItems.length === 1 ? 'item' : 'items'} in your list that can only be accessed after logging in with OTP verification.`
+                : 'You need to log in with OTP verification before accessing your liked items.'}
+            </p>
             <button
               type="button"
               className="btn btn-primary auth-submit-btn drawer-login-btn"
