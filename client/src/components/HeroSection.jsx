@@ -26,8 +26,8 @@ export default function HeroSection({ scrollToSection, scrollToCategory }) {
         <div className="hero-content">
           {/* Headline with Lora Serif Accent */}
           <h1 className="hero-title">
-            India's Premier Wholesale <br className="hero-title-br" />
-            <span className="hero-title-highlight">Knitwear Collection</span>
+            <span className="hero-title-line">India's Premier Wholesale</span>
+            <span className="hero-title-line hero-title-highlight">Knitwear Collection</span>
           </h1>
 
           {/* Subtitle / Paragraph */}
