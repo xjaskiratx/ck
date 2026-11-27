@@ -50,7 +50,13 @@ function ProductCard({
   const handleToggleWishlist = (e) => {
     e.stopPropagation();
     const nextLiked = !isWishlisted;
-    toggleWishlist(productId);
+    toggleWishlist({
+      ...product,
+      id: productId,
+      ...(effectivePrice ? { priceLabel: effectivePrice } : {}),
+      ...(discountPercent ? { discount: discountPercent } : {}),
+      ...(effectiveCutoutPrice ? { cutoutPrice: effectiveCutoutPrice } : {})
+    });
     if (nextLiked) {
       setBurstKey((prev) => prev + 1);
       if (burstTimerRef.current) clearTimeout(burstTimerRef.current);

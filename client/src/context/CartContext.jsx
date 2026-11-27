@@ -1,12 +1,41 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+
+const WISHLIST_STORAGE_KEY = 'ck_wishlist_items';
+
+function loadStoredWishlist() {
+  try {
+    if (typeof localStorage === 'undefined') return [];
+    const raw = localStorage.getItem(WISHLIST_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 const CartContext = createContext();
 
 export function CartProvider({ children }) {
   const [cart, setCart] = useState([]);
-  const [wishlist, setWishlist] = useState(new Set());
+  const [wishlistItems, setWishlistItems] = useState(() => loadStoredWishlist());
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlistItems));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [wishlistItems]);
+
+  const wishlist = useMemo(
+    () => new Set(wishlistItems.map((item) => item.id)),
+    [wishlistItems]
+  );
+
+  const wishlistCount = wishlistItems.length;
 
   const addToCart = (product) => {
     setCart((prev) => {
@@ -38,15 +67,23 @@ export function CartProvider({ children }) {
     );
   };
 
-  const toggleWishlist = (productId) => {
-    setWishlist((prev) => {
-      const next = new Set(prev);
-      if (next.has(productId)) {
-        next.delete(productId);
-      } else {
-        next.add(productId);
+  const toggleWishlist = (productOrId) => {
+    const targetId =
+      typeof productOrId === 'object' && productOrId !== null
+        ? productOrId.id || productOrId.artNo || productOrId.categoryName || productOrId.title
+        : productOrId;
+    if (!targetId) return;
+
+    setWishlistItems((prev) => {
+      const exists = prev.some((item) => item.id === targetId);
+      if (exists) {
+        return prev.filter((item) => item.id !== targetId);
       }
-      return next;
+      const itemObj =
+        typeof productOrId === 'object' && productOrId !== null
+          ? { ...productOrId, id: targetId }
+          : { id: targetId, title: String(targetId) };
+      return [itemObj, ...prev];
     });
   };
 
@@ -61,6 +98,8 @@ export function CartProvider({ children }) {
         removeFromCart,
         updateQuantity,
         wishlist,
+        wishlistItems,
+        wishlistCount,
         toggleWishlist,
         isCartOpen,
         setIsCartOpen,

@@ -23,6 +23,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => loadStoredUser());
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [pendingProduct, setPendingProduct] = useState(null);
+  const [pendingAction, setPendingAction] = useState(null);
 
   // Sync login/logout across browser tabs
   useEffect(() => {
@@ -44,6 +45,7 @@ export function AuthProvider({ children }) {
   const closeAuthModal = useCallback(() => {
     setIsAuthModalOpen(false);
     setPendingProduct(null);
+    setPendingAction(null);
   }, []);
 
   const requestProductView = useCallback(
@@ -52,7 +54,21 @@ export function AuthProvider({ children }) {
         onAuthorized(product);
         return;
       }
+      setPendingAction(null);
       setPendingProduct({ product, onAuthorized });
+      setIsAuthModalOpen(true);
+    },
+    [user]
+  );
+
+  const requestProtectedAction = useCallback(
+    (onAuthorized) => {
+      if (user) {
+        onAuthorized();
+        return;
+      }
+      setPendingProduct(null);
+      setPendingAction(() => onAuthorized);
       setIsAuthModalOpen(true);
     },
     [user]
@@ -79,9 +95,15 @@ export function AuthProvider({ children }) {
         if (typeof onAuthorized === 'function') {
           onAuthorized(product);
         }
+      } else if (pendingAction) {
+        const actionFn = pendingAction;
+        setPendingAction(null);
+        if (typeof actionFn === 'function') {
+          actionFn();
+        }
       }
     },
-    [pendingProduct]
+    [pendingProduct, pendingAction]
   );
 
   const logout = useCallback(() => {
@@ -92,6 +114,7 @@ export function AuthProvider({ children }) {
     }
     setUser(null);
     setPendingProduct(null);
+    setPendingAction(null);
     setIsAuthModalOpen(false);
   }, []);
 
@@ -105,6 +128,7 @@ export function AuthProvider({ children }) {
         openAuthModal,
         closeAuthModal,
         requestProductView,
+        requestProtectedAction,
         completeLogin,
         logout,
       }}
