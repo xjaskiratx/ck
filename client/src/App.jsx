@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useCallback, lazy, Suspense } from 
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { CartProvider } from './context/CartContext';
+import { AuthProvider } from './context/AuthContext';
 import Header from './components/Header';
 import HeroSection from './components/HeroSection';
 import PromotionalBanner from './components/PromotionalBanner';
@@ -21,6 +22,7 @@ import Footer from './components/Footer';
 // Code-split interaction-only overlays
 const ProductModal = lazy(() => import('./components/ProductModal'));
 const CartDrawer = lazy(() => import('./components/CartDrawer'));
+const AuthModal = lazy(() => import('./components/AuthModal'));
 
 const SECTION_IDS = [
   'hero',
@@ -246,6 +248,7 @@ function MainApp() {
       <Suspense fallback={null}>
         <ProductModal />
         <CartDrawer />
+        <AuthModal />
       </Suspense>
 
       {/* Floating WhatsApp Action Widget (Bottom Right) */}
@@ -256,8 +259,10 @@ function MainApp() {
 
 export default function App() {
   return (
-    <CartProvider>
-      <MainApp />
-    </CartProvider>
+    <AuthProvider>
+      <CartProvider>
+        <MainApp />
+      </CartProvider>
+    </AuthProvider>
   );
 }

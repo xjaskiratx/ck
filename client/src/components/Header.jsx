@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
 import { CATALOGUE_PRODUCTS, getFullProducts, BRANDS } from '../data/products';
 import { BRAND_CATEGORIES } from '../data/brands';
 
@@ -79,6 +80,7 @@ const TypewriterText = React.memo(function TypewriterText() {
 
 export default function Header({ scrollToCategory, scrollToSection }) {
   const { cartCount, setIsCartOpen, setSelectedProduct } = useCart();
+  const { user, openAuthModal, requestProductView } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -225,7 +227,7 @@ export default function Header({ scrollToCategory, scrollToSection }) {
 
   const handleSelectProduct = (product) => {
     if (setSelectedProduct) {
-      setSelectedProduct(product);
+      requestProductView(product, setSelectedProduct);
     }
     handleCloseSearch();
   };
@@ -425,9 +427,10 @@ export default function Header({ scrollToCategory, scrollToSection }) {
 
         <div className="tools">
           <button
-            className="icon-btn"
-            aria-label="Account login"
-            title="Account / Wholesale Portal"
+            className={`icon-btn ${user ? 'account-btn-authenticated' : ''}`}
+            aria-label={user ? `Account (${user.name})` : 'Account login'}
+            title={user ? `Signed in as ${user.name}` : 'Account / Wholesale Portal'}
+            onClick={openAuthModal}
           >
             <svg
               width="20"
@@ -440,6 +443,7 @@ export default function Header({ scrollToCategory, scrollToSection }) {
               <circle cx="12" cy="8" r="4" />
               <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
             </svg>
+            {user && <span className="account-btn-active-dot" aria-hidden="true" />}
           </button>
 
           <button

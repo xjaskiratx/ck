@@ -111,8 +111,6 @@ function BrandCategoryRow({ cat }) {
           let newOffset = offsetRef.current + rawDeltaX * multiplier;
           newOffset = Math.max(0, Math.min(maxScroll, newOffset));
           offsetRef.current = newOffset;
-          if (rawDeltaX > 0) directionRef.current = 1;
-          else if (rawDeltaX < 0) directionRef.current = -1;
           if (trackRef.current) {
             trackRef.current.style.transform = `translate3d(-${newOffset}px, 0, 0)`;
           }
@@ -155,10 +153,6 @@ function BrandCategoryRow({ cat }) {
 
   const handlePointerUp = (e) => {
     if (!isDraggingRef.current) return;
-    const deltaX = e.clientX - dragStartXRef.current;
-    if (Math.abs(deltaX) > 5) {
-      directionRef.current = deltaX < 0 ? 1 : -1;
-    }
     isDraggingRef.current = false;
     setIsDragging(false);
 

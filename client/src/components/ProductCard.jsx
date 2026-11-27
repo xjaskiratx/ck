@@ -1,5 +1,6 @@
 import React from 'react';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
 
 function formatDiscount(discountVal) {
   if (!discountVal) return null;
@@ -28,6 +29,7 @@ function ProductCard({
   isCategoryCard = false
 }) {
   const { setSelectedProduct } = useCart();
+  const { requestProductView } = useAuth();
   const effectivePrice = priceLabel || product?.fromPriceLabel || product?.priceLabel;
   const effectiveCutoutPrice = cutoutPrice || product?.cutoutPrice;
   const rawDiscount = discount || product?.discount || calculateDiscount(effectivePrice, effectiveCutoutPrice);
@@ -37,12 +39,15 @@ function ProductCard({
 
   const handleOpenDetails = (e) => {
     e.stopPropagation();
-    setSelectedProduct({
-      ...product,
-      ...(effectivePrice ? { priceLabel: effectivePrice } : {}),
-      ...(discountPercent ? { discount: discountPercent } : {}),
-      ...(effectiveCutoutPrice ? { cutoutPrice: effectiveCutoutPrice } : {})
-    });
+    requestProductView(
+      {
+        ...product,
+        ...(effectivePrice ? { priceLabel: effectivePrice } : {}),
+        ...(discountPercent ? { discount: discountPercent } : {}),
+        ...(effectiveCutoutPrice ? { cutoutPrice: effectiveCutoutPrice } : {})
+      },
+      setSelectedProduct
+    );
   };
 
   return (
