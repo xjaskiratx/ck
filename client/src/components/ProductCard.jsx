@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 
@@ -28,7 +28,7 @@ function ProductCard({
   discount,
   isCategoryCard = false
 }) {
-  const { setSelectedProduct } = useCart();
+  const { setSelectedProduct, wishlist, toggleWishlist } = useCart();
   const { requestProductView } = useAuth();
   const effectivePrice = priceLabel || product?.fromPriceLabel || product?.priceLabel;
   const effectiveCutoutPrice = cutoutPrice || product?.cutoutPrice;
@@ -36,6 +36,31 @@ function ProductCard({
   const discountPercent = formatDiscount(rawDiscount);
   const brandName = product?.brand || 'CHAMAN KNIT';
   const productName = product?.categoryName || product?.title;
+  const productId = product?.id || product?.artNo || productName;
+  const isWishlisted = Boolean(wishlist?.has(productId));
+  const [burstKey, setBurstKey] = useState(0);
+  const burstTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (burstTimerRef.current) clearTimeout(burstTimerRef.current);
+    };
+  }, []);
+
+  const handleToggleWishlist = (e) => {
+    e.stopPropagation();
+    const nextLiked = !isWishlisted;
+    toggleWishlist(productId);
+    if (nextLiked) {
+      setBurstKey((prev) => prev + 1);
+      if (burstTimerRef.current) clearTimeout(burstTimerRef.current);
+      burstTimerRef.current = setTimeout(() => {
+        setBurstKey(0);
+      }, 900);
+    } else {
+      setBurstKey(0);
+    }
+  };
 
   const handleOpenDetails = (e) => {
     e.stopPropagation();
@@ -82,22 +107,60 @@ function ProductCard({
           <h4 className="card-product-name">{productName}</h4>
         </div>
 
-        {/* Line gap before price, then price in bold with discount in lighter font weight beside it */}
-        {(effectivePrice || discountPercent) && (
-          <div className="card-promo-price-row">
-            {effectivePrice && (
-              <span className="card-promo-price">{effectivePrice}</span>
+        {/* Line gap before price, then price in bold with discount beside it and wishlist heart on bottom right */}
+        <div className="card-footer-row">
+          {(effectivePrice || discountPercent) ? (
+            <div className="card-promo-price-row">
+              {effectivePrice && (
+                <span className="card-promo-price">{effectivePrice}</span>
+              )}
+              {discountPercent && (
+                <span
+                  className="card-discount-badge"
+                  aria-label={`Wholesale discount ${discountPercent}`}
+                >
+                  {discountPercent}
+                </span>
+              )}
+            </div>
+          ) : <span />}
+
+          <div className="card-wishlist-wrap">
+            {burstKey > 0 && (
+              <div key={burstKey} className="card-wishlist-bubbles" aria-hidden="true">
+                {[0, 72, 144, 216, 288].map((deg) => (
+                  <span
+                    key={deg}
+                    className="card-wishlist-bubble"
+                    style={{ '--bubble-angle': `${deg}deg` }}
+                  />
+                ))}
+              </div>
             )}
-            {discountPercent && (
-              <span
-                className="card-discount-badge"
-                aria-label={`Wholesale discount ${discountPercent}`}
+            <button
+              type="button"
+              className={`card-wishlist-btn ${isWishlisted ? 'is-wishlisted' : ''}`}
+              onClick={handleToggleWishlist}
+              aria-label={isWishlisted ? `Remove ${productName} from wishlist` : `Add ${productName} to wishlist`}
+              aria-pressed={isWishlisted}
+              title={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+            >
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill={isWishlisted ? 'currentColor' : 'none'}
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
               >
-                {discountPercent}
-              </span>
-            )}
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+              </svg>
+            </button>
           </div>
-        )}
+        </div>
       </div>
     </article>
   );

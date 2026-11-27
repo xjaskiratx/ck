@@ -1405,7 +1405,7 @@ main {
   display: flex;
   flex-direction: column;
   background: transparent;
-  border: 1px solid #e2e5ea;
+  border: 1px solid #c6cdd8;
   border-radius: var(--card-radius);
   overflow: hidden;
   box-shadow: none;
@@ -1426,7 +1426,7 @@ main {
   background: transparent;
   transform: scale(1.008);
   box-shadow: 0 0 24px rgba(8, 21, 66, 0.22);
-  border-color: #cbd2dc;
+  border-color: #aeb8c7;
   z-index: 2;
 }
 
@@ -1518,14 +1518,135 @@ main {
 }
 
 /* Line gap before price, then price in bold beside discount in lighter font weight */
-.card-body-category .card-promo-price-row {
+.card-footer-row {
   margin-top: auto;
   padding-top: clamp(12px, 1.5vh, 18px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-body-category .card-promo-price-row {
+  margin-top: 0;
+  padding-top: 0;
   margin-bottom: 0;
   display: flex;
   align-items: baseline;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+.card-wishlist-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.card-wishlist-btn {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid #c6cdd8;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--blue-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+  margin: 0;
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-wishlist-btn:hover {
+  background: rgba(var(--blue-rgb), 0.08);
+  border-color: #aeb8c7;
+  color: var(--blue-deep);
+}
+
+.card-wishlist-btn.is-wishlisted {
+  color: #e11d48;
+  border-color: rgba(225, 29, 72, 0.35);
+  background: rgba(225, 29, 72, 0.08);
+}
+
+.card-wishlist-btn:active {
+  transform: scale(0.84);
+}
+
+@keyframes cardHeartBloom {
+  0% {
+    transform: scale(0.68);
+  }
+  50% {
+    transform: scale(1.26);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.card-wishlist-btn.is-wishlisted svg {
+  animation: cardHeartBloom 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.card-wishlist-btn.is-wishlisted:hover {
+  background: rgba(225, 29, 72, 0.14);
+  border-color: rgba(225, 29, 72, 0.5);
+  color: #be123c;
+}
+
+.card-wishlist-bubbles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes cardWishlistBubbleBurst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--bubble-angle)) translate(0, 0) scale(0.4);
+  }
+  25% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) rotate(var(--bubble-angle)) translate(3px, -9px) scale(0.95);
+  }
+  55% {
+    opacity: 0.75;
+    transform: translate(-50%, -50%) rotate(var(--bubble-angle)) translate(-3px, -16px) scale(0.85);
+  }
+  80% {
+    opacity: 0.4;
+    transform: translate(-50%, -50%) rotate(var(--bubble-angle)) translate(2px, -21px) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--bubble-angle)) translate(0, -24px) scale(0.35);
+  }
+}
+
+.card-wishlist-bubble {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #e11d48;
+  animation: cardWishlistBubbleBurst 0.85s ease-out forwards;
+}
+
+.card-wishlist-bubble:nth-child(even) {
+  width: 4px;
+  height: 4px;
 }
 
 /* Promotional Wholesale Discount Badge in lighter font weight */
@@ -1622,7 +1743,7 @@ main {
 .btn-card-details,
 .product-card .btn,
 .product-card .btn-primary,
-.product-card button {
+.product-card button:not(.card-wishlist-btn) {
   width: 100%;
   display: inline-flex;
   align-items: center;
@@ -1647,7 +1768,7 @@ main {
 .btn-card-details:hover,
 .product-card .btn:hover,
 .product-card .btn-primary:hover,
-.product-card button:hover {
+.product-card button:not(.card-wishlist-btn):hover {
   background: #ffffff !important;
   border-color: #ffffff !important;
   color: #1537a6 !important;
@@ -1656,7 +1777,7 @@ main {
 }
 
 .btn-card-details:active,
-.product-card button:active {
+.product-card button:not(.card-wishlist-btn):active {
   transform: scale(0.985);
 }
 
