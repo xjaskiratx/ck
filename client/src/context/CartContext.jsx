@@ -45,7 +45,6 @@ export function CartProvider({ children }) {
           nextPath
         );
       }
-      window.scrollTo(0, 0);
     } else if (
       pushHistory &&
       (window.location.pathname !== '/' ||

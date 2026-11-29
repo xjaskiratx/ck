@@ -267,8 +267,41 @@ export default function ProductPage({ product, onBack }) {
   const productImage = product?.img || product?.images?.[0] || '/men1.webp';
   const categoryLabel = formatSentenceCase(product?.gender || product?.category || 'Collection');
   const [shareCopied, setShareCopied] = useState(false);
+  const [burstKey, setBurstKey] = useState(0);
+  const burstTimerRef = useRef(null);
   const [recommended, setRecommended] = useState([]);
   const [brandProducts, setBrandProducts] = useState([]);
+
+  useEffect(() => {
+    return () => {
+      if (burstTimerRef.current) clearTimeout(burstTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    setBurstKey(0);
+    const startY = window.scrollY || document.documentElement.scrollTop || 0;
+    if (startY <= 0) return;
+
+    const duration = 450;
+    const startTime = performance.now();
+    let rafId;
+
+    const step = (now) => {
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / duration);
+      const eased = 1 - Math.pow(1 - t, 3); // cubic ease-out
+      window.scrollTo(0, Math.round(startY * (1 - eased)));
+      if (t < 1) {
+        rafId = requestAnimationFrame(step);
+      }
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [productId]);
 
   useEffect(() => {
     let active = true;
@@ -348,6 +381,7 @@ export default function ProductPage({ product, onBack }) {
   };
 
   const handleToggleWishlist = () => {
+    const nextLiked = !isWishlisted;
     toggleWishlist({
       ...product,
       id: productId,
@@ -355,6 +389,15 @@ export default function ProductPage({ product, onBack }) {
       selectedColor,
       selectedPriceRange
     });
+    if (nextLiked) {
+      setBurstKey((prev) => prev + 1);
+      if (burstTimerRef.current) clearTimeout(burstTimerRef.current);
+      burstTimerRef.current = setTimeout(() => {
+        setBurstKey(0);
+      }, 900);
+    } else {
+      setBurstKey(0);
+    }
   };
 
   return (
@@ -406,7 +449,16 @@ export default function ProductPage({ product, onBack }) {
             <div className="product-page-brand">{brandName}</div>
             <h1 className="product-page-title">{productName}</h1>
           </div>
-          <p className="product-page-desc">{description}</p>
+          <p className="product-page-desc">
+            {description.split(/\s*•\s*/).map((part, idx, arr) => (
+              <React.Fragment key={idx}>
+                {part}
+                {idx < arr.length - 1 && (
+                  <span className="product-page-desc-dot" aria-hidden="true">•</span>
+                )}
+              </React.Fragment>
+            ))}
+          </p>
 
           {/* Color selection discs */}
           <div className="product-page-colors">
@@ -481,17 +533,18 @@ export default function ProductPage({ product, onBack }) {
             </div>
           </div>
 
-          {/* 4. Share button (left) + Full-width Wishlist button */}
+          {/* 4. Icon-only Share button (box + arrow) & Home-style Wishlist button */}
           <div className="product-page-actions">
             <button
               type="button"
-              className="product-page-share-btn"
+              className={`product-page-share-btn${shareCopied ? ' is-copied' : ''}`}
               onClick={handleShare}
-              aria-label="Share product"
+              aria-label={shareCopied ? 'Link copied' : 'Share product'}
+              title={shareCopied ? 'Copied!' : 'Share product'}
             >
               <svg
-                width="18"
-                height="18"
+                width="19"
+                height="19"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -500,35 +553,47 @@ export default function ProductPage({ product, onBack }) {
                 strokeLinejoin="round"
                 aria-hidden="true"
               >
-                <circle cx="18" cy="5" r="3" />
-                <circle cx="6" cy="12" r="3" />
-                <circle cx="18" cy="19" r="3" />
-                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
-                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                <polyline points="16 6 12 2 8 6" />
+                <line x1="12" y1="2" x2="12" y2="15" />
               </svg>
-              <span>{shareCopied ? 'Copied!' : 'Share'}</span>
             </button>
 
-            <button
-              type="button"
-              className={`product-page-wishlist-btn${isWishlisted ? ' wishlisted' : ''}`}
-              onClick={handleToggleWishlist}
-            >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill={isWishlisted ? 'currentColor' : 'none'}
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+            <div className="card-wishlist-wrap">
+              {burstKey > 0 && (
+                <div key={burstKey} className="card-wishlist-bubbles" aria-hidden="true">
+                  {[0, 72, 144, 216, 288].map((deg) => (
+                    <span
+                      key={deg}
+                      className="card-wishlist-bubble"
+                      style={{ '--bubble-angle': `${deg}deg` }}
+                    />
+                  ))}
+                </div>
+              )}
+              <button
+                type="button"
+                className={`card-wishlist-btn product-page-wishlist-icon-btn ${isWishlisted ? 'is-wishlisted' : ''}`}
+                onClick={handleToggleWishlist}
+                aria-label={isWishlisted ? `Remove ${productName} from wishlist` : `Add ${productName} to wishlist`}
+                aria-pressed={isWishlisted}
+                title={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
               >
-                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-              </svg>
-              <span>{isWishlisted ? 'Added to Wishlist' : 'Add to Wishlist'}</span>
-            </button>
+                <svg
+                  width="19"
+                  height="19"
+                  viewBox="0 0 24 24"
+                  fill={isWishlisted ? 'currentColor' : 'none'}
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       </div>
