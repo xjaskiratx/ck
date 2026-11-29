@@ -1,65 +1,119 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { CATEGORIES, getFullProducts } from '../data/products';
+import React, { useEffect, useState } from 'react';
+import { CATEGORIES } from '../data/products';
+import { api } from '../utils/api';
 import ProductCard from './ProductCard';
 
 const PAGE_SIZE = 24;
 
-function getSubcategory(product) {
-  if (product.categoryName || product.rawCategory) return product.categoryName || product.rawCategory;
-  const title = String(product.title || '');
-  const brand = String(product.brand || '');
-  const withoutBrand = brand && title.toLowerCase().startsWith(brand.toLowerCase()) ? title.slice(brand.length).trim() : title;
-  return withoutBrand.replace(/\s*\(Art\..*$/i, '').trim();
+function CatalogueResults({ filters, reset }) {
+  const [page, setPage] = useState(1);
+  const [retry, setRetry] = useState(0);
+  const [products, setProducts] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const params = new URLSearchParams(filters);
+    params.set('page', String(page));
+    params.set('limit', String(PAGE_SIZE));
+    api(`/products?${params}`, { signal: controller.signal, withHeaders: true })
+      .then(({ data, headers }) => {
+        if (controller.signal.aborted) return;
+        setProducts((previous) => {
+          if (page === 1) return data;
+          const seen = new Set(previous.map(({ id }) => id));
+          return [...previous, ...data.filter(({ id }) => !seen.has(id))];
+        });
+        setTotal(Number(headers.get('X-Total-Count')));
+        setLoading(false);
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setError('Could not load catalogue products.');
+        setLoading(false);
+      });
+    return () => controller.abort();
+  }, [filters, page, retry]);
+
+  const requestPage = (nextPage) => {
+    setLoading(true);
+    setError('');
+    if (nextPage === page) setRetry((value) => value + 1);
+    else setPage(nextPage);
+  };
+
+  return (
+    <section className="catalogue-page-results" aria-label="Catalogue products" aria-busy={loading}>
+      {products.length > 0 && (
+        <div className="catalogue-product-grid">
+          {products.map((product) => <ProductCard key={product.id} product={product} isCategoryCard />)}
+        </div>
+      )}
+      {loading && page === 1 && <div className="catalogue-loading"><span /><span /><span /><span /></div>}
+      {error && (
+        <div className="catalogue-empty">
+          <p role="alert">{error}</p>
+          <button type="button" onClick={() => requestPage(page)}>Retry</button>
+        </div>
+      )}
+      {!loading && !error && products.length === 0 && (
+        <div className="catalogue-empty">
+          <h2>No styles found</h2><p>Try another search or category.</p><button onClick={reset}>Clear filters</button>
+        </div>
+      )}
+      {!error && (loading ? page > 1 : page * PAGE_SIZE < total) && (
+        <button className="catalogue-load-more" disabled={loading} onClick={() => requestPage(page + 1)}>
+          {loading ? 'Loading styles…' : 'Load more styles'}
+          {!loading && <span>{total - products.length} remaining</span>}
+        </button>
+      )}
+    </section>
+  );
 }
 
 export default function CataloguePage({ initialQuery = '' }) {
-  const [products, setProducts] = useState([]);
   const [category, setCategory] = useState('all');
   const [subcategory, setSubcategory] = useState('all');
   const [query, setQuery] = useState(initialQuery);
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const [loading, setLoading] = useState(true);
+  const [facets, setFacets] = useState(null);
+  const [facetsError, setFacetsError] = useState(false);
+  const [facetsRetry, setFacetsRetry] = useState(0);
   const [openCategory, setOpenCategory] = useState('all');
   const [brandFilter, setBrandFilter] = useState('all');
   const [weatherFilter, setWeatherFilter] = useState('all');
+  const [collection, setCollection] = useState('all');
 
   useEffect(() => {
-    let mounted = true;
-    getFullProducts().then((data) => { if (mounted) { setProducts(Array.isArray(data) ? data : []); setLoading(false); } }).catch(() => mounted && setLoading(false));
-    return () => { mounted = false; };
-  }, []);
+    const controller = new AbortController();
+    api('/products/facets', { signal: controller.signal })
+      .then((data) => { if (!controller.signal.aborted) setFacets(data); })
+      .catch(() => { if (!controller.signal.aborted) setFacetsError(true); });
+    return () => controller.abort();
+  }, [facetsRetry]);
 
   useEffect(() => setQuery(initialQuery), [initialQuery]);
 
-  const subcategories = useMemo(() => {
-    const source = category === 'all' ? products : products.filter((p) => p.category === category);
-    return Array.from(new Set(source.map(getSubcategory).filter(Boolean))).sort();
-  }, [products, category]);
-  const brands = useMemo(() => Array.from(new Set(products.map((p) => p.brand).filter(Boolean))).sort(), [products]);
-  const weatherOptions = useMemo(() => Array.from(new Set(products.map((p) => p.weather || p.season).filter(Boolean))).sort(), [products]);
+  const brands = facets?.brand || [];
+  const weatherOptions = facets?.weather || [];
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries({ category, subcategory, brand: brandFilter, weather: weatherFilter, collection })) {
+    if (value !== 'all') params.set(key, value);
+  }
+  if (query.trim()) params.set('q', query.trim());
+  const filters = params.toString();
 
-  const filteredProducts = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    const next = products.filter((p) => {
-      const searchable = [p.title, p.brand, p.artNo, p.categoryName, p.rawCategory, p.desc].filter(Boolean).join(' ').toLowerCase();
-      const weather = p.weather || p.season || '';
-      return (category === 'all' || p.category === category) && (subcategory === 'all' || getSubcategory(p) === subcategory) && (brandFilter === 'all' || p.brand === brandFilter) && (weatherFilter === 'all' || weather === weatherFilter) && (!needle || searchable.includes(needle));
-    });
-    return next;
-  }, [products, category, subcategory, brandFilter, weatherFilter, query]);
-
-  useEffect(() => { setVisibleCount(PAGE_SIZE); }, [category, subcategory, query]);
-  useEffect(() => { setSubcategory('all'); }, [category]);
-
-  const reset = () => { setCategory('all'); setSubcategory('all'); setBrandFilter('all'); setWeatherFilter('all'); setQuery(''); setOpenCategory(null); };
+  const reset = () => { setCategory('all'); setSubcategory('all'); setBrandFilter('all'); setWeatherFilter('all'); setCollection('all'); setQuery(''); setOpenCategory(null); };
   const toggleCategory = (id) => {
     setOpenCategory((current) => current === id ? null : id);
+    if (id !== category) setSubcategory('all');
     setCategory(id);
   };
   const categoryItems = CATEGORIES.map((cat) => ({ id: cat.id, name: cat.name }));
   const merchandisingItems = [
-    { id: 'trending', name: 'Trending', items: ['New arrivals', 'Best sellers'] },
-    { id: 'hot-deals', name: 'Hot deals', items: ['Clearance picks', 'Value styles'] },
+    { id: 'trending', name: 'Trending' },
+    { id: 'hot-deals', name: 'Hot deals' },
   ];
 
   return (
@@ -67,10 +121,15 @@ export default function CataloguePage({ initialQuery = '' }) {
       <div className="catalogue-page-layout">
         <aside className="catalogue-sidebar" aria-label="Catalogue categories">
           <div className="catalogue-sidebar-title"><span>Browse by category</span><button onClick={reset}>Clear</button></div>
+          {facetsError && (
+            <button type="button" onClick={() => { setFacetsError(false); setFacetsRetry((value) => value + 1); }}>
+              Retry loading filters
+            </button>
+          )}
           <div className="catalogue-accordion-list">
             {categoryItems.map((item) => {
               const isOpen = openCategory === item.id;
-              const itemSubcategories = item.id === category ? subcategories : Array.from(new Set(products.filter((p) => p.category === item.id).map(getSubcategory).filter(Boolean))).sort();
+              const itemSubcategories = facets?.subcategories?.[item.id] || [];
               return <div className={`catalogue-accordion ${isOpen ? 'is-open' : ''}`} key={item.id}>
                 <button className={`catalogue-accordion-trigger ${category === item.id ? 'is-selected' : ''}`} onClick={() => toggleCategory(item.id)} aria-expanded={isOpen}><span>{item.name}</span><i className="catalogue-chevron" aria-hidden="true" /></button>
                 {isOpen && <div className="catalogue-accordion-body">{itemSubcategories.map((name) => <button key={name} className={category === item.id && subcategory === name ? 'is-selected' : ''} onClick={() => { setCategory(item.id); setSubcategory(name); }}>{name}</button>)}</div>}
@@ -79,8 +138,17 @@ export default function CataloguePage({ initialQuery = '' }) {
             {merchandisingItems.map((item) => {
               const isOpen = openCategory === item.id;
               return <div className={`catalogue-accordion ${isOpen ? 'is-open' : ''}`} key={item.id}>
-                <button className="catalogue-accordion-trigger" onClick={() => setOpenCategory((current) => current === item.id ? null : item.id)} aria-expanded={isOpen}><span>{item.name}</span><i className="catalogue-chevron" aria-hidden="true" /></button>
-                {isOpen && <div className="catalogue-accordion-body">{item.items.map((name) => <button key={name} type="button">{name}</button>)}</div>}
+                <button className={`catalogue-accordion-trigger ${collection === item.id ? 'is-selected' : ''}`} onClick={() => {
+                  setOpenCategory(isOpen ? null : item.id);
+                  setCollection(collection === item.id ? 'all' : item.id);
+                }} aria-expanded={isOpen}><span>{item.name}</span><i className="catalogue-chevron" aria-hidden="true" /></button>
+                {isOpen && <div className="catalogue-accordion-body">{CATEGORIES.map(({ id, name }) => (
+                  <button key={id} type="button" className={category === id ? 'is-selected' : ''} onClick={() => {
+                    setCategory(category === id ? 'all' : id);
+                    setSubcategory('all');
+                    setCollection(item.id);
+                  }}>{name}</button>
+                ))}</div>}
               </div>;
             })}
             <div className={`catalogue-accordion ${openCategory === 'brand' ? 'is-open' : ''}`}>
@@ -93,10 +161,7 @@ export default function CataloguePage({ initialQuery = '' }) {
             </div>
           </div>
         </aside>
-        <section className="catalogue-page-results" aria-label="Catalogue products">
-          {loading ? <div className="catalogue-loading"><span /><span /><span /><span /></div> : filteredProducts.length === 0 ? <div className="catalogue-empty"><h2>No styles found</h2><p>Try another search or category.</p><button onClick={reset}>Clear filters</button></div> : <div className="catalogue-product-grid">{filteredProducts.slice(0, visibleCount).map((product) => <ProductCard key={product.id} product={product} isCategoryCard />)}</div>}
-          {!loading && visibleCount < filteredProducts.length && <button className="catalogue-load-more" onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}>Load more styles <span>{filteredProducts.length - visibleCount} remaining</span></button>}
-        </section>
+        <CatalogueResults key={filters} filters={filters} reset={reset} />
       </div>
     </main>
   );

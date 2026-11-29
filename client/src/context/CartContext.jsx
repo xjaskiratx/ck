@@ -1,41 +1,64 @@
-import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
-import { getFullProducts } from '../data/products';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { api } from '../utils/api';
+import { useAuth } from './AuthContext';
+import { useSavedItems } from './useSavedItems';
 import {
   getProductPath,
   getProductIdentifier,
   getProductIdFromLocation,
-  findProductByIdentifier
 } from '../utils/productUrl';
 
 const WISHLIST_STORAGE_KEY = 'ck_wishlist_items';
 const DEFAULT_DOCUMENT_TITLE = 'Chaman Knit | Wholesale Fashion – A World of Brands';
 
-function loadStoredWishlist() {
-  try {
-    if (typeof localStorage === 'undefined') return [];
-    const raw = localStorage.getItem(WISHLIST_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
 const CartContext = createContext();
 
 export function CartProvider({ children }) {
-  const [cart, setCart] = useState([]);
-  const [wishlistItems, setWishlistItems] = useState(() => loadStoredWishlist());
+  const { user } = useAuth();
+  const canUseBuyerTools = !user || !user.role || user.role === 'buyer';
+  const buyerId = canUseBuyerTools ? user?.id : undefined;
+  const savedCart = useSavedItems('cart', 'ck_guest_cart', buyerId);
+  const savedWishlist = useSavedItems('wishlist', WISHLIST_STORAGE_KEY, buyerId);
+  const cart = canUseBuyerTools ? savedCart.items : [];
+  const wishlistItems = canUseBuyerTools ? savedWishlist.items : [];
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [drawerView, setDrawerView] = useState('wishlist');
+  const openCartDrawer = useCallback((view = 'wishlist') => {
+    if (!canUseBuyerTools) return;
+    setDrawerView(view);
+    setIsCartOpen(true);
+  }, [canUseBuyerTools]);
   const [selectedProduct, setSelectedProductState] = useState(null);
+  const [productStatus, setProductStatus] = useState(() => getProductIdFromLocation() ? 'loading' : null);
+  const productRequest = useRef(null);
 
-  const setSelectedProduct = useCallback((product, options = {}) => {
-    const { pushHistory = true } = options;
-    setSelectedProductState(product);
+  const loadProduct = useCallback(async (identifier, canonicalize = false) => {
+    productRequest.current?.abort();
+    setSelectedProductState(null);
+    if (!identifier) {
+      setProductStatus(null);
+      return;
+    }
+    const controller = new AbortController();
+    productRequest.current = controller;
+    setProductStatus('loading');
+    try {
+      const endpoint = identifier.startsWith('/')
+        ? `/products/resolve?${new URLSearchParams({ path: identifier })}`
+        : `/products/${encodeURIComponent(identifier)}`;
+      const product = await api(endpoint, { signal: controller.signal });
+      if (controller.signal.aborted) return;
+      setSelectedProductState(product);
+      setProductStatus(null);
+      if (canonicalize && (window.location.pathname !== getProductPath(product) || window.location.search)) {
+        window.history.replaceState({ productId: getProductIdentifier(product) }, '', getProductPath(product));
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) setProductStatus(error.status === 404 ? 'missing' : 'error');
+    }
+  }, []);
 
-    if (typeof window === 'undefined') return;
-
+  const setSelectedProduct = useCallback((product, { pushHistory = true } = {}) => {
     if (product) {
       const nextPath = getProductPath(product);
       if (pushHistory && window.location.pathname !== nextPath) {
@@ -52,7 +75,8 @@ export function CartProvider({ children }) {
     ) {
       window.history.pushState({}, '', '/');
     }
-  }, []);
+    void loadProduct(product ? getProductIdentifier(product) : null, Boolean(product && pushHistory));
+  }, [loadProduct]);
 
   // Update document title for the active product
   useEffect(() => {
@@ -68,57 +92,14 @@ export function CartProvider({ children }) {
 
   // Resolve product from URL on initial load and browser back/forward navigation
   useEffect(() => {
-    let active = true;
-
-    const resolveFromUrl = async (replaceCanonical = false) => {
-      const identifier = getProductIdFromLocation();
-      if (!identifier) {
-        if (active) setSelectedProductState(null);
-        return;
-      }
-
-      try {
-        const allProducts = await getFullProducts();
-        if (!active) return;
-        const matched = findProductByIdentifier(allProducts, identifier);
-        if (matched) {
-          setSelectedProductState(matched);
-          if (replaceCanonical) {
-            const canonical = getProductPath(matched);
-            if (window.location.pathname !== canonical || window.location.search) {
-              window.history.replaceState(
-                { productId: getProductIdentifier(matched) },
-                '',
-                canonical
-              );
-            }
-          }
-        }
-      } catch {
-        // Ignore data load failure
-      }
-    };
-
-    resolveFromUrl(true);
-
-    const handlePopState = () => {
-      resolveFromUrl(false);
-    };
-
+    const handlePopState = () => { void loadProduct(getProductIdFromLocation(), true); };
+    handlePopState();
     window.addEventListener('popstate', handlePopState);
     return () => {
-      active = false;
+      productRequest.current?.abort();
       window.removeEventListener('popstate', handlePopState);
     };
-  }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlistItems));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [wishlistItems]);
+  }, [loadProduct]);
 
   const wishlist = useMemo(
     () => new Set(wishlistItems.map((item) => item.id)),
@@ -128,11 +109,12 @@ export function CartProvider({ children }) {
   const wishlistCount = wishlistItems.length;
 
   const addToCart = (product) => {
-    setCart((prev) => {
+    if (!canUseBuyerTools) return;
+    savedCart.change(product.id, (prev) => {
       const existing = prev.find((item) => item.id === product.id);
       if (existing) {
         return prev.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
+          item.id === product.id ? { ...item, quantity: Math.min(10000, item.quantity + 1) } : item
         );
       }
       return [...prev, { ...product, quantity: 1 }];
@@ -140,15 +122,17 @@ export function CartProvider({ children }) {
   };
 
   const removeFromCart = (productId) => {
-    setCart((prev) => prev.filter((item) => item.id !== productId));
+    if (!canUseBuyerTools) return;
+    savedCart.change(productId, (prev) => prev.filter((item) => item.id !== productId));
   };
 
   const updateQuantity = (productId, delta) => {
-    setCart((prev) =>
+    if (!canUseBuyerTools) return;
+    savedCart.change(productId, (prev) =>
       prev
         .map((item) => {
           if (item.id === productId) {
-            const newQty = item.quantity + delta;
+            const newQty = Math.min(10000, item.quantity + delta);
             return newQty > 0 ? { ...item, quantity: newQty } : null;
           }
           return item;
@@ -158,13 +142,14 @@ export function CartProvider({ children }) {
   };
 
   const toggleWishlist = (productOrId) => {
+    if (!canUseBuyerTools) return;
     const targetId =
       typeof productOrId === 'object' && productOrId !== null
         ? productOrId.id || productOrId.artNo || productOrId.categoryName || productOrId.title
         : productOrId;
     if (!targetId) return;
 
-    setWishlistItems((prev) => {
+    savedWishlist.change(targetId, (prev) => {
       const exists = prev.some((item) => item.id === targetId);
       if (exists) {
         return prev.filter((item) => item.id !== targetId);
@@ -178,6 +163,7 @@ export function CartProvider({ children }) {
   };
 
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
+  const visibleList = drawerView === 'wishlist' ? savedWishlist : savedCart;
 
   return (
     <CartContext.Provider
@@ -190,11 +176,20 @@ export function CartProvider({ children }) {
         wishlist,
         wishlistItems,
         wishlistCount,
+        drawerListLoading: visibleList.loading,
+        drawerListError: visibleList.error,
+        retryDrawerList: visibleList.retry,
         toggleWishlist,
-        isCartOpen,
+        isCartOpen: canUseBuyerTools && isCartOpen,
+        canUseBuyerTools,
         setIsCartOpen,
+        drawerView,
+        setDrawerView,
+        openCartDrawer,
         selectedProduct,
-        setSelectedProduct
+        setSelectedProduct,
+        productStatus,
+        retryProduct: () => loadProduct(getProductIdFromLocation(), true),
       }}
     >
       {children}

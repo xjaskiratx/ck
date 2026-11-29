@@ -1,39 +1,23 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
-const AUTH_STORAGE_KEY = 'ck_auth_user';
+import { api } from '../utils/api';
 
 const AuthContext = createContext();
 
-function loadStoredUser() {
-  try {
-    if (typeof localStorage === 'undefined') return null;
-    const raw = localStorage.getItem(AUTH_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed.name === 'string' && typeof parsed.phone === 'string') {
-      return parsed;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => loadStoredUser());
+  const [user, setUser] = useState(null);
+  const [sessionLoading, setSessionLoading] = useState(true);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [pendingProduct, setPendingProduct] = useState(null);
   const [pendingAction, setPendingAction] = useState(null);
 
-  // Sync login/logout across browser tabs
   useEffect(() => {
-    const handleStorage = (e) => {
-      if (e.key === AUTH_STORAGE_KEY) {
-        setUser(loadStoredUser());
-      }
-    };
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
+    const controller = new AbortController();
+    api('/auth/session', { signal: controller.signal })
+      .then(({ user: sessionUser }) => { if (!controller.signal.aborted) setUser(sessionUser); })
+      .catch(() => {})
+      .finally(() => { if (!controller.signal.aborted) setSessionLoading(false); });
+    return () => controller.abort();
   }, []);
 
   const isAuthenticated = Boolean(user);
@@ -75,17 +59,7 @@ export function AuthProvider({ children }) {
   );
 
   const completeLogin = useCallback(
-    ({ name, phone }) => {
-      const nextUser = {
-        name: name.trim(),
-        phone: phone.trim(),
-        verifiedAt: new Date().toISOString(),
-      };
-      try {
-        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
-      } catch {
-        // Ignore storage quota errors
-      }
+    (nextUser) => {
       setUser(nextUser);
       setIsAuthModalOpen(false);
 
@@ -106,12 +80,8 @@ export function AuthProvider({ children }) {
     [pendingProduct, pendingAction]
   );
 
-  const logout = useCallback(() => {
-    try {
-      localStorage.removeItem(AUTH_STORAGE_KEY);
-    } catch {
-      // Ignore storage errors
-    }
+  const logout = useCallback(async () => {
+    await api('/auth/logout', { method: 'POST' });
     setUser(null);
     setPendingProduct(null);
     setPendingAction(null);
@@ -122,6 +92,7 @@ export function AuthProvider({ children }) {
     <AuthContext.Provider
       value={{
         user,
+        sessionLoading,
         isAuthenticated,
         isAuthModalOpen,
         pendingProduct: pendingProduct?.product || null,

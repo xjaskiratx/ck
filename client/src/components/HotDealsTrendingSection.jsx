@@ -1,134 +1,8 @@
 import React, { useRef, useEffect } from 'react';
-import DEALS_MAP from '../data/dealsMap.json';
+import { useCatalogueCollection } from '../data/useCatalogueCollection';
 import { attachHorizontalWheelLock } from '../utils/carouselWheel';
 import ProductCard from './ProductCard';
 
-// Strategic wholesale pricing tiers from actual Chaman Knit catalogue
-const HOT_DEALS = [
-  {
-    product: DEALS_MAP['ck-1523'],
-    priceLabel: '₹148',
-    cutoutPrice: '₹249',
-    discount: '41%'
-  },
-  {
-    product: DEALS_MAP['ck-2300'],
-    priceLabel: '₹183',
-    cutoutPrice: '₹299',
-    discount: '39%'
-  },
-  {
-    product: DEALS_MAP['ck-1522'],
-    priceLabel: '₹196',
-    cutoutPrice: '₹320',
-    discount: '39%'
-  },
-  {
-    product: DEALS_MAP['ck-1629'],
-    priceLabel: '₹222',
-    cutoutPrice: '₹360',
-    discount: '38%'
-  },
-  {
-    product: DEALS_MAP['ck-2019'],
-    priceLabel: '₹230',
-    cutoutPrice: '₹380',
-    discount: '39%'
-  },
-  {
-    product: DEALS_MAP['ck-2339'],
-    priceLabel: '₹235',
-    cutoutPrice: '₹390',
-    discount: '40%'
-  },
-  {
-    product: DEALS_MAP['ck-1756'],
-    priceLabel: '₹309',
-    cutoutPrice: '₹499',
-    discount: '38%'
-  },
-  {
-    product: DEALS_MAP['ck-1770'],
-    priceLabel: '₹440',
-    cutoutPrice: '₹690',
-    discount: '36%'
-  },
-  {
-    product: DEALS_MAP['ck-1343'],
-    priceLabel: '₹510',
-    cutoutPrice: '₹799',
-    discount: '36%'
-  },
-  {
-    product: DEALS_MAP['ck-1774'],
-    priceLabel: '₹610',
-    cutoutPrice: '₹950',
-    discount: '36%'
-  },
-  {
-    product: DEALS_MAP['ck-1575'],
-    priceLabel: '₹680',
-    cutoutPrice: '₹1,050',
-    discount: '35%'
-  },
-  {
-    product: DEALS_MAP['ck-1394'],
-    priceLabel: '₹690',
-    cutoutPrice: '₹1,090',
-    discount: '37%'
-  }
-];
-
-const TRENDING_NOW = [
-  {
-    product: DEALS_MAP['ck-1761'],
-    priceLabel: 'From ₹710'
-  },
-  {
-    product: DEALS_MAP['ck-1782'],
-    priceLabel: 'From ₹750'
-  },
-  {
-    product: DEALS_MAP['ck-1381'],
-    priceLabel: 'From ₹760'
-  },
-  {
-    product: DEALS_MAP['ck-2263'],
-    priceLabel: 'From ₹770'
-  },
-  {
-    product: DEALS_MAP['ck-2262'],
-    priceLabel: 'From ₹835'
-  },
-  {
-    product: DEALS_MAP['ck-1404'],
-    priceLabel: 'From ₹895'
-  },
-  {
-    product: DEALS_MAP['ck-2166'],
-    priceLabel: 'From ₹929'
-  },
-  {
-    product: DEALS_MAP['ck-2384'],
-    priceLabel: 'From ₹962'
-  },
-  {
-    product: DEALS_MAP['ck-2385'],
-    priceLabel: 'From ₹962'
-  },
-  {
-    product: DEALS_MAP['ck-1468'],
-    priceLabel: 'From ₹1030'
-  },
-  {
-    product: DEALS_MAP['ck-1467'],
-    priceLabel: 'From ₹1035'
-  },
-  {
-    product: DEALS_MAP['ck-2261'],
-    priceLabel: 'From ₹1054'
-  }
-];
 
 function DealsCarouselRow({ title, items }) {
   const gridRef = useRef(null);
@@ -202,13 +76,10 @@ function DealsCarouselRow({ title, items }) {
         </div>
       )}
       <div className="category-cards-grid" ref={gridRef}>
-        {items.map((item) => (
+        {items.map((product) => (
           <ProductCard
-            key={item.product.id}
-            product={item.product}
-            priceLabel={item.priceLabel}
-            cutoutPrice={item.cutoutPrice}
-            discount={item.discount}
+            key={product.id}
+            product={product}
           />
         ))}
       </div>
@@ -217,6 +88,9 @@ function DealsCarouselRow({ title, items }) {
 }
 
 export default function HotDealsTrendingSection() {
+  const hotDeals = useCatalogueCollection('hot-deals');
+  const trending = useCatalogueCollection('trending');
+  const unavailable = hotDeals.error || trending.error;
   return (
     <section className="deals-trending-section" id="deals">
       <div className="deals-trending-container">
@@ -226,13 +100,14 @@ export default function HotDealsTrendingSection() {
 
         <DealsCarouselRow
           title="Hot Deals"
-          items={HOT_DEALS}
+          items={hotDeals.products}
         />
 
         <DealsCarouselRow
           title="Trending Now"
-          items={TRENDING_NOW}
+          items={trending.products}
         />
+        {unavailable && <p role="status">Some featured styles could not be loaded.</p>}
       </div>
     </section>
   );

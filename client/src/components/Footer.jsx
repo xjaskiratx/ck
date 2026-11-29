@@ -2,7 +2,7 @@ import React from 'react';
 import { useCart } from '../context/CartContext';
 
 export default function Footer({ scrollToSection, scrollToCategory }) {
-  const { setIsCartOpen } = useCart();
+  const { openCartDrawer, canUseBuyerTools } = useCart();
 
   const handleNav = (e, sectionId) => {
     e.preventDefault();
@@ -33,15 +33,15 @@ export default function Footer({ scrollToSection, scrollToCategory }) {
                   Autumn / Winter &apos;25
                 </a>
               </li>
-              <li>
+              {canUseBuyerTools && <li>
                 <button
                   type="button"
                   className="footer-link-btn"
-                  onClick={() => setIsCartOpen(true)}
+                  onClick={() => openCartDrawer('inquiry')}
                 >
                   Wholesale Cart
                 </button>
-              </li>
+              </li>}
             </ul>
           </div>
 

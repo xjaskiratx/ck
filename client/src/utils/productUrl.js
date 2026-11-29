@@ -38,16 +38,24 @@ export function getProductIdFromLocation(
 ) {
   if (!loc) return null;
 
+  const decodeSegment = (segment) => {
+    try {
+      return decodeURIComponent(segment);
+    } catch {
+      return segment;
+    }
+  };
+
   const rawPath = (loc.pathname || '').replace(/\/+$/, '');
   if (rawPath && rawPath !== '/') {
     const legacyMatch = rawPath.match(/^\/product\/([^/]+)/i);
     if (legacyMatch && legacyMatch[1]) {
-      const segment = decodeURIComponent(legacyMatch[1]);
+      const segment = decodeSegment(legacyMatch[1]);
       const ckMatch = segment.match(/^(ck-\d+)(?:-|$)/i);
       return ckMatch ? ckMatch[1].toLowerCase() : segment;
     }
 
-    const parts = rawPath.split('/').filter(Boolean).map(decodeURIComponent);
+    const parts = rawPath.split('/').filter(Boolean).map(decodeSegment);
     if (parts.length === 3) {
       return `/${parts.map(slugifyProductText).join('/')}`;
     }

@@ -1,8 +1,9 @@
-import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { CATALOGUE_PRODUCTS, getFullProducts, BRANDS } from '../data/products';
-import { BRAND_CATEGORIES } from '../data/brands';
+import { api } from '../utils/api';
+import BrandLogo from './BrandLogo';
+import { INQUIRY_STATUS } from '../data/inquiries';
 
 const SEARCH_WORDS = [
   'Merino Wool Sweaters',
@@ -22,14 +23,6 @@ const TRENDING_SEARCHES = [
   'Cotton Jacquards',
   'Oversized Pullovers',
 ];
-
-// Pre-computed static brand names to avoid recalculating on each render
-const ALL_BRAND_NAMES = Array.from(
-  new Set([
-    ...BRANDS,
-    ...BRAND_CATEGORIES.flatMap((c) => c.brands.map((b) => b.name))
-  ])
-);
 
 // Isolated typewriter text subcomponent to avoid re-rendering entire Header on every character tick
 const TypewriterText = React.memo(function TypewriterText() {
@@ -78,31 +71,37 @@ const TypewriterText = React.memo(function TypewriterText() {
   );
 });
 
-export default function Header({ scrollToCategory, scrollToSection, openCataloguePage }) {
-  const { cartCount, wishlistCount, setIsCartOpen, setSelectedProduct } = useCart();
-  const { user, openAuthModal, requestProductView, requestProtectedAction } = useAuth();
-  const totalSavedCount = wishlistCount + cartCount;
+export default function Header({ scrollToCategory, scrollToSection, openCataloguePage, onInquirySearch, inquiryDateParams = '', workspace = false }) {
+  const { cartCount, wishlistCount, openCartDrawer, canUseBuyerTools } = useCart();
+  const { user, openAuthModal, requestProtectedAction } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [allSearchProducts, setAllSearchProducts] = useState(CATALOGUE_PRODUCTS);
-  const productsLoadedRef = useRef(false);
-
-  const loadFullProducts = useCallback(() => {
-    if (productsLoadedRef.current) return;
-    productsLoadedRef.current = true;
-    getFullProducts()
-      .then((data) => {
-        if (Array.isArray(data)) setAllSearchProducts(data);
-      })
-      .catch(() => {});
-  }, []);
+  const [suggestions, setSuggestions] = useState(null);
+  const trimmed = searchQuery.trim();
+  const inquiryMode = Boolean(onInquirySearch);
+  const canViewQueue = ['staff', 'admin'].includes(user?.role);
+  const accountId = inquiryMode && canViewQueue ? user.id : null;
 
   useEffect(() => {
-    if (isSearchActive) {
-      loadFullProducts();
-    }
-  }, [isSearchActive, loadFullProducts]);
+    if (!isSearchActive || !trimmed || (inquiryMode && !accountId)) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      const path = inquiryMode ? '/staff/inquiries' : '/products/suggestions';
+      const params = new URLSearchParams(inquiryDateParams);
+      params.set('q', trimmed);
+      api(`${path}?${params}`, {
+        signal: controller.signal,
+        headers: accountId ? { 'X-Account-Id': accountId } : undefined,
+      })
+        .then((result) => { if (!controller.signal.aborted) setSuggestions({ ...result, query: trimmed, accountId, inquiryDateParams }); })
+        .catch(() => { if (!controller.signal.aborted) setSuggestions({ query: trimmed, accountId, inquiryDateParams, error: true }); });
+    }, 180);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [isSearchActive, trimmed, inquiryMode, accountId, inquiryDateParams]);
 
   const searchInputRef = useRef(null);
   const searchContainerRef = useRef(null);
@@ -148,12 +147,6 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
     setIsSearchActive(false);
   };
 
-  const handleLogoClick = (e) => {
-    e.preventDefault();
-    if (scrollToSection) scrollToSection('promo-banner');
-    setIsSearchActive(false);
-  };
-
   const handleAboutClick = (e) => {
     e.preventDefault();
     if (scrollToSection) scrollToSection('gallery');
@@ -187,42 +180,10 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
     }
   };
 
-  // Filter matching catalogue products & brands with early termination and useMemo
-  const trimmed = searchQuery.trim().toLowerCase();
-
-  const matchingProducts = useMemo(() => {
-    if (!trimmed) return [];
-    const results = [];
-    for (let i = 0; i < allSearchProducts.length; i++) {
-      const p = allSearchProducts[i];
-      if (
-        (p.title && p.title.toLowerCase().includes(trimmed)) ||
-        (p.brand && p.brand.toLowerCase().includes(trimmed)) ||
-        (p.artNo && p.artNo.toLowerCase().includes(trimmed)) ||
-        (p.category && p.category.toLowerCase().includes(trimmed)) ||
-        (p.desc && p.desc.toLowerCase().includes(trimmed)) ||
-        (p.comp && p.comp.toLowerCase().includes(trimmed)) ||
-        (p.gauge && p.gauge.toLowerCase().includes(trimmed))
-      ) {
-        results.push(p);
-        if (results.length === 6) break;
-      }
-    }
-    return results;
-  }, [allSearchProducts, trimmed]);
-
-  const matchingBrands = useMemo(() => {
-    if (!trimmed) return [];
-    const results = [];
-    for (let i = 0; i < ALL_BRAND_NAMES.length; i++) {
-      const b = ALL_BRAND_NAMES[i];
-      if (b.toLowerCase().includes(trimmed)) {
-        results.push(b);
-        if (results.length === 4) break;
-      }
-    }
-    return results;
-  }, [trimmed]);
+  const result = suggestions?.query === trimmed && suggestions.accountId === accountId &&
+    suggestions.inquiryDateParams === inquiryDateParams ? suggestions : null;
+  const matchingProducts = result?.products || [];
+  const matchingBrands = result?.brands || [];
 
   const hasResults = matchingProducts.length > 0 || matchingBrands.length > 0;
 
@@ -237,33 +198,12 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
   };
 
   return (
-    <header className="header" id="header">
+    <header className={`header${inquiryMode || workspace ? ' staff-header' : ''}`} id="header">
       {/* Soft feathered backdrop blur */}
       <div className="header-backdrop" aria-hidden="true" />
 
       {/* Brand logo on the LEFT - always on one line */}
-      <a
-        href="#"
-        className="logo"
-        id="logoLink"
-        aria-label="Chaman Knit – Don't just buy, buy right!"
-        onClick={handleLogoClick}
-      >
-        <div className="logo-lockup">
-          <img
-            src="/chaman_knit_diamond_logo.webp"
-            alt="Chaman Knit Logo"
-            className="logo-mark-img"
-            width="70"
-            height="70"
-            fetchPriority="high"
-          />
-          <div className="logo-text-group">
-            <span className="logo-brand-name">CHAMAN KNIT</span>
-            <span className="logo-subtext">Don't just buy, buy right!</span>
-          </div>
-        </div>
-      </a>
+      <BrandLogo />
 
       {/* Center Search Bar with constant typing animation & combined unified dropdown */}
       <div
@@ -271,7 +211,7 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
         ref={searchContainerRef}
         role="search"
       >
-        <div className="navbar-search-panel" onMouseEnter={loadFullProducts}>
+        <div className="navbar-search-panel">
           <div className="navbar-search-box">
           <span className="search-bar-icon" aria-hidden="true">
             <svg
@@ -294,14 +234,23 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
             type="text"
             className="navbar-search-input"
             value={searchQuery}
+            maxLength={120}
             onFocus={() => setIsSearchActive(true)}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={isSearchActive ? "Search knitwear, GSM, fabrics, brands..." : ""}
-            aria-label="Search wholesale catalogue"
+            onKeyDown={(e) => {
+              const submit = inquiryMode ? (accountId ? onInquirySearch : null) : openCataloguePage;
+              if (e.key !== 'Enter' || e.nativeEvent.isComposing || !trimmed || !submit) return;
+              e.preventDefault();
+              submit(trimmed);
+              handleCloseSearch();
+              searchInputRef.current?.blur();
+            }}
+            placeholder={inquiryMode ? 'Search inquiries' : isSearchActive ? 'Search knitwear, GSM, fabrics, brands...' : ''}
+            aria-label={inquiryMode ? 'Search inquiries' : 'Search wholesale catalogue'}
           />
 
           {/* Typing and backspacing placeholder animation when inactive & empty */}
-          {!isSearchActive && !searchQuery && <TypewriterText />}
+          {!inquiryMode && !isSearchActive && !searchQuery && <TypewriterText />}
 
           <button
             type="button"
@@ -333,7 +282,28 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
         >
           <div className="search-dropdown-inner">
             <div className="search-results-dropdown">
-              {trimmed.length === 0 ? (
+              {inquiryMode ? (
+                <div className="search-dropdown-section">
+                  <span className="search-dropdown-header">Inquiries</span>
+                  {accountId && result?.items?.length > 0 ? result.items.slice(0, 6).map((inquiry) => (
+                    <button key={inquiry._id} type="button" className="search-result-item" onClick={() => {
+                      onInquirySearch(inquiry.reference);
+                      handleCloseSearch();
+                      searchInputRef.current?.blur();
+                    }}>
+                      <span className="search-result-meta">
+                        <span className="search-result-title">{inquiry.buyer.company}</span>
+                        <span className="search-result-sub">{inquiry.reference} · {INQUIRY_STATUS[inquiry.status]}</span>
+                      </span>
+                    </button>
+                  )) : (
+                    <div className="search-no-results" role="status">
+                      {!accountId ? 'Staff or admin sign-in required.' : !trimmed ? 'Search by reference, buyer, company, or style.' :
+                        result?.error ? 'Could not search inquiries.' : !result ? 'Searching inquiries…' : 'No matching inquiries.'}
+                    </div>
+                  )}
+                </div>
+              ) : trimmed.length === 0 ? (
                 /* Suggestions of Trending Searches when active and query is clear */
                 <div className="trending-searches-box">
                   <span className="trending-title">TRENDING SEARCHES</span>
@@ -349,6 +319,10 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
                       </button>
                     ))}
                   </div>
+                </div>
+              ) : !result || result.error ? (
+                <div className="search-no-results" role="status">
+                  {result?.error ? 'Suggestions are unavailable. Press Enter to search the catalogue.' : 'Searching catalogue…'}
                 </div>
               ) : hasResults ? (
                 /* Live Filtered Results for user's query */
@@ -414,12 +388,18 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
       {/* All Navlinks + Tools on the RIGHT */}
       <div className="header-right-group">
         <nav className={`nav ${mobileOpen ? 'open' : ''}`} id="nav" aria-label="Main">
-          <a href="/catalogue" onClick={(e) => { e.preventDefault(); openCataloguePage ? openCataloguePage() : handleCatalogueClick(e); }}>
+          <a href="/catalogue" onClick={openCataloguePage || scrollToSection ? (e) => { e.preventDefault(); openCataloguePage ? openCataloguePage() : handleCatalogueClick(e); } : undefined}>
             Catalogue
           </a>
-          <a href="#contact" onClick={handleContactClick}>
+          <a href={scrollToSection ? '#contact' : '/#location'} onClick={scrollToSection ? handleContactClick : undefined}>
             Contact
           </a>
+          {canViewQueue && (
+            <a className="staff-queue-link" href="/staff/inquiries">Staff queue</a>
+          )}
+          {['vendor', 'admin'].includes(user?.role) && (
+            <a className="staff-queue-link" href="/manage/catalogue">Manage catalogue</a>
+          )}
         </nav>
 
         <div className="tools">
@@ -448,12 +428,12 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
             )}
           </button>
 
-          <button
+          {canUseBuyerTools && <><button
             className="icon-btn"
             id="cartBtn"
-            aria-label="Wishlist and Saved Inquiries"
-            title="Wishlist & Wholesale Inquiry"
-            onClick={() => setIsCartOpen(true)}
+            aria-label="Wishlist"
+            title="Wishlist"
+            onClick={() => openCartDrawer()}
           >
             <svg
               width="20"
@@ -467,12 +447,28 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
             >
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
             </svg>
-            {totalSavedCount > 0 && (
-              <span key={totalSavedCount} className="cart-badge pop">
-                {totalSavedCount}
+            {wishlistCount > 0 && (
+              <span key={wishlistCount} className="cart-badge pop" aria-hidden="true">
+                {wishlistCount}
               </span>
             )}
           </button>
+
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Inquiry history"
+            title="Inquiry history"
+            onClick={() => requestProtectedAction(() => openCartDrawer('history'))}
+          >
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 8h14l1 12H4L5 8Z" />
+              <path d="M9 10V6a3 3 0 0 1 6 0v4" />
+            </svg>
+            {cartCount > 0 && (
+              <span key={cartCount} className="cart-badge pop" aria-hidden="true">{cartCount}</span>
+            )}
+          </button></>}
 
           {/* Mobile Burger */}
           <button

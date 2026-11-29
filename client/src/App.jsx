@@ -24,6 +24,8 @@ import Footer from './components/Footer';
 const ProductPage = lazy(() => import('./components/ProductPage'));
 const CartDrawer = lazy(() => import('./components/CartDrawer'));
 const AuthModal = lazy(() => import('./components/AuthModal'));
+const StaffInquiriesPage = lazy(() => import('./components/StaffInquiriesPage'));
+const CatalogueManagementPage = lazy(() => import('./components/CatalogueManagementPage'));
 
 const SECTION_IDS = [
   'hero',
@@ -39,7 +41,7 @@ const SECTION_IDS = [
 ];
 
 function MainApp() {
-  const { selectedProduct, setSelectedProduct } = useCart();
+  const { selectedProduct, setSelectedProduct, productStatus, retryProduct } = useCart();
   const [activeSection, setActiveSection] = useState('introduction');
   const [isCataloguePage, setIsCataloguePage] = useState(() => typeof window !== 'undefined' && window.location.pathname === '/catalogue');
   const [catalogueQuery, setCatalogueQuery] = useState(() => typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('q') || '' : '');
@@ -248,11 +250,12 @@ function MainApp() {
 
   const openCataloguePage = useCallback((query = '') => {
     const nextQuery = String(query || '').trim();
+    setSelectedProduct(null, { pushHistory: false });
     window.history.pushState({}, '', nextQuery ? `/catalogue?q=${encodeURIComponent(nextQuery)}` : '/catalogue');
     setCatalogueQuery(nextQuery);
     setIsCataloguePage(true);
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
+  }, [setSelectedProduct]);
 
   return (
     <>
@@ -279,13 +282,25 @@ function MainApp() {
         <Suspense fallback={null}>
           <ProductPage
             product={selectedProduct}
-            onBack={() => setSelectedProduct(null)}
+            onBack={() => isCataloguePage ? openCataloguePage(catalogueQuery) : setSelectedProduct(null)}
           />
           <Footer
             scrollToSection={scrollToSection}
             scrollToCategory={scrollToCategory}
           />
         </Suspense>
+      ) : productStatus ? (
+        <main className="catalogue-page">
+          <div className="catalogue-empty" role="status">
+            <p>{{
+              loading: 'Loading product…',
+              missing: 'This product could not be found.',
+              error: 'Could not load this product.',
+            }[productStatus]}</p>
+            {productStatus === 'error' && <button onClick={retryProduct}>Retry</button>}
+            {productStatus !== 'loading' && <button onClick={() => openCataloguePage()}>Browse catalogue</button>}
+          </div>
+        </main>
       ) : isCataloguePage ? (
         <>
           <CataloguePage initialQuery={catalogueQuery} />
@@ -343,11 +358,19 @@ function MainApp() {
 }
 
 export default function App() {
+  const isStaffPage = /^\/staff\/inquiries\/?$/.test(window.location.pathname);
+  const isManagementPage = /^\/manage\/catalogue\/?$/.test(window.location.pathname);
   return (
     <AuthProvider>
-      <CartProvider>
-        <MainApp />
-      </CartProvider>
+      {isStaffPage || isManagementPage ? (
+        <CartProvider>
+          <Suspense fallback={<p role="status">Loading…</p>}>
+            {isStaffPage ? <StaffInquiriesPage /> : <CatalogueManagementPage />}
+            <CartDrawer standaloneLinks />
+            <AuthModal staffPortal={isStaffPage} />
+          </Suspense>
+        </CartProvider>
+      ) : <CartProvider><MainApp /></CartProvider>}
     </AuthProvider>
   );
 }

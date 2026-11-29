@@ -6,7 +6,8 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 3001,
-    open: false
+    open: false,
+    proxy: { '/api': process.env.CK_API_PROXY_TARGET || 'http://127.0.0.1:5001' }
   },
   build: {
     chunkSizeWarningLimit: 800,
@@ -21,9 +22,6 @@ export default defineConfig({
               return 'vendor-lenis';
             }
             return 'vendor';
-          }
-          if (id.includes('src/data/products.json')) {
-            return 'data-products';
           }
         }
       }

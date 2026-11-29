@@ -29,10 +29,14 @@ function ProductCard({
   discount,
   isCategoryCard = false
 }) {
-  const { setSelectedProduct, wishlist, toggleWishlist } = useCart();
+  const { setSelectedProduct, wishlist, toggleWishlist, canUseBuyerTools } = useCart();
   const { requestProductView } = useAuth();
-  const effectivePrice = priceLabel || product?.fromPriceLabel || product?.priceLabel;
-  const effectiveCutoutPrice = cutoutPrice || product?.cutoutPrice;
+  const rate = Number(product?.rate);
+  const from = /^from\s/i.test(product?.priceLabel || '') ? 'From ' : '';
+  const cataloguePrice = rate > 0 ? `${from}₹${rate.toLocaleString('en-IN')}` : product?.priceLabel;
+  const effectivePrice = priceLabel || cataloguePrice || product?.fromPriceLabel;
+  const original = Number(product?.cutoutPrice);
+  const effectiveCutoutPrice = cutoutPrice || (original > rate ? `₹${original.toLocaleString('en-IN')}` : undefined);
   const rawDiscount = discount || product?.discount || calculateDiscount(effectivePrice, effectiveCutoutPrice);
   const discountPercent = formatDiscount(rawDiscount);
   const brandName = product?.brand || 'CHAMAN KNIT';
@@ -153,7 +157,7 @@ function ProductCard({
             </div>
           ) : <span />}
 
-          <div className="card-wishlist-wrap">
+          {canUseBuyerTools && <div className="card-wishlist-wrap">
             {burstKey > 0 && (
               <div key={burstKey} className="card-wishlist-bubbles" aria-hidden="true">
                 {[0, 72, 144, 216, 288].map((deg) => (
@@ -187,7 +191,7 @@ function ProductCard({
                 <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
               </svg>
             </button>
-          </div>
+          </div>}
         </div>
       </div>
     </article>

@@ -1,6 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { api } from '../utils/api';
+import { inquirySubmissionKey } from '../utils/inquirySubmission';
+import { getProductPath } from '../utils/productUrl';
+import InquiryHistory from './InquiryHistory';
+import { INQUIRY_STATUS } from '../data/inquiries';
 
 function SlotQuantity({ value }) {
   const prevRef = useRef(value);
@@ -24,23 +29,35 @@ function SlotQuantity({ value }) {
   );
 }
 
-export default function CartDrawer() {
+export default function CartDrawer({ standaloneLinks = false }) {
   const {
     cart,
     removeFromCart,
     updateQuantity,
     wishlistItems,
+    drawerListLoading,
+    drawerListError,
+    retryDrawerList,
     toggleWishlist,
     addToCart,
     setSelectedProduct,
     isCartOpen,
-    setIsCartOpen
+    setIsCartOpen,
+    drawerView,
+    setDrawerView,
+    openCartDrawer,
   } = useCart();
   const { user, requestProtectedAction } = useAuth();
   const [buyerInfo, setBuyerInfo] = useState({ name: '', company: '', email: '', notes: '' });
   const [fieldErrors, setFieldErrors] = useState({ name: '', company: '', email: '' });
   const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [receipt, setReceipt] = useState(null);
+  const showWishlist = drawerView === 'wishlist';
+  const showHistory = drawerView === 'history';
+  const drawerTitle = showWishlist ? 'Wishlist' : 'Wholesale inquiries';
+  const submissionLock = useRef(false);
+  const submissionCache = useRef(null);
   const [removingWishlistIds, setRemovingWishlistIds] = useState(() => new Set());
   const [removingCartIds, setRemovingCartIds] = useState(() => new Set());
   const [justAddedId, setJustAddedId] = useState(null);
@@ -149,6 +166,8 @@ export default function CartDrawer() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submissionLock.current || !user?.id) return;
+    setSubmitError('');
     const errors = {
       name: buyerInfo.name.trim() ? '' : 'Please enter your name.',
       company: buyerInfo.company.trim() ? '' : 'Please enter your company or brand.',
@@ -162,22 +181,29 @@ export default function CartDrawer() {
       setFieldErrors(errors);
       return;
     }
+    submissionLock.current = true;
     setSubmitting(true);
     try {
-      // Connects to Express MERN backend if available, or mock success
-      const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5001';
-      const res = await fetch(`${apiBase}/api/inquiries`, {
+      const body = {
+        buyer: {
+          name: buyerInfo.name.trim(),
+          company: buyerInfo.company.trim(),
+          email: buyerInfo.email.trim().toLowerCase(),
+          notes: buyerInfo.notes.trim(),
+        },
+        items: cart.map(({ id, quantity }) => ({ id, quantity })).sort((a, b) => a.id.localeCompare(b.id)),
+      };
+      const key = await inquirySubmissionKey(user.id, body, submissionCache);
+      const saved = await api('/inquiries', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ buyer: buyerInfo, items: cart })
-      }).catch(() => null);
-
-      setSubmitted(true);
-      setTimeout(() => {
-        setSubmitted(false);
-        setIsCartOpen(false);
-      }, 2500);
+        headers: { 'Idempotency-Key': key, 'X-Account-Id': user.id },
+        body,
+      });
+      setReceipt({ ...saved, accountId: user.id });
+    } catch (error) {
+      setSubmitError(error.message);
     } finally {
+      submissionLock.current = false;
       setSubmitting(false);
     }
   };
@@ -190,54 +216,76 @@ export default function CartDrawer() {
     >
       <aside
         className={`drawer-panel ${isClosing ? 'is-closing' : ''}`}
+        aria-labelledby="wholesale-drawer-title"
         data-lenis-prevent
         onClick={(e) => e.stopPropagation()}
       >
         <div className="drawer-header">
           <div className="drawer-title-lockup">
             <img src="/logo-mark.webp" alt="CK Logo" className="drawer-logo-img" />
-            <h3>Wishlist &amp; Wholesale Inquiry</h3>
+            <h3 id="wholesale-drawer-title">{drawerTitle}</h3>
           </div>
           <button className="drawer-close" onClick={() => setIsCartOpen(false)}>✕</button>
         </div>
 
+        {user && !showWishlist && (
+          <nav className="drawer-inquiry-nav" aria-label="Wholesale inquiries">
+            <button type="button" aria-pressed={!showHistory} onClick={() => {
+              setReceipt(null);
+              setDrawerView('inquiry');
+            }}>Inquiry bag</button>
+            <button type="button" aria-pressed={showHistory} onClick={() => setDrawerView('history')}>Inquiry history</button>
+          </nav>
+        )}
+        {user && !showHistory && drawerListError && (
+          <div className="drawer-empty" role="alert">
+            <p>{drawerListError}</p>
+            <button type="button" className="btn btn-primary" onClick={retryDrawerList}>Retry sync</button>
+          </div>
+        )}
         {!user ? (
           <div className="drawer-empty drawer-auth-gate">
-            {wishlistItems.length > 0 && (
+            {showWishlist && wishlistItems.length > 0 && (
               <span className="drawer-saved-pill">
                 {wishlistItems.length} {wishlistItems.length === 1 ? 'Liked Item' : 'Liked Items'} Saved
               </span>
             )}
-            <h4>{wishlistItems.length > 0 ? 'Unlock Your Liked Items' : 'Login Required'}</h4>
+            <h4>{showWishlist && wishlistItems.length > 0 ? 'Unlock Your Liked Items' : 'Login Required'}</h4>
             <p>
-              {wishlistItems.length > 0
+              {showWishlist && wishlistItems.length > 0
                 ? `You have ${wishlistItems.length} liked ${wishlistItems.length === 1 ? 'item' : 'items'} in your list that can only be accessed after logging in with OTP verification.`
-                : 'You need to log in with OTP verification before accessing your liked items.'}
+                : `Sign in to view your ${showWishlist ? 'wishlist' : 'wholesale inquiries'}.`}
             </p>
             <button
               type="button"
               className="btn btn-primary auth-submit-btn drawer-login-btn"
               onClick={() => {
                 setIsCartOpen(false);
-                requestProtectedAction(() => setIsCartOpen(true));
+                requestProtectedAction(() => openCartDrawer(drawerView));
               }}
             >
               Login with OTP
             </button>
           </div>
-        ) : submitted ? (
-          <div className="drawer-success">
-            <h4>Inquiry Received ✓</h4>
-            <p>Our sales merchandising desk will review your spec sheets and reply with custom sample packs and tier pricing.</p>
+        ) : showHistory ? (
+          <InquiryHistory key={user.id} accountId={user.id} />
+        ) : !showWishlist && receipt?.accountId === user.id ? (
+          <div className="drawer-success" role="status">
+            <h4>Inquiry received</h4>
+            <p className="drawer-inquiry-reference">{receipt.reference}</p>
+            <p>{INQUIRY_STATUS[receipt.status] || receipt.status}</p>
+            <button type="button" className="drawer-mini-btn" onClick={() => setDrawerView('history')}>View inquiry history</button>
           </div>
-        ) : wishlistItems.length === 0 && cart.length === 0 ? (
-          <div className="drawer-empty">
-            <p>Your wishlist and wholesale inquiry bag are empty.</p>
-            <p className="drawer-subtext">Tap the heart on any product to save it here, or add styles to request swatches and bulk quotes.</p>
+        ) : drawerListLoading ? (
+          <div className="drawer-empty" role="status">{showWishlist ? 'Loading your wishlist…' : 'Loading your inquiry bag…'}</div>
+        ) : (showWishlist ? wishlistItems.length === 0 : !showInquirySection) ? (
+          drawerListError ? null : <div className="drawer-empty">
+            <p>{showWishlist ? 'Your wishlist is empty.' : 'Your inquiry bag is empty.'}</p>
+            <p className="drawer-subtext">{showWishlist ? 'Tap the heart on a product to save it here.' : 'Add styles from your wishlist to request samples or a quote.'}</p>
           </div>
         ) : (
           <div className="drawer-content" data-lenis-prevent>
-            {wishlistItems.length > 0 && (
+            {showWishlist && (
               <div className="drawer-wishlist-section">
                 <h4 className="drawer-section-heading">Liked Items ({wishlistItems.length})</h4>
                 <div className="drawer-items">
@@ -268,7 +316,8 @@ export default function CartDrawer() {
                               type="button"
                               className="drawer-mini-btn"
                               onClick={() => {
-                                setSelectedProduct(item);
+                                if (standaloneLinks) window.location.assign(getProductPath(item));
+                                else setSelectedProduct(item);
                                 setIsCartOpen(false);
                               }}
                             >
@@ -297,7 +346,7 @@ export default function CartDrawer() {
               </div>
             )}
 
-            {showInquirySection && (
+            {!showWishlist && showInquirySection && (
               <div className={`drawer-inquiry-section ${isEmptyingInquiry ? 'is-emptying' : ''}`}>
                 <h4 className="drawer-section-heading">Inquiry Bag ({cart.length})</h4>
                 <div className="drawer-items">
@@ -387,6 +436,7 @@ export default function CartDrawer() {
                     value={buyerInfo.notes}
                     onChange={(e) => setBuyerInfo({ ...buyerInfo, notes: e.target.value })}
                   ></textarea>
+                  {submitError && <p className="auth-error" role="alert">{submitError}</p>}
                   <button type="submit" className="btn btn-primary drawer-submit-btn" disabled={submitting}>
                     <span>{submitting ? 'Submitting...' : 'Submit Wholesale Inquiry'}</span>
                   </button>

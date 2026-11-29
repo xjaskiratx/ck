@@ -1,15 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
-
-function generateOtp() {
-  return String(Math.floor(100000 + Math.random() * 900000));
-}
+import { api } from '../utils/api';
 
 function normalizePhone(input) {
   return input.replace(/\D/g, '').slice(0, 10);
 }
 
-export default function AuthModal() {
+export default function AuthModal({ staffPortal = false }) {
   const {
     user,
     isAuthModalOpen,
@@ -22,8 +19,11 @@ export default function AuthModal() {
   const [step, setStep] = useState('details'); // 'details' | 'otp'
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [role, setRole] = useState('guest');
   const [otpDigits, setOtpDigits] = useState(['', '', '', '', '', '']);
   const [generatedOtp, setGeneratedOtp] = useState('');
+  const [sending, setSending] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({ name: '', phone: '', otp: '' });
   const [resendTimer, setResendTimer] = useState(0);
   const [otpStatus, setOtpStatus] = useState('idle'); // 'idle' | 'verifying' | 'verified'
@@ -42,11 +42,13 @@ export default function AuthModal() {
     if (isAuthModalOpen) {
       clearVerifyTimers();
       setStep('details');
+      setRole('guest');
       setOtpDigits(['', '', '', '', '', '']);
       setGeneratedOtp('');
       setFieldErrors({ name: '', phone: '', otp: '' });
       setResendTimer(0);
       setOtpStatus('idle');
+      setLogoutError('');
     }
     return () => clearVerifyTimers();
   }, [isAuthModalOpen]);
@@ -87,8 +89,25 @@ export default function AuthModal() {
 
   if (!isAuthModalOpen) return null;
 
+  const requestCode = async () => {
+    setSending(true);
+    try {
+      const result = await api('/auth/otp/request', { method: 'POST', body: { phone, role } });
+      setGeneratedOtp(result.testCode || '');
+      setOtpDigits(['', '', '', '', '', '']);
+      setFieldErrors({ name: '', phone: '', otp: '' });
+      setResendTimer(result.resendAfter);
+      setStep('otp');
+    } catch (error) {
+      setFieldErrors((prev) => ({ ...prev, [step === 'otp' ? 'otp' : 'phone']: error.message }));
+    } finally {
+      setSending(false);
+    }
+  };
+
   const handleSendOtp = (e) => {
     e.preventDefault();
+    if (sending) return;
     const trimmedName = name.trim();
     const digits = normalizePhone(phone);
     const nextErrors = { name: '', phone: '', otp: '' };
@@ -110,26 +129,15 @@ export default function AuthModal() {
       return;
     }
 
-    const code = generateOtp();
-    setGeneratedOtp(code);
-    setOtpDigits(['', '', '', '', '', '']);
-    setFieldErrors({ name: '', phone: '', otp: '' });
-    setOtpStatus('idle');
-    setResendTimer(30);
-    setStep('otp');
+    void requestCode();
   };
 
   const handleResendOtp = () => {
-    if (resendTimer > 0 || otpStatus !== 'idle') return;
-    const code = generateOtp();
-    setGeneratedOtp(code);
-    setOtpDigits(['', '', '', '', '', '']);
-    setFieldErrors({ name: '', phone: '', otp: '' });
-    setResendTimer(30);
-    otpBoxRefs.current[0]?.focus();
+    if (sending || resendTimer > 0 || otpStatus !== 'idle') return;
+    void requestCode();
   };
 
-  const submitOtpCode = (codeString) => {
+  const submitOtpCode = async (codeString) => {
     if (otpStatus !== 'idle') return;
     const cleanedOtp = codeString.replace(/\D/g, '');
     if (!cleanedOtp) {
@@ -140,25 +148,19 @@ export default function AuthModal() {
       setFieldErrors((prev) => ({ ...prev, otp: 'Please enter the 6-digit OTP' }));
       return;
     }
-    if (cleanedOtp !== generatedOtp) {
-      setFieldErrors((prev) => ({ ...prev, otp: 'Invalid OTP. Please check the code and try again' }));
-      return;
-    }
-
     setFieldErrors({ name: '', phone: '', otp: '' });
     setOtpStatus('verifying');
 
-    const t1 = setTimeout(() => {
+    try {
+      const { user: verifiedUser } = await api('/auth/otp/verify', {
+        method: 'POST', body: { name, phone, code: cleanedOtp, role },
+      });
       setOtpStatus('verified');
-      const t2 = setTimeout(() => {
-        completeLogin({
-          name: name.trim(),
-          phone: `+91 ${normalizePhone(phone)}`,
-        });
-      }, 650);
-      verifyTimersRef.current.push(t2);
-    }, 480);
-    verifyTimersRef.current.push(t1);
+      completeLogin(verifiedUser);
+    } catch (error) {
+      setOtpStatus('idle');
+      setFieldErrors((prev) => ({ ...prev, otp: error.message }));
+    }
   };
 
   const handleVerifyOtp = (e) => {
@@ -298,6 +300,9 @@ export default function AuthModal() {
             </div>
 
             <div className="auth-actions">
+              {['staff', 'admin'].includes(user.role) && window.location.pathname !== '/staff/inquiries' && (
+                <a href="/staff/inquiries" className="btn btn-primary auth-submit-btn">Staff inquiry queue</a>
+              )}
               <button
                 type="button"
                 className="btn btn-primary auth-submit-btn"
@@ -308,21 +313,40 @@ export default function AuthModal() {
               <button
                 type="button"
                 className="auth-logout-btn"
-                onClick={logout}
+                onClick={() => {
+                  setLogoutError('');
+                  logout().catch((error) => setLogoutError(error.message));
+                }}
               >
                 Log Out
               </button>
             </div>
+            {logoutError && <p className="auth-error" role="alert">{logoutError}</p>}
           </div>
         ) : step === 'details' ? (
           <form key="step-details" className="auth-form auth-step-fade" onSubmit={handleSendOtp} noValidate>
             <span className="auth-eyebrow">WHOLESALE BUYER VERIFICATION</span>
             <h3 className="modal-title" id="authModalTitle">
-              Sign In to View Product
+              {staffPortal ? 'Staff sign-in' : 'Sign In to View Product'}
             </h3>
             <p className="modal-desc">
-              Kindly login to view the catalogue
+              {staffPortal ? 'Select Staff or Admin to access the inquiry queue.' : 'Choose your account type and verify your phone number.'}
             </p>
+
+            <fieldset className="auth-role-picker" disabled={sending}>
+              <legend className="auth-label">Account type</legend>
+              {['Guest', 'Staff', 'Vendor', 'Admin'].map((label) => (
+                <label key={label}>
+                  <input type="radio" name="login-role" value={label.toLowerCase()} checked={role === label.toLowerCase()}
+                    onChange={(event) => {
+                      setRole(event.target.value);
+                      setFieldErrors((previous) => ({ ...previous, phone: '' }));
+                    }}
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </fieldset>
 
             <div className="auth-field">
               <label htmlFor="auth-name" className="auth-label">
@@ -380,8 +404,8 @@ export default function AuthModal() {
               </div>
             </div>
 
-            <button type="submit" className="btn btn-primary auth-submit-btn">
-              Send OTP
+            <button type="submit" className="btn btn-primary auth-submit-btn" disabled={sending}>
+              {sending ? 'Sending…' : 'Send OTP'}
             </button>
 
             <p className="auth-privacy-note">
@@ -410,7 +434,7 @@ export default function AuthModal() {
 
             {otpStatus === 'idle' ? (
               <>
-                <div className="auth-demo-banner">
+                {generatedOtp && <div className="auth-demo-banner">
                   <span>Demo OTP: <strong>{generatedOtp}</strong></span>
                   <button
                     type="button"
@@ -428,7 +452,7 @@ export default function AuthModal() {
                   >
                     Auto-fill
                   </button>
-                </div>
+                </div>}
 
                 <div className="auth-field">
                   <div

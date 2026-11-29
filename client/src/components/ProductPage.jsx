@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useCart } from '../context/CartContext';
-import { getFullProducts } from '../data/products';
+import { api } from '../utils/api';
 import { attachHorizontalWheelLock } from '../utils/carouselWheel';
 import { getProductUrl } from '../utils/productUrl';
 import ProductCard from './ProductCard';
@@ -228,7 +228,7 @@ function ProductCarouselRow({ title, products }) {
 }
 
 export default function ProductPage({ product, onBack }) {
-  const { wishlist, toggleWishlist } = useCart();
+  const { wishlist, toggleWishlist, canUseBuyerTools } = useCart();
 
   const brandName = (product?.brand || 'CHAMAN KNIT').toUpperCase();
   const rawTitle = product?.categoryName || product?.title || 'Product';
@@ -304,39 +304,28 @@ export default function ProductPage({ product, onBack }) {
   }, [productId]);
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
     const ROW_LIMIT = 12;
-
-    getFullProducts()
-      .then((all) => {
-        if (!active || !Array.isArray(all)) return;
-        const others = all.filter(
-          (p) => (p.id || p.artNo || p.title) !== productId
-        );
-
-        const sameCategory = others.filter(
-          (p) => p.category && product?.category && p.category === product.category
-        );
-        const sameCategoryIds = new Set(
-          sameCategory.map((p) => p.id || p.artNo || p.title)
-        );
-        const remaining = others.filter(
-          (p) => !sameCategoryIds.has(p.id || p.artNo || p.title)
-        );
-        setRecommended([...sameCategory, ...remaining].slice(0, ROW_LIMIT));
-
-        const currentBrand = String(product?.brand || '').trim().toLowerCase();
-        const sameBrand = currentBrand
-          ? others.filter(
-              (p) => String(p.brand || '').trim().toLowerCase() === currentBrand
-            )
-          : [];
-        setBrandProducts(sameBrand.slice(0, ROW_LIMIT));
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
+    const list = (filters) => api(`/products?${new URLSearchParams({ limit: ROW_LIMIT + 1, ...filters })}`,
+      { signal: controller.signal });
+    const others = (items) => items.filter(({ id }) => id !== productId);
+    setRecommended([]);
+    setBrandProducts([]);
+    if (product?.brand) {
+      list({ brand: product.brand })
+        .then((items) => { if (!controller.signal.aborted) setBrandProducts(others(items).slice(0, ROW_LIMIT)); })
+        .catch(() => {});
+    }
+    async function loadRecommendations() {
+      const items = others(await list(product?.category ? { category: product.category } : {}));
+      if (items.length < ROW_LIMIT && product?.category) {
+        const seen = new Set(items.map(({ id }) => id));
+        items.push(...others(await list({})).filter(({ id }) => !seen.has(id)));
+      }
+      if (!controller.signal.aborted) setRecommended(items.slice(0, ROW_LIMIT));
+    }
+    loadRecommendations().catch(() => {});
+    return () => controller.abort();
   }, [productId, product?.category, product?.brand]);
 
   // Set OG meta tags with the product's image
@@ -559,7 +548,7 @@ export default function ProductPage({ product, onBack }) {
               </svg>
             </button>
 
-            <div className="card-wishlist-wrap">
+            {canUseBuyerTools && <div className="card-wishlist-wrap">
               {burstKey > 0 && (
                 <div key={burstKey} className="card-wishlist-bubbles" aria-hidden="true">
                   {[0, 72, 144, 216, 288].map((deg) => (
@@ -593,7 +582,7 @@ export default function ProductPage({ product, onBack }) {
                   <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                 </svg>
               </button>
-            </div>
+            </div>}
           </div>
         </div>
       </div>
