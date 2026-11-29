@@ -78,7 +78,7 @@ const TypewriterText = React.memo(function TypewriterText() {
   );
 });
 
-export default function Header({ scrollToCategory, scrollToSection }) {
+export default function Header({ scrollToCategory, scrollToSection, openCataloguePage }) {
   const { cartCount, wishlistCount, setIsCartOpen, setSelectedProduct } = useCart();
   const { user, openAuthModal, requestProductView, requestProtectedAction } = useAuth();
   const totalSavedCount = wishlistCount + cartCount;
@@ -227,16 +227,12 @@ export default function Header({ scrollToCategory, scrollToSection }) {
   const hasResults = matchingProducts.length > 0 || matchingBrands.length > 0;
 
   const handleSelectProduct = (product) => {
-    if (setSelectedProduct) {
-      requestProductView(product, setSelectedProduct);
-    }
+    if (openCataloguePage) openCataloguePage(product?.title || product?.brand || '');
     handleCloseSearch();
   };
 
   const handleSelectBrand = (brandName) => {
-    if (scrollToSection) {
-      scrollToSection('brands');
-    }
+    if (openCataloguePage) openCataloguePage(brandName);
     handleCloseSearch();
   };
 
@@ -418,7 +414,7 @@ export default function Header({ scrollToCategory, scrollToSection }) {
       {/* All Navlinks + Tools on the RIGHT */}
       <div className="header-right-group">
         <nav className={`nav ${mobileOpen ? 'open' : ''}`} id="nav" aria-label="Main">
-          <a href="#catalogue" onClick={handleCatalogueClick}>
+          <a href="/catalogue" onClick={(e) => { e.preventDefault(); openCataloguePage ? openCataloguePage() : handleCatalogueClick(e); }}>
             Catalogue
           </a>
           <a href="#contact" onClick={handleContactClick}>

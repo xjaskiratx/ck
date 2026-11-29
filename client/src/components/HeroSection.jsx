@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function HeroSection({ scrollToSection, scrollToCategory }) {
+export default function HeroSection({ scrollToSection, scrollToCategory, openCataloguePage }) {
   return (
     <section
       className="hero-section"
@@ -40,7 +40,7 @@ export default function HeroSection({ scrollToSection, scrollToCategory }) {
             <button
               type="button"
               className="hero-btn-primary"
-              onClick={() => scrollToSection && scrollToSection('catalogue')}
+              onClick={() => openCataloguePage ? openCataloguePage() : scrollToSection && scrollToSection('catalogue')}
               aria-label="Browse Full Catalogue"
             >
               <span>Browse Full Catalogue</span>
