@@ -11,6 +11,7 @@ import HotDealsTrendingSection from './components/HotDealsTrendingSection';
 import IntroSection from './components/IntroSection';
 import BrandsSection from './components/BrandsSection';
 import CatalogueOverlay from './components/CatalogueOverlay';
+import CataloguePage from './components/CataloguePage';
 import SectionDotsTracker from './components/SectionDotsTracker';
 import WhatsAppWidget from './components/WhatsAppWidget';
 import GallerySection from './components/GallerySection';
@@ -40,6 +41,8 @@ const SECTION_IDS = [
 function MainApp() {
   const { selectedProduct, setSelectedProduct } = useCart();
   const [activeSection, setActiveSection] = useState('introduction');
+  const [isCataloguePage, setIsCataloguePage] = useState(() => typeof window !== 'undefined' && window.location.pathname === '/catalogue');
+  const [catalogueQuery, setCatalogueQuery] = useState(() => typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('q') || '' : '');
   const lenisRef = useRef(null);
   const bgCanvasRef = useRef(null);
   const isScrollingToSectionRef = useRef(false);
@@ -234,6 +237,23 @@ function MainApp() {
     }
   }, [selectedProduct, setSelectedProduct, scrollToSection]);
 
+  useEffect(() => {
+    const handlePopState = () => {
+      setIsCataloguePage(window.location.pathname === '/catalogue');
+      setCatalogueQuery(new URLSearchParams(window.location.search).get('q') || '');
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const openCataloguePage = useCallback((query = '') => {
+    const nextQuery = String(query || '').trim();
+    window.history.pushState({}, '', nextQuery ? `/catalogue?q=${encodeURIComponent(nextQuery)}` : '/catalogue');
+    setCatalogueQuery(nextQuery);
+    setIsCataloguePage(true);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
   return (
     <>
       {/* Isolated Ambient Background Container */}
@@ -245,6 +265,7 @@ function MainApp() {
       <Header
         scrollToCategory={scrollToCategory}
         scrollToSection={scrollToSection}
+        openCataloguePage={openCataloguePage}
       />
 
       {/* Vertical Flush-Left Section Dots Tracker */}
@@ -265,12 +286,18 @@ function MainApp() {
             scrollToCategory={scrollToCategory}
           />
         </Suspense>
+      ) : isCataloguePage ? (
+        <>
+          <CataloguePage initialQuery={catalogueQuery} />
+          <Footer scrollToSection={scrollToSection} scrollToCategory={scrollToCategory} />
+        </>
       ) : (
         <div className="page-scroll-wrapper" id="pageScrollWrapper">
         {/* Hero Section (Before Introduction Video) */}
         <HeroSection
           scrollToSection={scrollToSection}
           scrollToCategory={scrollToCategory}
+          openCataloguePage={openCataloguePage}
         />
 
         {/* Manufacturing & Wholesale Scale Statistics Counter */}
