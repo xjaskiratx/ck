@@ -1,22 +1,25 @@
 import mongoose from 'mongoose';
 
-const productSchema = new mongoose.Schema(
-  {
-    title: { type: String, required: true },
-    desc: { type: String, required: true },
-    img: { type: String, required: true },
-    category: { type: String, required: true, enum: ['men', 'women', 'kids'] },
-    comp: { type: String, required: true },
-    gauge: { type: String, required: true },
-    moq: { type: String, required: true },
-    lead: { type: String, required: true },
-    priceTier: {
-      type: Map,
-      of: Number,
-      default: { '50': 28, '100': 24, '500': 19 }
-    }
-  },
-  { timestamps: true }
+const fields = Object.fromEntries(
+  ('productId artNo brand title desc img category gender comp gauge moq lead priceLabel rate rateMax size pcsInSet colour fabric season remarks rawCategory categoryName weather').split(' ').map((key) => [key, String])
 );
 
-export default mongoose.model('Product', productSchema);
+const schema = new mongoose.Schema({
+  ...fields,
+  id: { type: String, required: true, unique: true, sparse: true },
+  url: { type: String, required: true, unique: true, sparse: true },
+  images: [String],
+  sizes: [String],
+  homepageRank: Number,
+  trendingRank: Number,
+  hotDealRank: Number,
+  cutoutPrice: Number,
+  vendorId: { type: mongoose.Schema.Types.ObjectId, ref: 'Vendor', index: true, select: false },
+  brandId: { type: mongoose.Schema.Types.ObjectId, ref: 'Brand', select: false },
+  categoryId: { type: mongoose.Schema.Types.ObjectId, ref: 'CatalogueCategory', select: false },
+}, { id: false, timestamps: true });
+
+schema.index({ category: 1, brand: 1, id: 1 });
+schema.index({ season: 1, id: 1 });
+
+export default mongoose.model('Product', schema);

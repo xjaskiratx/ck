@@ -1,10 +1,12 @@
 import mongoose from 'mongoose';
+import Product from '../models/Product.js';
+import Inquiry from '../models/Inquiry.js';
+import { User, Session, OtpChallenge, WishlistItem, CartItem } from '../models/Account.js';
+import { Vendor, Brand, CatalogueCategory } from '../models/CatalogueOwnership.js';
 
-export const connectDB = async () => {
-  try {
-    const conn = await mongoose.connect(process.env.MONGO_URI || 'mongodb://localhost:27017/chamanknit');
-    console.log(`MongoDB Connected: ${conn.connection.host}`);
-  } catch (error) {
-    console.warn(`MongoDB Connection Warning: ${error.message} (Running with in-memory mock fallback)`);
-  }
-};
+export async function connectDB() {
+  await mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/chamanknit', {
+    serverSelectionTimeoutMS: 5000,
+  });
+  await Promise.all([Product, Inquiry, User, Session, OtpChallenge, WishlistItem, CartItem, Vendor, Brand, CatalogueCategory].map((model) => model.init()));
+}
