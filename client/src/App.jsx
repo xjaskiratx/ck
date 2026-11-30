@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback, lazy, Suspense } from 'react';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
-import { CartProvider } from './context/CartContext';
+import { CartProvider, useCart } from './context/CartContext';
 import { AuthProvider } from './context/AuthContext';
 import Header from './components/Header';
 import HeroSection from './components/HeroSection';
@@ -20,7 +20,7 @@ import FaqSection from './components/FaqSection';
 import Footer from './components/Footer';
 
 // Code-split interaction-only overlays
-const ProductModal = lazy(() => import('./components/ProductModal'));
+const ProductPage = lazy(() => import('./components/ProductPage'));
 const CartDrawer = lazy(() => import('./components/CartDrawer'));
 const AuthModal = lazy(() => import('./components/AuthModal'));
 
@@ -28,7 +28,7 @@ const SECTION_IDS = [
   'hero',
   'introduction',
   'brands',
-  'promo-banner',
+  // 'promo-banner',
   'deals',
   'catalogue',
   'gallery',
@@ -38,6 +38,7 @@ const SECTION_IDS = [
 ];
 
 function MainApp() {
+  const { selectedProduct, setSelectedProduct } = useCart();
   const [activeSection, setActiveSection] = useState('introduction');
   const lenisRef = useRef(null);
   const bgCanvasRef = useRef(null);
@@ -63,6 +64,17 @@ function MainApp() {
       wheelMultiplier: 1.0,
       touchMultiplier: 1.0,
       infinite: false,
+      virtualScroll: ({ deltaX, deltaY, event }) => {
+        const target = event?.target;
+        const inCarousel =
+          target &&
+          typeof target.closest === 'function' &&
+          target.closest('.category-cards-grid, .product-page-recommended-row, .brands-marquee');
+        if (inCarousel && Math.abs(deltaX) > Math.abs(deltaY)) {
+          return false;
+        }
+        return true;
+      },
     });
 
     lenisRef.current = lenis;
@@ -162,6 +174,27 @@ function MainApp() {
   }, []);
 
   const scrollToSection = useCallback((id) => {
+    if (selectedProduct) {
+      setSelectedProduct(null);
+      setTimeout(() => {
+        setActiveSection(id);
+        isScrollingToSectionRef.current = true;
+        if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
+        scrollTimeoutRef.current = setTimeout(() => {
+          isScrollingToSectionRef.current = false;
+        }, 1000);
+        if (id === 'hero') {
+          lenisRef.current?.scrollTo(0, { duration: 0.9 });
+          return;
+        }
+        const el = document.getElementById(id);
+        if (el && lenisRef.current) {
+          lenisRef.current.scrollTo(el, { offset: -140, duration: 0.9 });
+        }
+      }, 60);
+      return;
+    }
+
     setActiveSection(id);
     isScrollingToSectionRef.current = true;
     if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
@@ -177,16 +210,29 @@ function MainApp() {
     if (el && lenisRef.current) {
       lenisRef.current.scrollTo(el, { offset: -140, duration: 0.9 });
     }
-  }, []);
+  }, [selectedProduct, setSelectedProduct]);
 
   const scrollToCategory = useCallback((catId) => {
+    if (selectedProduct) {
+      setSelectedProduct(null);
+      setTimeout(() => {
+        const el = document.getElementById(`cat-${catId}`);
+        if (el && lenisRef.current) {
+          lenisRef.current.scrollTo(el, { offset: -160, duration: 0.9 });
+        } else {
+          scrollToSection('catalogue');
+        }
+      }, 60);
+      return;
+    }
+
     const el = document.getElementById(`cat-${catId}`);
     if (el && lenisRef.current) {
       lenisRef.current.scrollTo(el, { offset: -160, duration: 0.9 });
     } else {
       scrollToSection('catalogue');
     }
-  }, [scrollToSection]);
+  }, [selectedProduct, setSelectedProduct, scrollToSection]);
 
   return (
     <>
@@ -208,7 +254,19 @@ function MainApp() {
       />
 
       {/* Continuous Page Document Flow (Continuous scrolling with Lenis) */}
-      <div className="page-scroll-wrapper" id="pageScrollWrapper">
+      {selectedProduct ? (
+        <Suspense fallback={null}>
+          <ProductPage
+            product={selectedProduct}
+            onBack={() => setSelectedProduct(null)}
+          />
+          <Footer
+            scrollToSection={scrollToSection}
+            scrollToCategory={scrollToCategory}
+          />
+        </Suspense>
+      ) : (
+        <div className="page-scroll-wrapper" id="pageScrollWrapper">
         {/* Hero Section (Before Introduction Video) */}
         <HeroSection
           scrollToSection={scrollToSection}
@@ -225,7 +283,7 @@ function MainApp() {
         <BrandsSection />
 
         {/* Full-Width Promotional Banner Section (Just before Hot Deals & Trending Now) */}
-        <PromotionalBanner scrollToCategory={scrollToCategory} />
+        {/* <PromotionalBanner scrollToCategory={scrollToCategory} /> */}
 
         {/* Section 3: Hot Deals and Trending Now (just before Men's catalogue) */}
         <HotDealsTrendingSection />
@@ -243,10 +301,10 @@ function MainApp() {
           scrollToCategory={scrollToCategory}
         />
       </div>
+      )}
 
       {/* Lazy-Loaded Modals & Drawers */}
       <Suspense fallback={null}>
-        <ProductModal />
         <CartDrawer />
         <AuthModal />
       </Suspense>

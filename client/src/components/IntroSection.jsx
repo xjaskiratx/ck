@@ -190,10 +190,11 @@ export default function IntroSection({ scrollToSection }) {
               ref={videoRef}
               className="intro-video-el"
               src="/introVideo.mp4"
+              autoPlay
               muted={isMuted}
               loop
               playsInline
-              preload="metadata"
+              preload="auto"
               onTimeUpdate={(e) => {
                 const t = e.currentTarget.currentTime;
                 if (Math.abs(t - lastTimeRef.current) >= 0.5) {

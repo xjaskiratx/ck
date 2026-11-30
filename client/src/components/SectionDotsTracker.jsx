@@ -4,7 +4,7 @@ const SECTIONS = [
   { id: 'hero', label: 'Home' },
   { id: 'introduction', label: 'Introduction' },
   { id: 'brands', label: 'Brands' },
-  { id: 'promo-banner', label: 'Offers' },
+  // { id: 'promo-banner', label: 'Offers' },
   { id: 'deals', label: 'Deals & Trending' },
   { id: 'catalogue', label: 'Catalogue' },
   { id: 'gallery', label: 'Facility' },

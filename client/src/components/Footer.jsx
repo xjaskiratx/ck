@@ -19,28 +19,18 @@ export default function Footer({ scrollToSection, scrollToCategory }) {
       <div className="footer-container">
         {/* Section-Wise Links in Columns */}
         <div className="footer-grid">
-          {/* Column 1: Collections */}
+          {/* Column 1: Overall Collections */}
           <div className="footer-col">
             <h4 className="footer-col-title">COLLECTIONS</h4>
             <ul className="footer-links-list">
               <li>
-                <a href="#cat-men" onClick={(e) => handleCat(e, 'men')}>
-                  Men's Knitwear
-                </a>
-              </li>
-              <li>
-                <a href="#cat-women" onClick={(e) => handleCat(e, 'women')}>
-                  Women's Knitwear
-                </a>
-              </li>
-              <li>
-                <a href="#cat-kids" onClick={(e) => handleCat(e, 'kids')}>
-                  Kids' Collection
+                <a href="#catalogue" onClick={(e) => handleNav(e, 'catalogue')}>
+                  All Collections
                 </a>
               </li>
               <li>
                 <a href="#catalogue" onClick={(e) => handleNav(e, 'catalogue')}>
-                  Autumn / Winter '25
+                  Autumn / Winter &apos;25
                 </a>
               </li>
               <li>
@@ -55,138 +45,89 @@ export default function Footer({ scrollToSection, scrollToCategory }) {
             </ul>
           </div>
 
-          {/* Column 2: Manufacturing & Facility */}
+          {/* Column 2: Men */}
           <div className="footer-col">
-            <h4 className="footer-col-title">MANUFACTURING</h4>
+            <h4 className="footer-col-title">MEN</h4>
             <ul className="footer-links-list">
               <li>
-                <a href="#gallery" onClick={(e) => handleNav(e, 'gallery')}>
-                  Circular Knitting Bays
+                <a href="#cat-men" onClick={(e) => handleCat(e, 'men')}>
+                  Men&apos;s Knitwear
                 </a>
               </li>
               <li>
-                <a href="#gallery" onClick={(e) => handleNav(e, 'gallery')}>
-                  Yarn Lab &amp; Dyeing
+                <a href="#cat-men" onClick={(e) => handleCat(e, 'men')}>
+                  Pullovers &amp; Sweaters
                 </a>
               </li>
               <li>
-                <a href="#gallery" onClick={(e) => handleNav(e, 'gallery')}>
-                  Pre-Shrunk Conditioning
-                </a>
-              </li>
-              <li>
-                <a href="#gallery" onClick={(e) => handleNav(e, 'gallery')}>
-                  Ludhiana Facility Plant
-                </a>
-              </li>
-              <li>
-                <a href="#gallery" onClick={(e) => handleNav(e, 'gallery')}>
-                  FOB Export Logistics
-                </a>
-              </li>
-              {/* <li>
-                <a href="#process" onClick={(e) => handleNav(e, 'process')}>
-                  3-Step Process Flow
-                </a>
-              </li> */}
-            </ul>
-          </div>
-
-          {/* Column 3: Who We Serve (Commented out for now) */}
-          {/* <div className="footer-col">
-            <h4 className="footer-col-title">WHO WE SERVE</h4>
-            <ul className="footer-links-list">
-              <li>
-                <a href="#serve" onClick={(e) => handleNav(e, 'serve')}>
-                  Business (B2B)
-                </a>
-              </li>
-              <li>
-                <a href="#serve" onClick={(e) => handleNav(e, 'serve')}>
-                  Retail Stores
-                </a>
-              </li>
-              <li>
-                <a href="#serve" onClick={(e) => handleNav(e, 'serve')}>
-                  Wholesalers &amp; Distributors
-                </a>
-              </li>
-              <li>
-                <a href="#serve" onClick={(e) => handleNav(e, 'serve')}>
-                  E-Commerce Brands
-                </a>
-              </li>
-              <li>
-                <a href="#serve" onClick={(e) => handleNav(e, 'serve')}>
-                  Interactive Gravity Tags
-                </a>
-              </li>
-            </ul>
-          </div> */}
-
-          {/* Column 4: Feedback & Media (Customer Reviews commented out, Video active) */}
-          <div className="footer-col">
-            <h4 className="footer-col-title">MEDIA &amp; PRODUCTION</h4>
-            <ul className="footer-links-list">
-              {/* <li>
-                <a href="#reviews" onClick={(e) => handleNav(e, 'reviews')}>
-                  Customer Reviews
-                </a>
-              </li> */}
-              <li>
-                <a href="#testimonials" onClick={(e) => handleNav(e, 'testimonials')}>
-                  Video Testimonials
-                </a>
-              </li>
-              {/* <li>
-                <a href="#reviews" onClick={(e) => handleNav(e, 'reviews')}>
-                  Verified Buyer Ratings
-                </a>
-              </li> */}
-              <li>
-                <a href="#testimonials" onClick={(e) => handleNav(e, 'testimonials')}>
-                  Showcase Carousel
-                </a>
-              </li>
-              <li>
-                <a href="#faqs" onClick={(e) => handleNav(e, 'faqs')}>
-                  Quality Protocols
+                <a href="#cat-men" onClick={(e) => handleCat(e, 'men')}>
+                  Cardigans &amp; Vests
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* Column 5: Location & FAQs */}
+          {/* Column 3: Women */}
           <div className="footer-col">
-            <h4 className="footer-col-title">LOCATION &amp; FAQS</h4>
+            <h4 className="footer-col-title">WOMEN</h4>
             <ul className="footer-links-list">
               <li>
-                <a href="#location" onClick={(e) => handleNav(e, 'location')}>
-                  Factory &amp; Store Map
+                <a href="#cat-women" onClick={(e) => handleCat(e, 'women')}>
+                  Women&apos;s Knitwear
                 </a>
               </li>
               <li>
-                <a href="#location" onClick={(e) => handleNav(e, 'location')}>
-                  Merchandising Contact
+                <a href="#cat-women" onClick={(e) => handleCat(e, 'women')}>
+                  Cardigans &amp; Shrugs
                 </a>
               </li>
               <li>
-                <a href="#location" onClick={(e) => handleNav(e, 'location')}>
-                  WhatsApp Buyer Line
-                </a>
-              </li>
-              <li>
-                <a href="#faqs" onClick={(e) => handleNav(e, 'faqs')}>
-                  Frequently Asked Questions
-                </a>
-              </li>
-              <li>
-                <a href="#faqs" onClick={(e) => handleNav(e, 'faqs')}>
-                  MOQ &amp; Export Inquiries
+                <a href="#cat-women" onClick={(e) => handleCat(e, 'women')}>
+                  Winter Tops &amp; Sets
                 </a>
               </li>
             </ul>
           </div>
+
+          {/* Column 4: Kids */}
+          <div className="footer-col">
+            <h4 className="footer-col-title">KIDS</h4>
+            <ul className="footer-links-list">
+              <li>
+                <a href="#cat-kids" onClick={(e) => handleCat(e, 'kids')}>
+                  Kids&apos; Collection
+                </a>
+              </li>
+              <li>
+                <a href="#cat-kids" onClick={(e) => handleCat(e, 'kids')}>
+                  Junior Sweaters
+                </a>
+              </li>
+              <li>
+                <a href="#cat-kids" onClick={(e) => handleCat(e, 'kids')}>
+                  School &amp; Winterwear
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 5: Hot */}
+          <div className="footer-col">
+            <h4 className="footer-col-title">HOT</h4>
+            <ul className="footer-links-list">
+              <li>
+                <a href="#deals" onClick={(e) => handleNav(e, 'deals')}>
+                  Hot Wholesale Deals
+                </a>
+              </li>
+              <li>
+                <a href="#deals" onClick={(e) => handleNav(e, 'deals')}>
+                  Best Sellers
+                </a>
+              </li>
+            </ul>
+          </div>
+
         </div>
 
         {/* Separate Bottom Row: Left Business Name | Center Social Icons | Right Developer Name */}
