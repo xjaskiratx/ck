@@ -5,7 +5,7 @@
     "artNo": "6300",
     "brand": "OSTER",
     "title": "MEN PULLOVER",
-    "desc": "Brand: OSTER \u2022 Art. 6300 \u2022 Sizes: M-L-XL \u2022 Set: 3 pcs/box \u2022 Single colour",
+    "desc": "Brand: OSTER • Art. 6300 • Sizes: M-L-XL • Set: 3 pcs/box • Single colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2166/5284a12d11204064_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2166/5284a12d11204064_lg.webp"
@@ -16,7 +16,7 @@
     "gauge": "Wholesale Pack (M-L-XL)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9929",
+    "priceLabel": "From ₹929",
     "rate": "929",
     "rateMax": "929",
     "size": "M-L-XL",
@@ -29,8 +29,14 @@
     "categoryName": "MEN PULLOVER",
     "displayTitle": "MEN PULLOVER",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9929",
-    "minRate": "929"
+    "fromPriceLabel": "From ₹929",
+    "minRate": "929",
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "url": "/oster/men/6300-ck-2166"
   },
   {
     "id": "ck-1756",
@@ -38,7 +44,7 @@
     "artNo": "100",
     "brand": "OAK BERRY",
     "title": "MEN SWEATER",
-    "desc": "Brand: OAK BERRY \u2022 Art. 100 \u2022 Sizes: XXL \u2022 Set: 3 pcs/box \u2022 Single colour",
+    "desc": "Brand: OAK BERRY • Art. 100 • Sizes: XXL • Set: 3 pcs/box • Single colour",
     "img": "https://catelog.chamanknit.in/uploads/products/1756/00372c2d4675f5e5_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/1756/00372c2d4675f5e5_lg.webp"
@@ -49,7 +55,7 @@
     "gauge": "Wholesale Pack (XXL)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9309",
+    "priceLabel": "From ₹309",
     "rate": "309",
     "rateMax": "309",
     "size": "XXL",
@@ -62,8 +68,12 @@
     "categoryName": "MEN SWEATER",
     "displayTitle": "MEN SWEATER",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9309",
-    "minRate": "309"
+    "fromPriceLabel": "From ₹309",
+    "minRate": "309",
+    "sizes": [
+      "XXL"
+    ],
+    "url": "/oak-berry/men/100"
   },
   {
     "id": "ck-1774",
@@ -71,7 +81,7 @@
     "artNo": "2301",
     "brand": "OAK BERRY",
     "title": "MEN SWEAT",
-    "desc": "Brand: OAK BERRY \u2022 Art. 2301 \u2022 Sizes: M to xxl \u2022 Set: 3 pcs/box \u2022 Single colour",
+    "desc": "Brand: OAK BERRY • Art. 2301 • Sizes: M to xxl • Set: 3 pcs/box • Single colour",
     "img": "https://catelog.chamanknit.in/uploads/products/1774/f400e332e39a4074_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/1774/f400e332e39a4074_lg.webp"
@@ -82,7 +92,7 @@
     "gauge": "Wholesale Pack (M to xxl)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9610",
+    "priceLabel": "From ₹610",
     "rate": "610",
     "rateMax": "610",
     "size": "M to xxl",
@@ -95,8 +105,15 @@
     "categoryName": "MEN SWEAT",
     "displayTitle": "MEN SWEAT",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9610",
-    "minRate": "610"
+    "fromPriceLabel": "From ₹610",
+    "minRate": "610",
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "url": "/oak-berry/men/2301"
   },
   {
     "id": "ck-1778",
@@ -104,7 +121,7 @@
     "artNo": "6009",
     "brand": "OAK BERRY",
     "title": "MEN HOODIE",
-    "desc": "Brand: OAK BERRY \u2022 Art. 6009 \u2022 Sizes: M to xxl \u2022 Set: 3 pcs/box \u2022 Single colour",
+    "desc": "Brand: OAK BERRY • Art. 6009 • Sizes: M to xxl • Set: 3 pcs/box • Single colour",
     "img": "https://catelog.chamanknit.in/uploads/products/1778/781e540f3595e023_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/1778/781e540f3595e023_lg.webp"
@@ -115,7 +132,7 @@
     "gauge": "Wholesale Pack (M to xxl)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9690",
+    "priceLabel": "From ₹690",
     "rate": "690",
     "rateMax": "690",
     "size": "M to xxl",
@@ -128,8 +145,15 @@
     "categoryName": "MEN Hoodie",
     "displayTitle": "MEN HOODIE",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9690",
-    "minRate": "690"
+    "fromPriceLabel": "From ₹690",
+    "minRate": "690",
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "url": "/oak-berry/men/6009-ck-1778"
   },
   {
     "id": "ck-2267",
@@ -137,7 +161,7 @@
     "artNo": "5002",
     "brand": "RIVIK CREATION",
     "title": "MEN  LEATHER JACKET",
-    "desc": "Brand: RIVIK CREATION \u2022 Art. 5002 \u2022 Sizes: M/2xl \u2022 Set: 4 pcs/box \u2022 Multi colour",
+    "desc": "Brand: RIVIK CREATION • Art. 5002 • Sizes: M/2xl • Set: 4 pcs/box • Multi colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2267/ebee20a46a80de6b_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2267/ebee20a46a80de6b_lg.webp"
@@ -148,7 +172,7 @@
     "gauge": "Wholesale Pack (M/2xl)",
     "moq": "4 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9945",
+    "priceLabel": "From ₹945",
     "rate": "945",
     "rateMax": "945",
     "size": "M/2xl",
@@ -161,8 +185,15 @@
     "categoryName": "MEN  LEATHER JACKET",
     "displayTitle": "MEN  LEATHER JACKET",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9945",
-    "minRate": "945"
+    "fromPriceLabel": "From ₹945",
+    "minRate": "945",
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "url": "/rivik-creation/men/5002"
   },
   {
     "id": "ck-1343",
@@ -170,7 +201,7 @@
     "artNo": "2100",
     "brand": "REFLECTION",
     "title": "WOMEN CARDIGAN",
-    "desc": "Brand: REFLECTION \u2022 Art. 2100 \u2022 Sizes: S \u2022 Set: 1 pcs/box \u2022 Multi colour \u2022 Fabric: Rainbow",
+    "desc": "Brand: REFLECTION • Art. 2100 • Sizes: S • Set: 1 pcs/box • Multi colour • Fabric: Rainbow",
     "img": "https://catelog.chamanknit.in/uploads/products/1343/c22c3a7d7c4a3f14_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/1343/c22c3a7d7c4a3f14_lg.webp",
@@ -183,7 +214,7 @@
     "gauge": "Wholesale Pack (S)",
     "moq": "1 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9430",
+    "priceLabel": "From ₹430",
     "rate": "510",
     "rateMax": "510",
     "size": "S",
@@ -196,8 +227,12 @@
     "categoryName": "WOMEN CARDIGAN",
     "displayTitle": "WOMEN CARDIGAN",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9430",
-    "minRate": "430"
+    "fromPriceLabel": "From ₹430",
+    "minRate": "430",
+    "sizes": [
+      "S"
+    ],
+    "url": "/reflection/women/2100"
   },
   {
     "id": "ck-2148",
@@ -205,7 +240,7 @@
     "artNo": "1107",
     "brand": "DIVANSHI",
     "title": "LADIES KURTI SET",
-    "desc": "Brand: DIVANSHI \u2022 Art. 1107 \u2022 Sizes: FREE \u2022 Set: 3 pcs/box \u2022 Single colour",
+    "desc": "Brand: DIVANSHI • Art. 1107 • Sizes: FREE • Set: 3 pcs/box • Single colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2148/99bdb19d4b6d9d54_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2148/99bdb19d4b6d9d54_lg.webp"
@@ -216,7 +251,7 @@
     "gauge": "Wholesale Pack (FREE)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9803",
+    "priceLabel": "From ₹803",
     "rate": "1150",
     "rateMax": "1150",
     "size": "FREE",
@@ -229,8 +264,12 @@
     "categoryName": "LADIES KURTI SET",
     "displayTitle": "LADIES KURTI SET",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9803",
-    "minRate": "803"
+    "fromPriceLabel": "From ₹803",
+    "minRate": "803",
+    "sizes": [
+      "FREE"
+    ],
+    "url": "/divanshi/women/1107"
   },
   {
     "id": "ck-1863",
@@ -238,7 +277,7 @@
     "artNo": "1611",
     "brand": "MOST",
     "title": "LADIES BLAZER",
-    "desc": "Brand: MOST \u2022 Art. 1611 \u2022 Sizes: M-XL \u2022 Set: 15 pcs/box \u2022 Single colour",
+    "desc": "Brand: MOST • Art. 1611 • Sizes: M-XL • Set: 15 pcs/box • Single colour",
     "img": "https://catelog.chamanknit.in/uploads/products/1863/6af7a660a9fab9c0_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/1863/6af7a660a9fab9c0_lg.webp"
@@ -249,7 +288,7 @@
     "gauge": "Wholesale Pack (M-XL)",
     "moq": "15 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9831",
+    "priceLabel": "From ₹831",
     "rate": "831",
     "rateMax": "831",
     "size": "M-XL",
@@ -262,8 +301,14 @@
     "categoryName": "LADIES BLAZER",
     "displayTitle": "LADIES BLAZER",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9831",
-    "minRate": "831"
+    "fromPriceLabel": "From ₹831",
+    "minRate": "831",
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "url": "/most/women/1611-ck-1863"
   },
   {
     "id": "ck-2137",
@@ -271,7 +316,7 @@
     "artNo": "951",
     "brand": "DIVANSHI",
     "title": "WOMEN CO-ORD SET",
-    "desc": "Brand: DIVANSHI \u2022 Art. 951 \u2022 Sizes: FREE \u2022 Set: 3 pcs/box \u2022 Single colour",
+    "desc": "Brand: DIVANSHI • Art. 951 • Sizes: FREE • Set: 3 pcs/box • Single colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2137/1825196ba66198fb_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2137/1825196ba66198fb_lg.webp"
@@ -282,7 +327,7 @@
     "gauge": "Wholesale Pack (FREE)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9795",
+    "priceLabel": "From ₹795",
     "rate": "1050",
     "rateMax": "1050",
     "size": "FREE",
@@ -295,8 +340,12 @@
     "categoryName": "WOMEN co-ord set",
     "displayTitle": "WOMEN CO-ORD SET",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9795",
-    "minRate": "795"
+    "fromPriceLabel": "From ₹795",
+    "minRate": "795",
+    "sizes": [
+      "FREE"
+    ],
+    "url": "/divanshi/women/951"
   },
   {
     "id": "ck-1932",
@@ -304,7 +353,7 @@
     "artNo": "7315",
     "brand": "MOST",
     "title": "LADIES SWEAT SHIRT",
-    "desc": "Brand: MOST \u2022 Art. 7315 \u2022 Sizes: M-3XL \u2022 Set: 25 pcs/box \u2022 Multi colour",
+    "desc": "Brand: MOST • Art. 7315 • Sizes: M-3XL • Set: 25 pcs/box • Multi colour",
     "img": "https://catelog.chamanknit.in/uploads/products/1932/9d39f5aedcd5bef2_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/1932/9d39f5aedcd5bef2_lg.webp"
@@ -315,7 +364,7 @@
     "gauge": "Wholesale Pack (M-3XL)",
     "moq": "25 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9343",
+    "priceLabel": "From ₹343",
     "rate": "567",
     "rateMax": "567",
     "size": "M-3XL",
@@ -328,8 +377,16 @@
     "categoryName": "LADIES SWEAT SHIRT",
     "displayTitle": "LADIES SWEAT SHIRT",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9343",
-    "minRate": "343"
+    "fromPriceLabel": "From ₹343",
+    "minRate": "343",
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL",
+      "3XL"
+    ],
+    "url": "/most/women/7315"
   },
   {
     "id": "ck-2378",
@@ -337,7 +394,7 @@
     "artNo": "7001",
     "brand": "PINK BERRY",
     "title": "LADIES FARSI SUIT",
-    "desc": "Brand: PINK BERRY \u2022 Art. 7001 \u2022 Sizes: L-XL-2XL \u2022 Set: 3 pcs/box \u2022 Multi colour",
+    "desc": "Brand: PINK BERRY • Art. 7001 • Sizes: L-XL-2XL • Set: 3 pcs/box • Multi colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2378/2cb3f46893dabd8e_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2378/2cb3f46893dabd8e_lg.webp"
@@ -348,7 +405,7 @@
     "gauge": "Wholesale Pack (L-XL-2XL)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9850",
+    "priceLabel": "From ₹850",
     "rate": "850",
     "rateMax": "850",
     "size": "L-XL-2XL",
@@ -361,8 +418,14 @@
     "categoryName": "LADIES FARSI SUIT",
     "displayTitle": "LADIES FARSI SUIT",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9850",
-    "minRate": "850"
+    "fromPriceLabel": "From ₹850",
+    "minRate": "850",
+    "sizes": [
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "url": "/pink-berry/women/7001"
   },
   {
     "id": "ck-1853",
@@ -370,7 +433,7 @@
     "artNo": "1222",
     "brand": "MOST",
     "title": "LADIES JACKET",
-    "desc": "Brand: MOST \u2022 Art. 1222 \u2022 Sizes: M-XL \u2022 Set: 15 pcs/box \u2022 Single colour",
+    "desc": "Brand: MOST • Art. 1222 • Sizes: M-XL • Set: 15 pcs/box • Single colour",
     "img": "https://catelog.chamanknit.in/uploads/products/1853/d8af5ac7a0cb756a_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/1853/d8af5ac7a0cb756a_lg.webp"
@@ -381,7 +444,7 @@
     "gauge": "Wholesale Pack (M-XL)",
     "moq": "15 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9702",
+    "priceLabel": "From ₹702",
     "rate": "1087",
     "rateMax": "1087",
     "size": "M-XL",
@@ -394,8 +457,14 @@
     "categoryName": "LADIES JACKET",
     "displayTitle": "LADIES JACKET",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9702",
-    "minRate": "702"
+    "fromPriceLabel": "From ₹702",
+    "minRate": "702",
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "url": "/most/women/1222"
   },
   {
     "id": "ck-1789",
@@ -403,7 +472,7 @@
     "artNo": "NIK-300",
     "brand": "ELLE",
     "title": "WOMEN TOP",
-    "desc": "Brand: ELLE \u2022 Art. NIK-300 \u2022 Sizes: FREE \u2022 Set: 3 pcs/box \u2022 Single colour",
+    "desc": "Brand: ELLE • Art. NIK-300 • Sizes: FREE • Set: 3 pcs/box • Single colour",
     "img": "https://catelog.chamanknit.in/uploads/products/1789/1bec363349b67c57_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/1789/1bec363349b67c57_lg.webp"
@@ -414,7 +483,7 @@
     "gauge": "Wholesale Pack (FREE)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9403",
+    "priceLabel": "From ₹403",
     "rate": "594",
     "rateMax": "594",
     "size": "FREE",
@@ -427,8 +496,12 @@
     "categoryName": "WOMEN TOP",
     "displayTitle": "WOMEN TOP",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9403",
-    "minRate": "403"
+    "fromPriceLabel": "From ₹403",
+    "minRate": "403",
+    "sizes": [
+      "FREE"
+    ],
+    "url": "/elle/women/nik-300"
   },
   {
     "id": "ck-1420",
@@ -436,7 +509,7 @@
     "artNo": "1101",
     "brand": "LIBERTY WOMEN",
     "title": "WOMEN S/L",
-    "desc": "Brand: LIBERTY WOMEN \u2022 Art. 1101 \u2022 Sizes: FREE \u2022 Set: 3 pcs/box \u2022 Single colour",
+    "desc": "Brand: LIBERTY WOMEN • Art. 1101 • Sizes: FREE • Set: 3 pcs/box • Single colour",
     "img": "https://catelog.chamanknit.in/uploads/products/1420/96e4b0556a52f53e_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/1420/96e4b0556a52f53e_lg.webp"
@@ -447,7 +520,7 @@
     "gauge": "Wholesale Pack (FREE)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9400",
+    "priceLabel": "From ₹400",
     "rate": "425",
     "rateMax": "425",
     "size": "FREE",
@@ -460,8 +533,12 @@
     "categoryName": "WOMEN S/L",
     "displayTitle": "WOMEN S/L",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9400",
-    "minRate": "400"
+    "fromPriceLabel": "From ₹400",
+    "minRate": "400",
+    "sizes": [
+      "FREE"
+    ],
+    "url": "/liberty-women/women/1101"
   },
   {
     "id": "ck-2321",
@@ -469,7 +546,7 @@
     "artNo": "17923",
     "brand": "CHIC MODA",
     "title": "LADIES CORD SET",
-    "desc": "Brand: CHIC MODA \u2022 Art. 17923 \u2022 Sizes: M-L-XL \u2022 Set: 9 pcs/box \u2022 Multi colour",
+    "desc": "Brand: CHIC MODA • Art. 17923 • Sizes: M-L-XL • Set: 9 pcs/box • Multi colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2321/98a1c6a2bbf5569a_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2321/98a1c6a2bbf5569a_lg.webp"
@@ -480,7 +557,7 @@
     "gauge": "Wholesale Pack (M-L-XL)",
     "moq": "9 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9723",
+    "priceLabel": "From ₹723",
     "rate": "1285",
     "rateMax": "1285",
     "size": "M-L-XL",
@@ -493,8 +570,14 @@
     "categoryName": "LADIES CORD SET",
     "displayTitle": "LADIES CORD SET",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9723",
-    "minRate": "723"
+    "fromPriceLabel": "From ₹723",
+    "minRate": "723",
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "url": "/chic-moda/women/17923"
   },
   {
     "id": "ck-2335",
@@ -502,7 +585,7 @@
     "artNo": "12/90",
     "brand": "GAHIL",
     "title": "LADIES SHORT COAT",
-    "desc": "Brand: GAHIL \u2022 Art. 12/90 \u2022 Sizes: M to XL \u2022 Set: 3 pcs/box \u2022 Multi colour",
+    "desc": "Brand: GAHIL • Art. 12/90 • Sizes: M to XL • Set: 3 pcs/box • Multi colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2335/f52d71191812cc51_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2335/f52d71191812cc51_lg.webp"
@@ -513,7 +596,7 @@
     "gauge": "Wholesale Pack (M to XL)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9950",
+    "priceLabel": "From ₹950",
     "rate": "1290",
     "rateMax": "1290",
     "size": "M to XL",
@@ -526,8 +609,14 @@
     "categoryName": "LADIES SHORT COAT",
     "displayTitle": "LADIES SHORT COAT",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9950",
-    "minRate": "950"
+    "fromPriceLabel": "From ₹950",
+    "minRate": "950",
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "url": "/gahil/women/12-90-ck-2335"
   },
   {
     "id": "ck-2325",
@@ -535,7 +624,7 @@
     "artNo": "18003",
     "brand": "CHIC MODA",
     "title": "LADIES TRACK SUIT",
-    "desc": "Brand: CHIC MODA \u2022 Art. 18003 \u2022 Sizes: M-3XL \u2022 Set: 15 pcs/box \u2022 Multi colour",
+    "desc": "Brand: CHIC MODA • Art. 18003 • Sizes: M-3XL • Set: 15 pcs/box • Multi colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2325/51e1d38bb33c5a34_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2325/51e1d38bb33c5a34_lg.webp"
@@ -546,7 +635,7 @@
     "gauge": "Wholesale Pack (M-3XL)",
     "moq": "15 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9900",
+    "priceLabel": "From ₹900",
     "rate": "900",
     "rateMax": "900",
     "size": "M-3XL",
@@ -559,8 +648,16 @@
     "categoryName": "LADIES TRACK SUIT",
     "displayTitle": "LADIES TRACK SUIT",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9900",
-    "minRate": "900"
+    "fromPriceLabel": "From ₹900",
+    "minRate": "900",
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL",
+      "3XL"
+    ],
+    "url": "/chic-moda/women/18003"
   },
   {
     "id": "ck-1528",
@@ -568,7 +665,7 @@
     "artNo": "5002",
     "brand": "ANTI CULTURE",
     "title": "WOMEN HOOD",
-    "desc": "Brand: ANTI CULTURE \u2022 Art. 5002 \u2022 Sizes: M to xxl \u2022 Set: 3 pcs/box \u2022 Single colour",
+    "desc": "Brand: ANTI CULTURE • Art. 5002 • Sizes: M to xxl • Set: 3 pcs/box • Single colour",
     "img": "https://catelog.chamanknit.in/uploads/products/1528/57f47f521a1f5db5_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/1528/57f47f521a1f5db5_lg.webp"
@@ -579,7 +676,7 @@
     "gauge": "Wholesale Pack (M to xxl)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9575",
+    "priceLabel": "From ₹575",
     "rate": "575",
     "rateMax": "575",
     "size": "M to xxl",
@@ -592,8 +689,15 @@
     "categoryName": "WOMEN HOOD",
     "displayTitle": "WOMEN HOOD",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9575",
-    "minRate": "575"
+    "fromPriceLabel": "From ₹575",
+    "minRate": "575",
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "url": "/anti-culture/women/5002"
   },
   {
     "id": "ck-1530",
@@ -601,7 +705,7 @@
     "artNo": "5003",
     "brand": "ANTI CULTURE",
     "title": "WOMEN SWEAT SHIRT",
-    "desc": "Brand: ANTI CULTURE \u2022 Art. 5003 \u2022 Sizes: M to xxl \u2022 Set: 3 pcs/box \u2022 Single colour",
+    "desc": "Brand: ANTI CULTURE • Art. 5003 • Sizes: M to xxl • Set: 3 pcs/box • Single colour",
     "img": "https://catelog.chamanknit.in/uploads/products/1530/d1692bede34b82e3_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/1530/d1692bede34b82e3_lg.webp"
@@ -612,7 +716,7 @@
     "gauge": "Wholesale Pack (M to xxl)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9575",
+    "priceLabel": "From ₹575",
     "rate": "575",
     "rateMax": "575",
     "size": "M to xxl",
@@ -625,8 +729,15 @@
     "categoryName": "WOMEN SWEAT SHIRT",
     "displayTitle": "WOMEN SWEAT SHIRT",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9575",
-    "minRate": "575"
+    "fromPriceLabel": "From ₹575",
+    "minRate": "575",
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "url": "/anti-culture/women/5003"
   },
   {
     "id": "ck-2270",
@@ -634,7 +745,7 @@
     "artNo": "6265",
     "brand": "CLASSIC CROWN",
     "title": "WOMEN SHORT COAT",
-    "desc": "Brand: CLASSIC CROWN \u2022 Art. 6265 \u2022 Sizes: M-L-XL \u2022 Set: 3 pcs/box \u2022 Single colour",
+    "desc": "Brand: CLASSIC CROWN • Art. 6265 • Sizes: M-L-XL • Set: 3 pcs/box • Single colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2270/b573f0e5f760076f_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2270/b573f0e5f760076f_lg.webp",
@@ -650,7 +761,7 @@
     "gauge": "Wholesale Pack (M-L-XL)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9790",
+    "priceLabel": "From ₹790",
     "rate": "790",
     "rateMax": "790",
     "size": "M-L-XL",
@@ -663,8 +774,14 @@
     "categoryName": "WOMEN SHORT COAT",
     "displayTitle": "WOMEN SHORT COAT",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9790",
-    "minRate": "790"
+    "fromPriceLabel": "From ₹790",
+    "minRate": "790",
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "url": "/classic-crown/women/6265"
   },
   {
     "id": "ck-2154",
@@ -672,7 +789,7 @@
     "artNo": "2710",
     "brand": "BRUTE PLUS-HONEY BABY",
     "title": "KIDS POLYFILL SUIT",
-    "desc": "Brand: BRUTE PLUS-HONEY BABY \u2022 Art. 2710 \u2022 Sizes: 20-26 \u2022 Set: 3 pcs/box \u2022 Single colour",
+    "desc": "Brand: BRUTE PLUS-HONEY BABY • Art. 2710 • Sizes: 20-26 • Set: 3 pcs/box • Single colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2154/98910199e72f0a26_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2154/98910199e72f0a26_lg.webp"
@@ -683,7 +800,7 @@
     "gauge": "Wholesale Pack (20-26)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9275",
+    "priceLabel": "From ₹275",
     "rate": "388",
     "rateMax": "388",
     "size": "20-26",
@@ -696,8 +813,15 @@
     "categoryName": "KIDS POLYFILL SUIT",
     "displayTitle": "KIDS POLYFILL SUIT",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9275",
-    "minRate": "275"
+    "fromPriceLabel": "From ₹275",
+    "minRate": "275",
+    "sizes": [
+      "20",
+      "22",
+      "24",
+      "26"
+    ],
+    "url": "/brute-plus-honey-baby/kids/2710"
   },
   {
     "id": "ck-1620",
@@ -705,7 +829,7 @@
     "artNo": "30PB-0114",
     "brand": "JH CLASSIC",
     "title": "KIDS WOOLEN SUIT",
-    "desc": "Brand: JH CLASSIC \u2022 Art. 30PB-0114 \u2022 Sizes: 12-16 \u2022 Set: 3 pcs/box \u2022 Multi colour",
+    "desc": "Brand: JH CLASSIC • Art. 30PB-0114 • Sizes: 12-16 • Set: 3 pcs/box • Multi colour",
     "img": "https://catelog.chamanknit.in/uploads/products/1620/c8b0c9ddd908dabc_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/1620/c8b0c9ddd908dabc_lg.webp"
@@ -716,7 +840,7 @@
     "gauge": "Wholesale Pack (12-16)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9222",
+    "priceLabel": "From ₹222",
     "rate": "260",
     "rateMax": "260",
     "size": "12-16",
@@ -729,8 +853,14 @@
     "categoryName": "KIDS WOOLEN SUIT",
     "displayTitle": "KIDS WOOLEN SUIT",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9222",
-    "minRate": "222"
+    "fromPriceLabel": "From ₹222",
+    "minRate": "222",
+    "sizes": [
+      "12",
+      "14",
+      "16"
+    ],
+    "url": "/jh-classic/kids/30pb-0114"
   },
   {
     "id": "ck-1592",
@@ -738,7 +868,7 @@
     "artNo": "3101",
     "brand": "LITTLE HORN",
     "title": "BOYS WOOLEN TOP",
-    "desc": "Brand: LITTLE HORN \u2022 Art. 3101 \u2022 Sizes: 24-36 \u2022 Set: 3 pcs/box \u2022 Multi colour",
+    "desc": "Brand: LITTLE HORN • Art. 3101 • Sizes: 24-36 • Set: 3 pcs/box • Multi colour",
     "img": "https://catelog.chamanknit.in/uploads/products/1592/dded07232d692560_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/1592/dded07232d692560_lg.webp"
@@ -749,7 +879,7 @@
     "gauge": "Wholesale Pack (24-36)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9525",
+    "priceLabel": "From ₹525",
     "rate": "525",
     "rateMax": "525",
     "size": "24-36",
@@ -762,8 +892,18 @@
     "categoryName": "BOYS WOOLEN TOP",
     "displayTitle": "BOYS WOOLEN TOP",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9525",
-    "minRate": "525"
+    "fromPriceLabel": "From ₹525",
+    "minRate": "525",
+    "sizes": [
+      "24",
+      "26",
+      "28",
+      "30",
+      "32",
+      "34",
+      "36"
+    ],
+    "url": "/little-horn/kids/3101"
   },
   {
     "id": "ck-2339",
@@ -771,7 +911,7 @@
     "artNo": "522",
     "brand": "SALVIA - PINK CASTLE",
     "title": "GIRLISH TOP",
-    "desc": "Brand: SALVIA - PINK CASTLE \u2022 Art. 522 \u2022 Sizes: 22-26 \u2022 Set: 3 pcs/box \u2022 Multi colour",
+    "desc": "Brand: SALVIA - PINK CASTLE • Art. 522 • Sizes: 22-26 • Set: 3 pcs/box • Multi colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2339/a6377fee41abc068_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2339/a6377fee41abc068_lg.webp",
@@ -785,7 +925,7 @@
     "gauge": "Wholesale Pack (22-26)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9235",
+    "priceLabel": "From ₹235",
     "rate": "235",
     "rateMax": "275",
     "size": "22-26",
@@ -798,16 +938,22 @@
     "categoryName": "GIRLISH TOP",
     "displayTitle": "GIRLISH TOP",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9235",
-    "minRate": "235"
+    "fromPriceLabel": "From ₹235",
+    "minRate": "235",
+    "sizes": [
+      "22",
+      "24",
+      "26"
+    ],
+    "url": "/salvia-pink-castle/kids/522"
   },
   {
     "id": "ck-2045",
     "productId": "2045",
     "artNo": "JC 1",
-    "brand": "MA\u2764\ufe0fMA",
+    "brand": "MA❤️MA",
     "title": "THREE PCS SUIT",
-    "desc": "Brand: MA\u2764\ufe0fMA \u2022 Art. JC 1 \u2022 Sizes: 16 \u2022 Set: 6 pcs/box \u2022 Single colour \u2022 Fabric: Kotrai",
+    "desc": "Brand: MA❤️MA • Art. JC 1 • Sizes: 16 • Set: 6 pcs/box • Single colour • Fabric: Kotrai",
     "img": "https://catelog.chamanknit.in/uploads/products/2045/69bf20ee419724f4_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2045/69bf20ee419724f4_lg.webp"
@@ -818,7 +964,7 @@
     "gauge": "Wholesale Pack (16)",
     "moq": "6 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9590",
+    "priceLabel": "From ₹590",
     "rate": "620",
     "rateMax": "620",
     "size": "16",
@@ -831,8 +977,12 @@
     "categoryName": "THREE PCS SUIT",
     "displayTitle": "THREE PCS SUIT",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9590",
-    "minRate": "590"
+    "fromPriceLabel": "From ₹590",
+    "minRate": "590",
+    "sizes": [
+      "16"
+    ],
+    "url": "/ma-ma/kids/jc-1"
   },
   {
     "id": "ck-2261",
@@ -840,7 +990,7 @@
     "artNo": "96944",
     "brand": "AARKAY",
     "title": "BOYS BASKET SUIT",
-    "desc": "Brand: AARKAY \u2022 Art. 96944 \u2022 Sizes: 16-32 \u2022 Set: 3 pcs/box \u2022 Single colour",
+    "desc": "Brand: AARKAY • Art. 96944 • Sizes: 16-32 • Set: 3 pcs/box • Single colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2261/f480a183d731137f_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2261/f480a183d731137f_lg.webp"
@@ -851,7 +1001,7 @@
     "gauge": "Wholesale Pack (16-32)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9710",
+    "priceLabel": "From ₹710",
     "rate": "1054",
     "rateMax": "1054",
     "size": "16-32",
@@ -864,16 +1014,28 @@
     "categoryName": "BOYS BASKET SUIT",
     "displayTitle": "BOYS BASKET SUIT",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9710",
-    "minRate": "710"
+    "fromPriceLabel": "From ₹710",
+    "minRate": "710",
+    "sizes": [
+      "16",
+      "18",
+      "20",
+      "22",
+      "24",
+      "26",
+      "28",
+      "30",
+      "32"
+    ],
+    "url": "/aarkay/kids/96944"
   },
   {
     "id": "ck-2024",
     "productId": "2024",
     "artNo": "DF 1",
-    "brand": "MA\u2764\ufe0fMA",
+    "brand": "MA❤️MA",
     "title": "FUR SUIT",
-    "desc": "Brand: MA\u2764\ufe0fMA \u2022 Art. DF 1 \u2022 Sizes: 16 \u2022 Set: 6 pcs/box \u2022 Single colour \u2022 Fabric: Rabbit Fur",
+    "desc": "Brand: MA❤️MA • Art. DF 1 • Sizes: 16 • Set: 6 pcs/box • Single colour • Fabric: Rabbit Fur",
     "img": "https://catelog.chamanknit.in/uploads/products/2024/b7b33f6532016321_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2024/b7b33f6532016321_lg.webp"
@@ -884,7 +1046,7 @@
     "gauge": "Wholesale Pack (16)",
     "moq": "6 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9550",
+    "priceLabel": "From ₹550",
     "rate": "550",
     "rateMax": "550",
     "size": "16",
@@ -897,8 +1059,12 @@
     "categoryName": "FUR SUIT",
     "displayTitle": "FUR SUIT",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9550",
-    "minRate": "550"
+    "fromPriceLabel": "From ₹550",
+    "minRate": "550",
+    "sizes": [
+      "16"
+    ],
+    "url": "/ma-ma/kids/df-1"
   },
   {
     "id": "ck-2342",
@@ -906,7 +1072,7 @@
     "artNo": "1101",
     "brand": "WOOL BLESS",
     "title": "BOYS TOP",
-    "desc": "Brand: WOOL BLESS \u2022 Art. 1101 \u2022 Sizes: 24-28 \u2022 Set: 3 pcs/box \u2022 Multi colour",
+    "desc": "Brand: WOOL BLESS • Art. 1101 • Sizes: 24-28 • Set: 3 pcs/box • Multi colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2342/d329ce4b134e3f93_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2342/d329ce4b134e3f93_lg.webp"
@@ -917,7 +1083,7 @@
     "gauge": "Wholesale Pack (24-28)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9465",
+    "priceLabel": "From ₹465",
     "rate": "485",
     "rateMax": "575",
     "size": "24-28",
@@ -930,8 +1096,14 @@
     "categoryName": "BOYS TOP",
     "displayTitle": "BOYS TOP",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9465",
-    "minRate": "465"
+    "fromPriceLabel": "From ₹465",
+    "minRate": "465",
+    "sizes": [
+      "24",
+      "26",
+      "28"
+    ],
+    "url": "/wool-bless/kids/1101"
   },
   {
     "id": "ck-1507",
@@ -939,7 +1111,7 @@
     "artNo": "1241",
     "brand": "TOP GEAR",
     "title": "BOYS TRACK SUIT",
-    "desc": "Brand: TOP GEAR \u2022 Art. 1241 \u2022 Sizes: 22-32 \u2022 Set: 3 pcs/box \u2022 Multi colour",
+    "desc": "Brand: TOP GEAR • Art. 1241 • Sizes: 22-32 • Set: 3 pcs/box • Multi colour",
     "img": "https://catelog.chamanknit.in/uploads/products/1507/1c86c22b8acad926_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/1507/1c86c22b8acad926_lg.webp"
@@ -950,7 +1122,7 @@
     "gauge": "Wholesale Pack (22-32)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9577",
+    "priceLabel": "From ₹577",
     "rate": "603",
     "rateMax": "603",
     "size": "22-32",
@@ -963,16 +1135,25 @@
     "categoryName": "BOYS TRACK SUIT",
     "displayTitle": "BOYS TRACK SUIT",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9577",
-    "minRate": "577"
+    "fromPriceLabel": "From ₹577",
+    "minRate": "577",
+    "sizes": [
+      "22",
+      "24",
+      "26",
+      "28",
+      "30",
+      "32"
+    ],
+    "url": "/top-gear/kids/1241"
   },
   {
     "id": "ck-2013",
     "productId": "2013",
     "artNo": "AP 1",
-    "brand": "MA\u2764\ufe0fMA",
+    "brand": "MA❤️MA",
     "title": "TWO PCS SUIT",
-    "desc": "Brand: MA\u2764\ufe0fMA \u2022 Art. AP 1 \u2022 Sizes: 12 \u2022 Set: 6 pcs/box \u2022 Single colour \u2022 Fabric: Velvet",
+    "desc": "Brand: MA❤️MA • Art. AP 1 • Sizes: 12 • Set: 6 pcs/box • Single colour • Fabric: Velvet",
     "img": "https://catelog.chamanknit.in/uploads/products/2013/2e6a8961b72b4511_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2013/2e6a8961b72b4511_lg.webp"
@@ -983,7 +1164,7 @@
     "gauge": "Wholesale Pack (12)",
     "moq": "6 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9400",
+    "priceLabel": "From ₹400",
     "rate": "420",
     "rateMax": "420",
     "size": "12",
@@ -996,8 +1177,12 @@
     "categoryName": "TWO PCS SUIT",
     "displayTitle": "TWO PCS SUIT",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9400",
-    "minRate": "400"
+    "fromPriceLabel": "From ₹400",
+    "minRate": "400",
+    "sizes": [
+      "12"
+    ],
+    "url": "/ma-ma/kids/ap-1"
   },
   {
     "id": "ck-2393",
@@ -1005,7 +1190,7 @@
     "artNo": "6401",
     "brand": "VEE TEE TOP",
     "title": "GIRLISH COAT",
-    "desc": "Brand: VEE TEE TOP \u2022 Art. 6401 \u2022 Sizes: 26-36 \u2022 Set: 3 pcs/box \u2022 Single colour",
+    "desc": "Brand: VEE TEE TOP • Art. 6401 • Sizes: 26-36 • Set: 3 pcs/box • Single colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2393/7be21696612741b0_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2393/7be21696612741b0_lg.webp"
@@ -1016,7 +1201,7 @@
     "gauge": "Wholesale Pack (26-36)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9832",
+    "priceLabel": "From ₹832",
     "rate": "885",
     "rateMax": "885",
     "size": "26-36",
@@ -1029,16 +1214,25 @@
     "categoryName": "GIRLISH COAT",
     "displayTitle": "GIRLISH COAT",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9832",
-    "minRate": "832"
+    "fromPriceLabel": "From ₹832",
+    "minRate": "832",
+    "sizes": [
+      "26",
+      "28",
+      "30",
+      "32",
+      "34",
+      "36"
+    ],
+    "url": "/vee-tee-top/kids/6401"
   },
   {
     "id": "ck-2049",
     "productId": "2049",
     "artNo": "SB 1A",
-    "brand": "MA\u2764\ufe0fMA",
+    "brand": "MA❤️MA",
     "title": "SLEEPING BAG",
-    "desc": "Brand: MA\u2764\ufe0fMA \u2022 Art. SB 1A \u2022 Sizes: FREE \u2022 Set: 6 pcs/box \u2022 Single colour \u2022 Fabric: Fur",
+    "desc": "Brand: MA❤️MA • Art. SB 1A • Sizes: FREE • Set: 6 pcs/box • Single colour • Fabric: Fur",
     "img": "https://catelog.chamanknit.in/uploads/products/2049/8b8b2109f275c914_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2049/8b8b2109f275c914_lg.webp"
@@ -1049,7 +1243,7 @@
     "gauge": "Wholesale Pack (FREE)",
     "moq": "6 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9280",
+    "priceLabel": "From ₹280",
     "rate": "280",
     "rateMax": "280",
     "size": "FREE",
@@ -1062,16 +1256,20 @@
     "categoryName": "SLEEPING BAG",
     "displayTitle": "SLEEPING BAG",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9280",
-    "minRate": "280"
+    "fromPriceLabel": "From ₹280",
+    "minRate": "280",
+    "sizes": [
+      "FREE"
+    ],
+    "url": "/ma-ma/kids/sb-1a"
   },
   {
     "id": "ck-2038",
     "productId": "2038",
     "artNo": "GS 1",
-    "brand": "MA\u2764\ufe0fMA",
+    "brand": "MA❤️MA",
     "title": "GALAS SUIT",
-    "desc": "Brand: MA\u2764\ufe0fMA \u2022 Art. GS 1 \u2022 Sizes: 16 \u2022 Set: 6 pcs/box \u2022 Single colour \u2022 Fabric: Velvet",
+    "desc": "Brand: MA❤️MA • Art. GS 1 • Sizes: 16 • Set: 6 pcs/box • Single colour • Fabric: Velvet",
     "img": "https://catelog.chamanknit.in/uploads/products/2038/50ac397ac29760d1_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2038/50ac397ac29760d1_lg.webp"
@@ -1082,7 +1280,7 @@
     "gauge": "Wholesale Pack (16)",
     "moq": "6 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9590",
+    "priceLabel": "From ₹590",
     "rate": "590",
     "rateMax": "590",
     "size": "16",
@@ -1095,8 +1293,12 @@
     "categoryName": "GALAS SUIT",
     "displayTitle": "GALAS SUIT",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9590",
-    "minRate": "590"
+    "fromPriceLabel": "From ₹590",
+    "minRate": "590",
+    "sizes": [
+      "16"
+    ],
+    "url": "/ma-ma/kids/gs-1"
   },
   {
     "id": "ck-2158",
@@ -1104,7 +1306,7 @@
     "artNo": "0622",
     "brand": "FROGGER",
     "title": "BOYS HOOD",
-    "desc": "Brand: FROGGER \u2022 Art. 0622 \u2022 Sizes: 24-26 \u2022 Set: 3 pcs/box \u2022 Single colour",
+    "desc": "Brand: FROGGER • Art. 0622 • Sizes: 24-26 • Set: 3 pcs/box • Single colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2158/6242d9e3118ee66f_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2158/6242d9e3118ee66f_lg.webp"
@@ -1115,7 +1317,7 @@
     "gauge": "Wholesale Pack (24-26)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9196",
+    "priceLabel": "From ₹196",
     "rate": "295",
     "rateMax": "295",
     "size": "24-26",
@@ -1128,8 +1330,13 @@
     "categoryName": "BOYS HOOD",
     "displayTitle": "BOYS HOOD",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9196",
-    "minRate": "196"
+    "fromPriceLabel": "From ₹196",
+    "minRate": "196",
+    "sizes": [
+      "24",
+      "26"
+    ],
+    "url": "/frogger/kids/0622"
   },
   {
     "id": "ck-2429",
@@ -1137,7 +1344,7 @@
     "artNo": "1270",
     "brand": "YES BERRY",
     "title": "GIRLISH CORD SET",
-    "desc": "Brand: YES BERRY \u2022 Art. 1270 \u2022 Sizes: 26-36 \u2022 Set: 3 pcs/box \u2022 Multi colour",
+    "desc": "Brand: YES BERRY • Art. 1270 • Sizes: 26-36 • Set: 3 pcs/box • Multi colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2429/3a378134a890111c_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2429/3a378134a890111c_lg.webp",
@@ -1149,7 +1356,7 @@
     "gauge": "Wholesale Pack (26-36)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b91095",
+    "priceLabel": "From ₹1095",
     "rate": "1366",
     "rateMax": "1366",
     "size": "26-36",
@@ -1162,8 +1369,17 @@
     "categoryName": "GIRLISH CORD SET",
     "displayTitle": "GIRLISH CORD SET",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b91095",
-    "minRate": "1095"
+    "fromPriceLabel": "From ₹1095",
+    "minRate": "1095",
+    "sizes": [
+      "26",
+      "28",
+      "30",
+      "32",
+      "34",
+      "36"
+    ],
+    "url": "/yes-berry/kids/1270"
   },
   {
     "id": "ck-2350",
@@ -1171,7 +1387,7 @@
     "artNo": "8602",
     "brand": "NAUGHTY BOY",
     "title": "BOYS PANT-SUIT",
-    "desc": "Brand: NAUGHTY BOY \u2022 Art. 8602 \u2022 Sizes: 16-32 \u2022 Set: 3 pcs/box \u2022 Multi colour",
+    "desc": "Brand: NAUGHTY BOY • Art. 8602 • Sizes: 16-32 • Set: 3 pcs/box • Multi colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2350/2ef22e75f4034f0f_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2350/2ef22e75f4034f0f_lg.webp"
@@ -1182,7 +1398,7 @@
     "gauge": "Wholesale Pack (16-32)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9375",
+    "priceLabel": "From ₹375",
     "rate": "875",
     "rateMax": "875",
     "size": "16-32",
@@ -1195,8 +1411,20 @@
     "categoryName": "BOYS PANT-SUIT",
     "displayTitle": "BOYS PANT-SUIT",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9375",
-    "minRate": "375"
+    "fromPriceLabel": "From ₹375",
+    "minRate": "375",
+    "sizes": [
+      "16",
+      "18",
+      "20",
+      "22",
+      "24",
+      "26",
+      "28",
+      "30",
+      "32"
+    ],
+    "url": "/naughty-boy/kids/8602"
   },
   {
     "id": "ck-2413",
@@ -1204,7 +1432,7 @@
     "artNo": "3105",
     "brand": "BABY LAUGH",
     "title": "BABY NEW BORN SET",
-    "desc": "Brand: BABY LAUGH \u2022 Art. 3105 \u2022 Sizes: NB-14 \u2022 Set: 3 pcs/box \u2022 Multi colour",
+    "desc": "Brand: BABY LAUGH • Art. 3105 • Sizes: NB-14 • Set: 3 pcs/box • Multi colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2413/786d19a2906f709b_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2413/786d19a2906f709b_lg.webp"
@@ -1215,7 +1443,7 @@
     "gauge": "Wholesale Pack (NB-14)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9470",
+    "priceLabel": "From ₹470",
     "rate": "485",
     "rateMax": "485",
     "size": "NB-14",
@@ -1228,8 +1456,12 @@
     "categoryName": "BABY NEW BORN SET",
     "displayTitle": "BABY NEW BORN SET",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9470",
-    "minRate": "470"
+    "fromPriceLabel": "From ₹470",
+    "minRate": "470",
+    "sizes": [
+      "NB-14"
+    ],
+    "url": "/baby-laugh/kids/3105"
   },
   {
     "id": "ck-2425",
@@ -1237,7 +1469,7 @@
     "artNo": "3302",
     "brand": "PROFILE",
     "title": "BOYS PANT SUIT",
-    "desc": "Brand: PROFILE \u2022 Art. 3302 \u2022 Sizes: 22-32 \u2022 Set: 3 pcs/box \u2022 Multi colour",
+    "desc": "Brand: PROFILE • Art. 3302 • Sizes: 22-32 • Set: 3 pcs/box • Multi colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2425/63c27fb53d76e172_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2425/63c27fb53d76e172_lg.webp"
@@ -1248,7 +1480,7 @@
     "gauge": "Wholesale Pack (22-32)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9885",
+    "priceLabel": "From ₹885",
     "rate": "1050",
     "rateMax": "1050",
     "size": "22-32",
@@ -1261,8 +1493,17 @@
     "categoryName": "BOYS PANT SUIT",
     "displayTitle": "BOYS PANT SUIT",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9885",
-    "minRate": "885"
+    "fromPriceLabel": "From ₹885",
+    "minRate": "885",
+    "sizes": [
+      "22",
+      "24",
+      "26",
+      "28",
+      "30",
+      "32"
+    ],
+    "url": "/profile/kids/3302"
   },
   {
     "id": "ck-2159",
@@ -1270,7 +1511,7 @@
     "artNo": "0702",
     "brand": "FROGGER",
     "title": "BOYS SWEAT",
-    "desc": "Brand: FROGGER \u2022 Art. 0702 \u2022 Sizes: 24-26 \u2022 Set: 3 pcs/box \u2022 Single colour",
+    "desc": "Brand: FROGGER • Art. 0702 • Sizes: 24-26 • Set: 3 pcs/box • Single colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2159/d2860c621d49d726_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2159/d2860c621d49d726_lg.webp"
@@ -1281,7 +1522,7 @@
     "gauge": "Wholesale Pack (24-26)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9148",
+    "priceLabel": "From ₹148",
     "rate": "295",
     "rateMax": "295",
     "size": "24-26",
@@ -1294,16 +1535,21 @@
     "categoryName": "BOYS SWEAT",
     "displayTitle": "BOYS SWEAT",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9148",
-    "minRate": "148"
+    "fromPriceLabel": "From ₹148",
+    "minRate": "148",
+    "sizes": [
+      "24",
+      "26"
+    ],
+    "url": "/frogger/kids/0702"
   },
   {
     "id": "ck-2019",
     "productId": "2019",
     "artNo": "B-1",
-    "brand": "MA\u2764\ufe0fMA",
+    "brand": "MA❤️MA",
     "title": "BLANKETS",
-    "desc": "Brand: MA\u2764\ufe0fMA \u2022 Art. B-1 \u2022 Sizes: FREE \u2022 Set: 6 pcs/box \u2022 Single colour",
+    "desc": "Brand: MA❤️MA • Art. B-1 • Sizes: FREE • Set: 6 pcs/box • Single colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2019/745ed62fdb0c5916_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2019/745ed62fdb0c5916_lg.webp"
@@ -1314,7 +1560,7 @@
     "gauge": "Wholesale Pack (FREE)",
     "moq": "6 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9230",
+    "priceLabel": "From ₹230",
     "rate": "230",
     "rateMax": "230",
     "size": "FREE",
@@ -1327,8 +1573,12 @@
     "categoryName": "BLANKETS",
     "displayTitle": "BLANKETS",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9230",
-    "minRate": "230"
+    "fromPriceLabel": "From ₹230",
+    "minRate": "230",
+    "sizes": [
+      "FREE"
+    ],
+    "url": "/ma-ma/kids/b-1"
   },
   {
     "id": "ck-2427",
@@ -1336,7 +1586,7 @@
     "artNo": "10872",
     "brand": "MINI BLOSSOM",
     "title": "GIRLISH FROCK SUIT",
-    "desc": "Brand: MINI BLOSSOM \u2022 Art. 10872 \u2022 Sizes: 16-20 \u2022 Set: 3 pcs/box \u2022 Multi colour",
+    "desc": "Brand: MINI BLOSSOM • Art. 10872 • Sizes: 16-20 • Set: 3 pcs/box • Multi colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2427/1d624ddf59c3c741_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2427/1d624ddf59c3c741_lg.webp"
@@ -1347,7 +1597,7 @@
     "gauge": "Wholesale Pack (16-20)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9975",
+    "priceLabel": "From ₹975",
     "rate": "975",
     "rateMax": "975",
     "size": "16-20",
@@ -1360,8 +1610,14 @@
     "categoryName": "GIRLISH FROCK SUIT",
     "displayTitle": "GIRLISH FROCK SUIT",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9975",
-    "minRate": "975"
+    "fromPriceLabel": "From ₹975",
+    "minRate": "975",
+    "sizes": [
+      "16",
+      "18",
+      "20"
+    ],
+    "url": "/mini-blossom/kids/10872"
   },
   {
     "id": "ck-2396",
@@ -1369,7 +1625,7 @@
     "artNo": "1211",
     "brand": "PINK FOX",
     "title": "GIRLISH NIGHT SUIT",
-    "desc": "Brand: PINK FOX \u2022 Art. 1211 \u2022 Sizes: 22-26 \u2022 Set: 3 pcs/box \u2022 Multi colour",
+    "desc": "Brand: PINK FOX • Art. 1211 • Sizes: 22-26 • Set: 3 pcs/box • Multi colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2396/e98533f7ef6e5abe_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2396/e98533f7ef6e5abe_lg.webp"
@@ -1380,7 +1636,7 @@
     "gauge": "Wholesale Pack (22-26)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9508",
+    "priceLabel": "From ₹508",
     "rate": "508",
     "rateMax": "508",
     "size": "22-26",
@@ -1393,8 +1649,14 @@
     "categoryName": "GIRLISH NIGHT SUIT",
     "displayTitle": "GIRLISH NIGHT SUIT",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9508",
-    "minRate": "508"
+    "fromPriceLabel": "From ₹508",
+    "minRate": "508",
+    "sizes": [
+      "22",
+      "24",
+      "26"
+    ],
+    "url": "/pink-fox/kids/1211"
   },
   {
     "id": "ck-2163",
@@ -1402,7 +1664,7 @@
     "artNo": "3504",
     "brand": "SWISS GIRL",
     "title": "GIRLISH TRACK SUIT",
-    "desc": "Brand: SWISS GIRL \u2022 Art. 3504 \u2022 Sizes: 26-30 \u2022 Set: 3 pcs/box \u2022 Single colour",
+    "desc": "Brand: SWISS GIRL • Art. 3504 • Sizes: 26-30 • Set: 3 pcs/box • Single colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2163/7873d5803dc12936_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2163/7873d5803dc12936_lg.webp"
@@ -1413,7 +1675,7 @@
     "gauge": "Wholesale Pack (26-30)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9875",
+    "priceLabel": "From ₹875",
     "rate": "875",
     "rateMax": "875",
     "size": "26-30",
@@ -1426,8 +1688,14 @@
     "categoryName": "GIRLISH TRACK SUIT",
     "displayTitle": "GIRLISH TRACK SUIT",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9875",
-    "minRate": "875"
+    "fromPriceLabel": "From ₹875",
+    "minRate": "875",
+    "sizes": [
+      "26",
+      "28",
+      "30"
+    ],
+    "url": "/swiss-girl/kids/3504"
   },
   {
     "id": "ck-2300",
@@ -1435,7 +1703,7 @@
     "artNo": "109",
     "brand": "OLILY - GIFT",
     "title": "KIDS SKIVI",
-    "desc": "Brand: OLILY - GIFT \u2022 Art. 109 \u2022 Sizes: 0 \u2022 Set: 1 pcs/box \u2022 Multi colour",
+    "desc": "Brand: OLILY - GIFT • Art. 109 • Sizes: 0 • Set: 1 pcs/box • Multi colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2300/3d50ac210b376782_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2300/3d50ac210b376782_lg.webp",
@@ -1456,7 +1724,7 @@
     "gauge": "Wholesale Pack (0)",
     "moq": "1 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9183",
+    "priceLabel": "From ₹183",
     "rate": "183",
     "rateMax": "333",
     "size": "0",
@@ -1469,8 +1737,12 @@
     "categoryName": "KIDS SKIVI",
     "displayTitle": "KIDS SKIVI",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9183",
-    "minRate": "183"
+    "fromPriceLabel": "From ₹183",
+    "minRate": "183",
+    "sizes": [
+      "0"
+    ],
+    "url": "/olily-gift/kids/109"
   },
   {
     "id": "ck-2269",
@@ -1478,7 +1750,7 @@
     "artNo": "2602",
     "brand": "RIVIK CREATION",
     "title": "BOYS JACKET",
-    "desc": "Brand: RIVIK CREATION \u2022 Art. 2602 \u2022 Sizes: 24-36 \u2022 Set: 3 pcs/box \u2022 Multi colour",
+    "desc": "Brand: RIVIK CREATION • Art. 2602 • Sizes: 24-36 • Set: 3 pcs/box • Multi colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2269/cb4989cb64d47445_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2269/cb4989cb64d47445_lg.webp"
@@ -1489,7 +1761,7 @@
     "gauge": "Wholesale Pack (24-36)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9515",
+    "priceLabel": "From ₹515",
     "rate": "515",
     "rateMax": "515",
     "size": "24-36",
@@ -1502,8 +1774,18 @@
     "categoryName": "BOYS JACKET",
     "displayTitle": "BOYS JACKET",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9515",
-    "minRate": "515"
+    "fromPriceLabel": "From ₹515",
+    "minRate": "515",
+    "sizes": [
+      "24",
+      "26",
+      "28",
+      "30",
+      "32",
+      "34",
+      "36"
+    ],
+    "url": "/rivik-creation/kids/2602"
   },
   {
     "id": "ck-2266",
@@ -1511,7 +1793,7 @@
     "artNo": "5435",
     "brand": "RIVIK CREATION",
     "title": "GIRLISH JACKET",
-    "desc": "Brand: RIVIK CREATION \u2022 Art. 5435 \u2022 Sizes: 24-28 \u2022 Set: 3 pcs/box \u2022 Multi colour",
+    "desc": "Brand: RIVIK CREATION • Art. 5435 • Sizes: 24-28 • Set: 3 pcs/box • Multi colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2266/47455fdfa888a127_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2266/47455fdfa888a127_lg.webp",
@@ -1525,7 +1807,7 @@
     "gauge": "Wholesale Pack (24-28)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9435",
+    "priceLabel": "From ₹435",
     "rate": "435",
     "rateMax": "435",
     "size": "24-28",
@@ -1538,8 +1820,14 @@
     "categoryName": "GIRLISH JACKET",
     "displayTitle": "GIRLISH JACKET",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9435",
-    "minRate": "435"
+    "fromPriceLabel": "From ₹435",
+    "minRate": "435",
+    "sizes": [
+      "24",
+      "26",
+      "28"
+    ],
+    "url": "/rivik-creation/kids/5435"
   },
   {
     "id": "ck-2417",
@@ -1547,7 +1835,7 @@
     "artNo": "3804",
     "brand": "BABY LAUGH",
     "title": "BABY SUIT",
-    "desc": "Brand: BABY LAUGH \u2022 Art. 3804 \u2022 Sizes: 16-18-20 \u2022 Set: 3 pcs/box \u2022 Single colour",
+    "desc": "Brand: BABY LAUGH • Art. 3804 • Sizes: 16-18-20 • Set: 3 pcs/box • Single colour",
     "img": "https://catelog.chamanknit.in/uploads/products/2417/4c4f14826a94e95b_lg.webp",
     "images": [
       "https://catelog.chamanknit.in/uploads/products/2417/4c4f14826a94e95b_lg.webp"
@@ -1558,7 +1846,7 @@
     "gauge": "Wholesale Pack (16-18-20)",
     "moq": "3 pcs (1 Box)",
     "lead": "Ready Stock (Winter)",
-    "priceLabel": "From \u20b9550",
+    "priceLabel": "From ₹550",
     "rate": "550",
     "rateMax": "550",
     "size": "16-18-20",
@@ -1571,7 +1859,13 @@
     "categoryName": "BABY SUIT",
     "displayTitle": "BABY SUIT",
     "categoryBadge": "CATEGORY",
-    "fromPriceLabel": "From \u20b9550",
-    "minRate": "550"
+    "fromPriceLabel": "From ₹550",
+    "minRate": "550",
+    "sizes": [
+      "16",
+      "18",
+      "20"
+    ],
+    "url": "/baby-laugh/kids/3804"
   }
 ]

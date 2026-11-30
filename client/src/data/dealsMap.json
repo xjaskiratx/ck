@@ -24,7 +24,17 @@
     "colour": "Single colour",
     "fabric": "",
     "season": "Winter",
-    "remarks": ""
+    "remarks": "",
+    "sizes": [
+      "24",
+      "26",
+      "28",
+      "30",
+      "32",
+      "34",
+      "36"
+    ],
+    "url": "/frogger/kids/617"
   },
   "ck-2300": {
     "id": "ck-2300",
@@ -61,7 +71,11 @@
     "colour": "Multi colour",
     "fabric": "",
     "season": "Winter",
-    "remarks": ""
+    "remarks": "",
+    "sizes": [
+      "0"
+    ],
+    "url": "/olily-gift/kids/109"
   },
   "ck-1522": {
     "id": "ck-1522",
@@ -88,7 +102,17 @@
     "colour": "Single colour",
     "fabric": "",
     "season": "Winter",
-    "remarks": ""
+    "remarks": "",
+    "sizes": [
+      "24",
+      "26",
+      "28",
+      "30",
+      "32",
+      "34",
+      "36"
+    ],
+    "url": "/frogger/kids/6017"
   },
   "ck-1629": {
     "id": "ck-1629",
@@ -115,7 +139,15 @@
     "colour": "Multi colour",
     "fabric": "",
     "season": "Winter",
-    "remarks": ""
+    "remarks": "",
+    "sizes": [
+      "12",
+      "14",
+      "16",
+      "18",
+      "20"
+    ],
+    "url": "/jh-classic/kids/jhop-0101"
   },
   "ck-2019": {
     "id": "ck-2019",
@@ -142,7 +174,11 @@
     "colour": "Single colour",
     "fabric": "",
     "season": "Winter",
-    "remarks": "SOFT AND COMFORTABLE FEEL"
+    "remarks": "SOFT AND COMFORTABLE FEEL",
+    "sizes": [
+      "FREE"
+    ],
+    "url": "/ma-ma/kids/b-1"
   },
   "ck-2339": {
     "id": "ck-2339",
@@ -172,7 +208,13 @@
     "colour": "Multi colour",
     "fabric": "",
     "season": "Winter",
-    "remarks": "AVAILABLE IN 4 COLOR\n1 BOX - 3 SIZE"
+    "remarks": "AVAILABLE IN 4 COLOR\n1 BOX - 3 SIZE",
+    "sizes": [
+      "22",
+      "24",
+      "26"
+    ],
+    "url": "/salvia-pink-castle/women/522"
   },
   "ck-1756": {
     "id": "ck-1756",
@@ -199,7 +241,11 @@
     "colour": "Single colour",
     "fabric": "",
     "season": "Winter",
-    "remarks": ""
+    "remarks": "",
+    "sizes": [
+      "XXL"
+    ],
+    "url": "/oak-berry/men/100"
   },
   "ck-1770": {
     "id": "ck-1770",
@@ -226,7 +272,11 @@
     "colour": "Single colour",
     "fabric": "",
     "season": "Winter",
-    "remarks": ""
+    "remarks": "",
+    "sizes": [
+      "XXL"
+    ],
+    "url": "/oak-berry/men/3000"
   },
   "ck-1343": {
     "id": "ck-1343",
@@ -255,7 +305,11 @@
     "colour": "Multi colour",
     "fabric": "RAINBOW",
     "season": "Winter",
-    "remarks": "RATE CHANGE WITH SIZE\nS = 510\nL = 540\nXXL = 610"
+    "remarks": "RATE CHANGE WITH SIZE\nS = 510\nL = 540\nXXL = 610",
+    "sizes": [
+      "S"
+    ],
+    "url": "/reflection/women/2100"
   },
   "ck-1774": {
     "id": "ck-1774",
@@ -282,7 +336,14 @@
     "colour": "Single colour",
     "fabric": "",
     "season": "Winter",
-    "remarks": ""
+    "remarks": "",
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "url": "/oak-berry/men/2301"
   },
   "ck-1575": {
     "id": "ck-1575",
@@ -309,7 +370,11 @@
     "colour": "Single colour",
     "fabric": "",
     "season": "Winter",
-    "remarks": ""
+    "remarks": "",
+    "sizes": [
+      "FREE"
+    ],
+    "url": "/fashion-queen/women/0802"
   },
   "ck-1394": {
     "id": "ck-1394",
@@ -336,7 +401,11 @@
     "colour": "Single colour",
     "fabric": "",
     "season": "Winter",
-    "remarks": ""
+    "remarks": "",
+    "sizes": [
+      "FREE"
+    ],
+    "url": "/aiva/women/1601"
   },
   "ck-1761": {
     "id": "ck-1761",
@@ -363,7 +432,12 @@
     "colour": "Single colour",
     "fabric": "",
     "season": "Winter",
-    "remarks": ""
+    "remarks": "",
+    "sizes": [
+      "L",
+      "XL"
+    ],
+    "url": "/oak-berry/men/4833"
   },
   "ck-1782": {
     "id": "ck-1782",
@@ -390,7 +464,14 @@
     "colour": "Single colour",
     "fabric": "",
     "season": "Winter",
-    "remarks": ""
+    "remarks": "",
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "url": "/oak-berry/men/6201"
   },
   "ck-1381": {
     "id": "ck-1381",
@@ -417,7 +498,11 @@
     "colour": "Single colour",
     "fabric": "",
     "season": "Winter",
-    "remarks": ""
+    "remarks": "",
+    "sizes": [
+      "FREE"
+    ],
+    "url": "/aiva/women/2635"
   },
   "ck-2263": {
     "id": "ck-2263",
@@ -444,7 +529,13 @@
     "colour": "Single colour",
     "fabric": "",
     "season": "Winter",
-    "remarks": ""
+    "remarks": "",
+    "sizes": [
+      "16",
+      "18",
+      "20"
+    ],
+    "url": "/j-sons-suits/kids/2494"
   },
   "ck-2262": {
     "id": "ck-2262",
@@ -471,7 +562,19 @@
     "colour": "Single colour",
     "fabric": "",
     "season": "Winter",
-    "remarks": ""
+    "remarks": "",
+    "sizes": [
+      "16",
+      "18",
+      "20",
+      "22",
+      "24",
+      "26",
+      "28",
+      "30",
+      "32"
+    ],
+    "url": "/aarkay/kids/96954"
   },
   "ck-1404": {
     "id": "ck-1404",
@@ -498,7 +601,11 @@
     "colour": "Single colour",
     "fabric": "",
     "season": "Winter",
-    "remarks": ""
+    "remarks": "",
+    "sizes": [
+      "FREE"
+    ],
+    "url": "/aiva/women/3729-ck-1404"
   },
   "ck-2166": {
     "id": "ck-2166",
@@ -525,7 +632,13 @@
     "colour": "Single colour",
     "fabric": "",
     "season": "Winter",
-    "remarks": ""
+    "remarks": "",
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "url": "/oster/men/6300-ck-2166"
   },
   "ck-2384": {
     "id": "ck-2384",
@@ -552,7 +665,16 @@
     "colour": "Single colour",
     "fabric": "",
     "season": "Winter",
-    "remarks": ""
+    "remarks": "",
+    "sizes": [
+      "22",
+      "24",
+      "26",
+      "28",
+      "30",
+      "32"
+    ],
+    "url": "/crispy/kids/25825"
   },
   "ck-2385": {
     "id": "ck-2385",
@@ -580,7 +702,16 @@
     "colour": "Multi colour",
     "fabric": "",
     "season": "Winter",
-    "remarks": ""
+    "remarks": "",
+    "sizes": [
+      "22",
+      "24",
+      "26",
+      "28",
+      "30",
+      "32"
+    ],
+    "url": "/crispy/kids/25808"
   },
   "ck-1468": {
     "id": "ck-1468",
@@ -607,7 +738,11 @@
     "colour": "Multi colour",
     "fabric": "",
     "season": "Winter",
-    "remarks": ""
+    "remarks": "",
+    "sizes": [
+      "FREE"
+    ],
+    "url": "/malteser/women/ch06"
   },
   "ck-1467": {
     "id": "ck-1467",
@@ -634,7 +769,11 @@
     "colour": "Multi colour",
     "fabric": "",
     "season": "Winter",
-    "remarks": ""
+    "remarks": "",
+    "sizes": [
+      "FREE"
+    ],
+    "url": "/malteser/women/ch08"
   },
   "ck-2261": {
     "id": "ck-2261",
@@ -661,6 +800,18 @@
     "colour": "Single colour",
     "fabric": "",
     "season": "Winter",
-    "remarks": ""
+    "remarks": "",
+    "sizes": [
+      "16",
+      "18",
+      "20",
+      "22",
+      "24",
+      "26",
+      "28",
+      "30",
+      "32"
+    ],
+    "url": "/aarkay/kids/96944"
   }
 }
