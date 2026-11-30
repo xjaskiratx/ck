@@ -1,5 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import DEALS_MAP from '../data/dealsMap.json';
+import { attachHorizontalWheelLock } from '../utils/carouselWheel';
 import ProductCard from './ProductCard';
 
 // Strategic wholesale pricing tiers from actual Chaman Knit catalogue
@@ -136,22 +137,7 @@ function DealsCarouselRow({ title, items }) {
     const grid = gridRef.current;
     if (!grid) return;
 
-    // Directional wheel listener:
-    // - Horizontal scroll: only scroll carousel and lock site scroll
-    // - Vertical scroll: allow site scroll to naturally pass through (scroll in and out of carousels)
-    const handleWheel = (e) => {
-      const rawDeltaX = e.deltaX || (e.shiftKey ? e.deltaY : 0);
-      const rawDeltaY = e.shiftKey ? 0 : e.deltaY;
-      const isHorizontal = Math.abs(rawDeltaX) > Math.abs(rawDeltaY);
-
-      if (isHorizontal) {
-        e.preventDefault();
-        e.stopPropagation();
-        const multiplier = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
-        grid.scrollLeft += rawDeltaX * multiplier;
-      }
-      // Vertical scroll bubbles naturally to scroll the site in and out of carousels
-    };
+    const detachWheel = attachHorizontalWheelLock(grid);
 
     let isDown = false;
     let startX = 0;
@@ -196,12 +182,11 @@ function DealsCarouselRow({ title, items }) {
       }
     };
 
-    grid.addEventListener('wheel', handleWheel, { passive: false });
     grid.addEventListener('mousedown', handleMouseDown);
     grid.addEventListener('click', handleClickCapture, true);
 
     return () => {
-      grid.removeEventListener('wheel', handleWheel);
+      detachWheel();
       grid.removeEventListener('mousedown', handleMouseDown);
       grid.removeEventListener('click', handleClickCapture, true);
       window.removeEventListener('mousemove', handleMouseMove);
