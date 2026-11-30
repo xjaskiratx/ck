@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { getProductPath } from '../utils/productUrl';
 
 function formatDiscount(discountVal) {
   if (!discountVal) return null;
@@ -37,6 +38,7 @@ function ProductCard({
   const brandName = product?.brand || 'CHAMAN KNIT';
   const productName = product?.categoryName || product?.title;
   const productId = product?.id || product?.artNo || productName;
+  const productPath = getProductPath(product);
   const isWishlisted = Boolean(wishlist?.has(productId));
   const [burstKey, setBurstKey] = useState(0);
   const burstTimerRef = useRef(null);
@@ -69,6 +71,10 @@ function ProductCard({
   };
 
   const handleOpenDetails = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) {
+      return;
+    }
+    e.preventDefault();
     e.stopPropagation();
     requestProductView(
       {
@@ -89,19 +95,27 @@ function ProductCard({
       style={{ cursor: 'pointer' }}
     >
       <div className="card-img-wrap">
-        <img
-          src={product.img}
-          alt={`${brandName} ${productName}`}
-          width="400"
-          height="380"
-          loading="lazy"
-          decoding="async"
-          draggable="false"
-          onError={(e) => {
-            e.currentTarget.onerror = null;
-            e.currentTarget.src = '/men1.webp';
-          }}
-        />
+        <a
+          href={productPath}
+          className="card-img-link"
+          onClick={handleOpenDetails}
+          tabIndex={-1}
+          aria-label={`View ${brandName} ${productName}`}
+        >
+          <img
+            src={product.img}
+            alt={`${brandName} ${productName}`}
+            width="400"
+            height="380"
+            loading="lazy"
+            decoding="async"
+            draggable="false"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = '/men1.webp';
+            }}
+          />
+        </a>
       </div>
 
       <div className="card-body card-body-category">
@@ -110,7 +124,15 @@ function ProductCard({
           <span className="card-brand-name">{brandName}</span>
 
           {/* Product name in a lighter font weight */}
-          <h4 className="card-product-name">{productName}</h4>
+          <h4 className="card-product-name">
+            <a
+              href={productPath}
+              className="card-product-link"
+              onClick={handleOpenDetails}
+            >
+              {productName}
+            </a>
+          </h4>
         </div>
 
         {/* Line gap before price, then price in bold with discount beside it and wishlist heart on bottom right */}

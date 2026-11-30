@@ -1,6 +1,14 @@
-import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
+import { getFullProducts } from '../data/products';
+import {
+  getProductPath,
+  getProductIdentifier,
+  getProductIdFromLocation,
+  findProductByIdentifier
+} from '../utils/productUrl';
 
 const WISHLIST_STORAGE_KEY = 'ck_wishlist_items';
+const DEFAULT_DOCUMENT_TITLE = 'Chaman Knit | Wholesale Fashion – A World of Brands';
 
 function loadStoredWishlist() {
   try {
@@ -20,7 +28,90 @@ export function CartProvider({ children }) {
   const [cart, setCart] = useState([]);
   const [wishlistItems, setWishlistItems] = useState(() => loadStoredWishlist());
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [selectedProduct, setSelectedProductState] = useState(null);
+
+  const setSelectedProduct = useCallback((product, options = {}) => {
+    const { pushHistory = true } = options;
+    setSelectedProductState(product);
+
+    if (typeof window === 'undefined') return;
+
+    if (product) {
+      const nextPath = getProductPath(product);
+      if (pushHistory && window.location.pathname !== nextPath) {
+        window.history.pushState(
+          { productId: getProductIdentifier(product) },
+          '',
+          nextPath
+        );
+      }
+      window.scrollTo(0, 0);
+    } else if (
+      pushHistory &&
+      (window.location.pathname !== '/' ||
+        window.location.search.includes('product='))
+    ) {
+      window.history.pushState({}, '', '/');
+    }
+  }, []);
+
+  // Update document title for the active product
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (selectedProduct) {
+      const brand = String(selectedProduct.brand || 'CHAMAN KNIT').toUpperCase();
+      const name = selectedProduct.categoryName || selectedProduct.title || 'Product';
+      document.title = `${brand} – ${name} | Chaman Knit`;
+    } else {
+      document.title = DEFAULT_DOCUMENT_TITLE;
+    }
+  }, [selectedProduct]);
+
+  // Resolve product from URL on initial load and browser back/forward navigation
+  useEffect(() => {
+    let active = true;
+
+    const resolveFromUrl = async (replaceCanonical = false) => {
+      const identifier = getProductIdFromLocation();
+      if (!identifier) {
+        if (active) setSelectedProductState(null);
+        return;
+      }
+
+      try {
+        const allProducts = await getFullProducts();
+        if (!active) return;
+        const matched = findProductByIdentifier(allProducts, identifier);
+        if (matched) {
+          setSelectedProductState(matched);
+          if (replaceCanonical) {
+            const canonical = getProductPath(matched);
+            if (window.location.pathname !== canonical || window.location.search) {
+              window.history.replaceState(
+                { productId: getProductIdentifier(matched) },
+                '',
+                canonical
+              );
+            }
+          }
+        }
+      } catch {
+        // Ignore data load failure
+      }
+    };
+
+    resolveFromUrl(true);
+
+    const handlePopState = () => {
+      resolveFromUrl(false);
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      active = false;
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, []);
 
   useEffect(() => {
     try {
