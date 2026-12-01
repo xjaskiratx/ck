@@ -22,17 +22,3 @@ export const TESTIMONIALS = [
     ? mediaPath('thumbnail', poster)
     : mediaPath('testimonial_previews', `clip-${String(index + 1).padStart(2, '0')}.webp`),
 }));
-
-export const TESTIMONIAL_POSTERS = [
-  ["7 Retailer Secrets with Alok Shah Garg.png","7 Retailer Secrets with Alok Shah Garg"],
-  ["Chaman Knit Premium Fashion Poster.png","Chaman Knit Premium Fashion"],
-  ["Chaman Knit Showroom Transformation Poster.png","Chaman Knit Showroom Transformation"],
-  ["Chaman Knit Wholesale Trust Poster.png","Chaman Knit Wholesale Trust"],
-  ["Chaman Knit_ 1 Se 3 Dukaano Ka Safar.png","1 Se 3 Dukaano Ka Safar"],
-  ["ChatGPT Image Sep 14, 2026, 12_15_41 PM.png","Time aur paise dono bachana chahte ho?"],
-  ["ChatGPT Image Sep 21, 2026, 11_30_06 AM.png","Dead stock ka problem solve"],
-  ["ChatGPT Image Sep 22, 2026, 10_28_21 AM.png","26 saalon ka vishwas"],
-  ["Customer Anek Choice Ek Poster.png","Customer Anek, Choice Ek"],
-  ["Profit Double_ Chaman Knit Street Promotion.png","Profit Double"],
-  ["कस्टमर का ₹2 करोड़ का नुकसान.png","Customer ka ₹2 crore ka nuksan"],
-].map(([file, title]) => ({ title, src: mediaPath('thumbnail', file) }));

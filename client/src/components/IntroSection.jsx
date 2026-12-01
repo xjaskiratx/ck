@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 
 export default function IntroSection({ scrollToSection }) {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -24,12 +24,6 @@ export default function IntroSection({ scrollToSection }) {
   };
 
   useEffect(() => {
-    const vid = videoRef.current;
-    if (vid) {
-      vid.defaultMuted = false;
-      vid.muted = false;
-    }
-
     // Zero-overhead scroll volume fading and auto-pause when offscreen using IntersectionObserver
     const theater = theaterRef.current;
     let observer = null;
@@ -43,9 +37,9 @@ export default function IntroSection({ scrollToSection }) {
             return;
           }
           const ratio = entry.intersectionRatio;
-          isInView.current = ratio > 0.05;
+          isInView.current = ratio >= 0.05;
           if (document.hidden) return;
-          if (ratio > 0.05) {
+          if (isInView.current) {
             if (wasPlayingRef.current && v.paused) {
               v.play().catch(() => {});
             }
@@ -60,7 +54,7 @@ export default function IntroSection({ scrollToSection }) {
         },
         {
           root: null,
-          threshold: [0, 0.1, 0.3, 0.6, 0.9, 1.0],
+          threshold: [0, 0.05, 0.1, 0.3, 0.6, 0.9, 1.0],
         }
       );
       observer.observe(theater);

@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 
-import { TESTIMONIALS, TESTIMONIAL_POSTERS } from '../data/testimonialMedia';
+import { TESTIMONIALS } from '../data/testimonialMedia';
 
 const SPEED = 24; // px/sec - slower, steady glide
 const END_PAUSE_SECONDS = 1.5; // pause at left and right flush ends
@@ -264,14 +264,6 @@ export default function VideoTestimonialsSection() {
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
           </button>
         </div>
-        <details className="vtest-posters">
-          <summary>More from Chaman Knit</summary>
-          <div className="vtest-poster-grid">
-            {TESTIMONIAL_POSTERS.map(({ src, title }) => (
-              <img key={src} src={src} alt={title} loading="lazy" decoding="async" />
-            ))}
-          </div>
-        </details>
       </div>
       <dialog ref={dialogRef} className="vtest-dialog" aria-labelledby="testimonial-video-title" onClose={() => {
         setActiveVideo(null);

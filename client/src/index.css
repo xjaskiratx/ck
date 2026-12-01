@@ -2687,15 +2687,6 @@ main {
 }
 
 .vtest-carousel-controls { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
-.vtest-posters { margin-top: 22px; border-top: 1px solid var(--blue-border); padding-top: 12px; }
-.vtest-posters summary { cursor: pointer; color: var(--blue-deep); font-weight: 600; }
-.vtest-poster-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 130px), 1fr));
-  gap: 14px;
-  margin-top: 14px;
-}
-.vtest-poster-grid img { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: contain; border-radius: 8px; background: var(--creme-subtle); }
 .vtest-dialog {
   width: min(92vw, 680px);
   max-height: 92dvh;
