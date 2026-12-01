@@ -74,6 +74,47 @@ test('seeded catalogue, OTP sessions, saved items and inquiries', async (t) => {
   assert.deepEqual(await (await request('/products?q=%5B.%2A')).json(), []);
   assert.equal((await request('/wishlist')).status, 401);
 
+  await t.test('production demo OTP is restricted to an isolated Guest session', async () => {
+    const env = Object.fromEntries(['NODE_ENV', 'OTP_ALLOW_LIVE_DEMO', 'OTP_WEBHOOK_URL'].map((key) => [key, process.env[key]]));
+    process.env.NODE_ENV = 'production';
+    process.env.OTP_ALLOW_LIVE_DEMO = 'true';
+    delete process.env.OTP_WEBHOOK_URL;
+    try {
+      const phone = '0000000000';
+      const payload = { phone, role: 'guest' };
+      assert.equal((await request('/auth/otp/request', 'POST', { phone, role: 'staff' })).status, 403);
+      const normal = await request('/auth/otp/request', 'POST', { phone: '9999999999', role: 'guest' });
+      assert.equal(normal.status, 503);
+      assert.equal((await normal.json()).testCode, undefined);
+
+      async function demoSession() {
+        const challenge = await request('/auth/otp/request', 'POST', payload);
+        assert.equal(challenge.status, 202);
+        const cookie = challenge.headers.get('set-cookie').split(';')[0];
+        const { testCode } = await challenge.json();
+        const attempt = { ...payload, code: testCode, name: 'Test Buyer' };
+        assert.equal((await request('/auth/otp/verify', 'POST', attempt)).status, 400);
+        const result = await request('/auth/otp/verify', 'POST', attempt, cookie);
+        assert.equal(result.status, 200);
+        assert.equal((await result.json()).user.demo, true);
+        assert.equal((await request('/auth/otp/verify', 'POST', attempt, cookie)).status, 400);
+        return result.headers.getSetCookie().find((header) => header.startsWith('ck_session=')).split(';')[0];
+      }
+
+      const first = await demoSession();
+      const second = await demoSession();
+      assert.equal((await request(`/wishlist/${id}`, 'PUT', undefined, first)).status, 204);
+      assert.deepEqual(await (await request('/wishlist', 'GET', undefined, second)).json(), []);
+      assert.equal((await request('/inquiries', 'POST', {}, first)).status, 403);
+      assert.equal((await request('/staff/inquiries', 'GET', undefined, first)).status, 403);
+    } finally {
+      for (const [key, value] of Object.entries(env)) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    }
+  });
+
   async function signIn(phone, role = 'guest') {
     const challenge = await request('/auth/otp/request', 'POST', { phone, role });
     assert.equal(challenge.status, 202);

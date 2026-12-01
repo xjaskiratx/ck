@@ -33,7 +33,9 @@ npm run dev
 
 The seed command upserts products by catalogue ID. Run it again to refresh product data from `server/data/products.json`. MongoDB creates collections and indexes when the server initializes.
 
-For real SMS, set `OTP_WEBHOOK_URL` and `OTP_WEBHOOK_TOKEN`. The delivery endpoint must accept an authenticated JSON POST containing `phone` and `code` and return a 2xx response after accepting delivery. Test codes are disabled in production. Serve the browser app and `/api` on the same HTTPS origin in production so session cookies work. Bind Express with `HOST` as required by the hosting environment and configure `CLIENT_URL` with the allowed browser origins.
+For real SMS, set `OTP_WEBHOOK_URL` and `OTP_WEBHOOK_TOKEN`. The delivery endpoint must accept an authenticated JSON POST containing `phone` and `code` and return a 2xx response after accepting delivery. Serve the browser app and `/api` on the same HTTPS origin in production so session cookies work. Bind Express with `HOST` as required by the hosting environment and configure `CLIENT_URL` with the allowed browser origins.
+
+`OTP_ALLOW_LIVE_DEMO=true` enables the reserved Guest number `0000000000` for demos. Each login creates a separate 24-hour demo account with its own saved items. Demo accounts cannot submit live inquiries. Real phone numbers still require SMS in production.
 
 ### 3. Build for Production
 ```bash

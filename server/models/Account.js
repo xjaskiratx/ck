@@ -11,6 +11,7 @@ export const User = model('User', new Schema({
   verifiedAt: { type: Date, required: true },
   role: { type: String, enum: ACCOUNT_ROLES, default: 'buyer' },
   vendorId: { type: Schema.Types.ObjectId, ref: 'Vendor', index: true },
+  demoExpiresAt: { type: Date, expires: 0 },
 }, { timestamps: true }));
 
 export const Session = model('Session', new Schema({
@@ -32,6 +33,7 @@ function savedItemSchema(cart) {
   const schema = new Schema({
     user: owner,
     productId: { type: String, required: true },
+    demoExpiresAt: { type: Date, expires: 0 },
     ...(cart ? { quantity: { type: Number, required: true, min: 1, max: 10000 } } : {}),
   }, { timestamps: true });
   schema.index({ user: 1, productId: 1 }, { unique: true });

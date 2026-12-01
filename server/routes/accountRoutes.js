@@ -5,7 +5,11 @@ import Product from '../models/Product.js';
 import { asyncRoute, HttpError, rateLimit, requiredText, quantity } from '../middleware/http.js';
 
 const COOKIE = 'ck_session';
+const DEMO_COOKIE = 'ck_demo_otp';
+const DEMO_NUMBER = '+910000000000';
 const SESSION_MS = 7 * 24 * 60 * 60 * 1000;
+const DEMO_SESSION_MS = 24 * 60 * 60 * 1000;
+const OTP_MS = 5 * 60 * 1000;
 const cookieOptions = () => ({
   httpOnly: true,
   secure: process.env.NODE_ENV === 'production',
@@ -14,10 +18,10 @@ const cookieOptions = () => ({
 });
 const hash = (token) => createHash('sha256').update(token).digest('hex');
 
-function readToken(req) {
+function readToken(req, cookie = COOKIE) {
   const entry = req.headers.cookie?.split(';').map((part) => part.trim())
-    .find((part) => part.startsWith(`${COOKIE}=`));
-  const token = entry?.slice(COOKIE.length + 1);
+    .find((part) => part.startsWith(`${cookie}=`));
+  const token = entry?.slice(cookie.length + 1);
   return /^[a-f0-9]{64}$/.test(token || '') ? token : null;
 }
 
@@ -47,6 +51,7 @@ export function requireRoles(...roles) {
 
 function phoneFrom(body) {
   const digits = requiredText(body?.phone, 'Phone', 24).replace(/[\s()-]/g, '');
+  if (process.env.OTP_ALLOW_LIVE_DEMO === 'true' && /^(?:\+91)?0{10}$/.test(digits)) return DEMO_NUMBER;
   if (!/^(?:\+91)?[6-9]\d{9}$/.test(digits)) throw new HttpError(400, 'Enter a valid Indian mobile number.');
   return `+91${digits.slice(-10)}`;
 }
@@ -65,18 +70,24 @@ function loginRole(value = 'guest') {
 
 const roleMismatch = () => new HttpError(403, 'This phone number is not registered for the selected account type.');
 
-const profile = ({ id, name, phone, verifiedAt, role, vendorId }) => ({ id, name, phone, verifiedAt, role, vendorId });
+const profile = ({ id, name, phone, verifiedAt, role, vendorId, demoExpiresAt }) => ({
+  id, name, phone: demoExpiresAt ? DEMO_NUMBER : phone, verifiedAt, role, vendorId,
+  ...(demoExpiresAt ? { demo: true } : {}),
+});
 export const authRoutes = express.Router();
 authRoutes.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
 authRoutes.post('/otp/request', rateLimit(12, 15 * 60 * 1000), asyncRoute(async (req, res) => {
-  const phone = phoneFrom(req.body);
+  const number = phoneFrom(req.body);
   const role = loginRole(req.body?.role);
-  const account = await User.findOne({ phone }).select('role').lean();
+  const demo = number === DEMO_NUMBER;
+  const demoToken = demo ? readToken(req, DEMO_COOKIE) || randomBytes(32).toString('hex') : null;
+  const phone = demo ? `demo:${hash(demoToken)}` : number;
+  const account = demo ? null : await User.findOne({ phone }).select('role').lean();
   if ((account?.role || 'buyer') !== role) throw roleMismatch();
   const webhook = process.env.OTP_WEBHOOK_URL;
-  const local = process.env.NODE_ENV !== 'production' && process.env.OTP_ALLOW_TEST_CODE === 'true';
-  if (!local && (!webhook || !process.env.OTP_WEBHOOK_TOKEN)) throw new HttpError(503, 'SMS delivery is unavailable.');
+  const showCode = demo || (process.env.NODE_ENV !== 'production' && process.env.OTP_ALLOW_TEST_CODE === 'true');
+  if (!showCode && (!webhook || !process.env.OTP_WEBHOOK_TOKEN)) throw new HttpError(503, 'SMS delivery is unavailable.');
   const code = String(randomInt(100000, 1000000));
   const now = Date.now();
   const values = {
@@ -84,7 +95,7 @@ authRoutes.post('/otp/request', rateLimit(12, 15 * 60 * 1000), asyncRoute(async 
     digest: digest(phone, role, code),
     attempts: 5,
     resendAt: new Date(now + 30000),
-    expiresAt: new Date(now + 300000),
+    expiresAt: new Date(now + OTP_MS),
   };
   let challenge;
   try {
@@ -97,7 +108,7 @@ authRoutes.post('/otp/request', rateLimit(12, 15 * 60 * 1000), asyncRoute(async 
     if (error.code === 11000) throw new HttpError(429, 'Wait 30 seconds before requesting another code.');
     throw error;
   }
-  if (!local) {
+  if (!showCode) {
     try {
       const response = await fetch(webhook, {
         method: 'POST',
@@ -112,16 +123,24 @@ authRoutes.post('/otp/request', rateLimit(12, 15 * 60 * 1000), asyncRoute(async 
       throw new HttpError(502, 'Could not deliver the code. Try again.');
     }
   }
-  res.status(202).json({ resendAfter: 30, ...(local ? { testCode: code } : {}) });
+  if (demo) res.cookie(DEMO_COOKIE, demoToken, { ...cookieOptions(), maxAge: OTP_MS });
+  res.status(202).json({ resendAfter: 30, ...(showCode ? { testCode: code } : {}) });
 }));
 
 authRoutes.post('/otp/verify', rateLimit(40, 15 * 60 * 1000), asyncRoute(async (req, res) => {
-  const phone = phoneFrom(req.body);
+  const number = phoneFrom(req.body);
   const role = loginRole(req.body?.role);
-  const name = requiredText(req.body?.name, 'Name', 120);
+  const demo = number === DEMO_NUMBER;
+  const demoToken = demo ? readToken(req, DEMO_COOKIE) : null;
+  if (demo && role !== 'buyer') throw roleMismatch();
+  if (demo && !demoToken) throw new HttpError(400, 'Request a new demo code in this browser.');
+  const phone = demo ? `demo:${hash(demoToken)}` : number;
+  const name = demo ? 'Demo Guest' : requiredText(req.body?.name, 'Name', 120);
   const code = requiredText(req.body?.code, 'Code', 6);
   if (!/^\d{6}$/.test(code)) throw new HttpError(400, 'Enter the six-digit code.');
   const now = new Date();
+  const sessionDuration = demo ? DEMO_SESSION_MS : SESSION_MS;
+  const expiresAt = new Date(now.getTime() + sessionDuration);
   const match = { phone, role, attempts: { $gt: 0 }, expiresAt: { $gt: now } };
   const candidate = digest(phone, role, code);
   if (!await OtpChallenge.findOneAndDelete({ ...match, digest: candidate })) {
@@ -132,7 +151,7 @@ authRoutes.post('/otp/verify', rateLimit(40, 15 * 60 * 1000), asyncRoute(async (
   let user;
   try {
     user = await User.findOneAndUpdate({ phone, ...roleFilter }, {
-      $set: { name, role, verifiedAt: now },
+      $set: { name, role, verifiedAt: now, ...(demo ? { demoExpiresAt: expiresAt } : {}) },
     }, { upsert: role === 'buyer', new: true });
   } catch (error) {
     if (error.code === 11000) throw roleMismatch();
@@ -142,8 +161,9 @@ authRoutes.post('/otp/verify', rateLimit(40, 15 * 60 * 1000), asyncRoute(async (
   const token = randomBytes(32).toString('hex');
   const previous = readToken(req);
   if (previous) await Session.deleteOne({ tokenHash: hash(previous) });
-  await Session.create({ user: user._id, tokenHash: hash(token), expiresAt: new Date(now.getTime() + SESSION_MS) });
-  res.cookie(COOKIE, token, { ...cookieOptions(), maxAge: SESSION_MS }).json({ user: profile(user) });
+  await Session.create({ user: user._id, tokenHash: hash(token), expiresAt });
+  if (demo) res.clearCookie(DEMO_COOKIE, cookieOptions());
+  res.cookie(COOKIE, token, { ...cookieOptions(), maxAge: sessionDuration }).json({ user: profile(user) });
 }));
 
 authRoutes.get('/session', loadSession, (req, res) => res.json({ user: req.user ? profile(req.user) : null }));
@@ -177,6 +197,7 @@ export function savedItemRoutes(kind) {
     const update = cart
       ? { [req.body?.merge === true ? '$max' : '$set']: { quantity: quantity(req.body?.quantity) } }
       : { $setOnInsert: filter };
+    if (req.user.demoExpiresAt) update.$setOnInsert = { ...update.$setOnInsert, demoExpiresAt: req.user.demoExpiresAt };
     await Model.updateOne(filter, update, { upsert: true, runValidators: true });
     res.status(204).end();
   }));
