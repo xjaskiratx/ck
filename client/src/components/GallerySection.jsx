@@ -1,55 +1,17 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 
 const GALLERY_IMAGES = [
-  {
-    id: 1,
-    src: '/facility.webp',
-    title: 'Main Manufacturing Complex & Facility',
-    subtitle: 'High-Capacity Automated Knitting Plant – Ludhiana Facility'
-  },
-  {
-    id: 2,
-    src: '/facility.webp',
-    title: 'Circular Knitting Machinery Bays',
-    subtitle: 'Precision Multi-Gauge Production Line'
-  },
-  {
-    id: 3,
-    src: '/facility.webp',
-    title: 'Yarn Lab & Color Development Center',
-    subtitle: 'In-House Dyeing, Spectrophotometry & Shade Matching'
-  },
-  {
-    id: 4,
-    src: '/facility.webp',
-    title: 'Industrial Finishing & Steaming Plant',
-    subtitle: 'Pre-Shrunk Conditioning & Continuous Quality Inspection'
-  },
-  {
-    id: 5,
-    src: '/facility.webp',
-    title: 'Corporate Headquarters & Facade',
-    subtitle: 'Administrative & Merchandising Executive Offices'
-  },
-  {
-    id: 6,
-    src: '/facility.webp',
-    title: 'Design Studio & Client Showroom',
-    subtitle: 'Buyer Presentation Floor & Seasonal Knitwear Range'
-  },
-  {
-    id: 7,
-    src: '/facility.webp',
-    title: 'Master Showroom & Swatch Archive',
-    subtitle: 'Comprehensive Knitwear Library & Prototype Hub'
-  },
-  {
-    id: 8,
-    src: '/facility.webp',
-    title: 'Logistics, Warehouse & FOB Staging Area',
-    subtitle: 'Bulk Packaging, Palletizing & Global Export Despatch'
-  }
-];
+  ['High-Resolution Clothing Showroom Interior.png', 'Clothing showroom'],
+  ['Bright Garment Wholesale Warehouse.png', 'Garment wholesale warehouse'],
+  ['Bright Textile Showroom Warehouse.png', 'Textile showroom and warehouse'],
+  ['Bright Ladieswear Wholesale Showroom.png', 'Ladieswear wholesale showroom'],
+  ['Busy Kids’ Textile Store Interior.png', 'Kidswear store interior'],
+  ['Bright Garment Warehouse Aisle.png', 'Garment warehouse aisle'],
+  ['Bright Knitwear Warehouse Showroom Collage-2.png', 'Knitwear warehouse and showroom'],
+  ['Busy Textile Shop Packing Scene.png', 'Textile shop packing area'],
+  ['Bright Modern Open-Plan Office Workspace.png', 'Open-plan office'],
+  ['Bright, Busy Office Workspace.png', 'Office workspace'],
+].map(([filename, title]) => ({ id: filename, src: `/facility_photos/${encodeURIComponent(filename)}`, title }));
 
 // Tripled array for seamless infinite looping
 const SLIDES = [...GALLERY_IMAGES, ...GALLERY_IMAGES, ...GALLERY_IMAGES];
@@ -252,11 +214,7 @@ export default function GallerySection({ gallerySectionRef }) {
                       <div className="gallery-card-gradient" />
                     </div>
                     <div className="gallery-card-info">
-                      <span className="gallery-card-badge">
-                        AREA {String(((idx % COUNT) + 1)).padStart(2, '0')}
-                      </span>
                       <h3 className="gallery-card-title">{slide.title}</h3>
-                      <p className="gallery-card-sub">{slide.subtitle}</p>
                     </div>
                   </div>
                 );

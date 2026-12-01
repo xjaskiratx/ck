@@ -1,56 +1,6 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 
-const TESTIMONIALS = [
-  {
-    id: 1,
-    image: '/testimonial1.webp',
-    name: 'Rajesh Singhal',
-    location: 'Wholesale Buyer, Delhi',
-    stars: 5
-  },
-  {
-    id: 2,
-    image: '/testimonial2.webp',
-    name: 'Pooja Mehta',
-    location: 'Retail Chain Owner, Mumbai',
-    stars: 5
-  },
-  {
-    id: 3,
-    image: '/testimonial3.webp',
-    name: 'Vikram Malhotra',
-    location: 'Garment Distributor, Ludhiana',
-    stars: 5
-  },
-  {
-    id: 4,
-    image: '/testimonial4.webp',
-    name: 'Ananya Sharma',
-    location: 'Boutique Curator, Jaipur',
-    stars: 5
-  },
-  {
-    id: 5,
-    image: '/testimonial5.webp',
-    name: 'Harpreet Singh',
-    location: 'Wholesale Dealer, Amritsar',
-    stars: 5
-  },
-  {
-    id: 6,
-    image: '/testimonial6.webp',
-    name: 'Sunita Agarwal',
-    location: 'Textile Agency, Kolkata',
-    stars: 5
-  },
-  {
-    id: 7,
-    image: '/testimonial7.webp',
-    name: 'Amit Patel',
-    location: 'Retail Merchant, Ahmedabad',
-    stars: 5
-  }
-];
+import { TESTIMONIALS, TESTIMONIAL_POSTERS } from '../data/testimonialMedia';
 
 const SPEED = 24; // px/sec - slower, steady glide
 const END_PAUSE_SECONDS = 1.5; // pause at left and right flush ends
@@ -69,8 +19,17 @@ export default function VideoTestimonialsSection() {
   const isDraggingRef = useRef(false);
   const dragStartXRef = useRef(0);
   const dragStartOffsetRef = useRef(0);
+  const draggedRef = useRef(false);
+  const hasFocusRef = useRef(false);
+  const dialogRef = useRef(null);
+  const playButtonRef = useRef(null);
 
   const [isDragging, setIsDragging] = useState(false);
+  const [activeVideo, setActiveVideo] = useState(null);
+
+  useEffect(() => {
+    if (activeVideo && !dialogRef.current.open) dialogRef.current.showModal();
+  }, [activeVideo]);
 
   const updateMaxScroll = useCallback(() => {
     if (!trackRef.current || !viewportRef.current) return;
@@ -103,7 +62,8 @@ export default function VideoTestimonialsSection() {
       const dt = Math.min((timestamp - lastTimeRef.current) / 1000, 0.1);
       lastTimeRef.current = timestamp;
 
-      if (!isDraggingRef.current && !isHoveredRef.current && trackRef.current && viewportRef.current) {
+      if (!isDraggingRef.current && !isHoveredRef.current && !hasFocusRef.current &&
+          !dialogRef.current?.open && trackRef.current && viewportRef.current) {
         const maxScroll = Math.max(0, trackRef.current.scrollWidth - viewportRef.current.clientWidth);
         maxScrollRef.current = maxScroll;
 
@@ -181,18 +141,20 @@ export default function VideoTestimonialsSection() {
   const handlePointerDown = (e) => {
     if (e.button !== undefined && e.button !== 0) return;
     isDraggingRef.current = true;
+    draggedRef.current = false;
     dragStartXRef.current = e.clientX;
     dragStartOffsetRef.current = offsetRef.current;
-    setIsDragging(true);
-
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch (_) {}
   };
 
   const handlePointerMove = (e) => {
     if (!isDraggingRef.current) return;
     const deltaX = e.clientX - dragStartXRef.current;
+    if (!draggedRef.current) {
+      if (Math.abs(deltaX) <= 5) return;
+      draggedRef.current = true;
+      setIsDragging(true);
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
     const maxScroll = maxScrollRef.current;
     if (maxScroll > 0) {
       let newOffset = dragStartOffsetRef.current - deltaX;
@@ -213,9 +175,20 @@ export default function VideoTestimonialsSection() {
     isDraggingRef.current = false;
     setIsDragging(false);
 
-    try {
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch (_) {}
+    }
+  };
+
+  const moveCarousel = (direction) => {
+    const track = trackRef.current;
+    const card = track?.querySelector('.vtest-card');
+    if (!card) return;
+    const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
+    const step = card.getBoundingClientRect().width + gap;
+    offsetRef.current = Math.max(0, Math.min(maxScrollRef.current, offsetRef.current + step * direction));
+    track.style.transform = `translate3d(-${offsetRef.current}px, 0, 0)`;
+    pauseTimerRef.current = END_PAUSE_SECONDS;
   };
 
   return (
@@ -236,6 +209,13 @@ export default function VideoTestimonialsSection() {
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
+            onPointerLeave={(event) => {
+              if (!draggedRef.current) handlePointerUp(event);
+            }}
+            onFocus={() => { hasFocusRef.current = true; }}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) hasFocusRef.current = false;
+            }}
             onMouseEnter={() => {
               isHoveredRef.current = true;
             }}
@@ -245,12 +225,20 @@ export default function VideoTestimonialsSection() {
           >
             <div className="testimonials-track" ref={trackRef}>
               {TESTIMONIALS.map((item) => (
-                <article key={item.id} className="vtest-card">
-                  {/* Vertical 9:16 Ratio Media Box */}
-                  <div className="vtest-media-box">
+                <article key={item.src} className="vtest-card">
+                  <button
+                    type="button"
+                    className="vtest-media-box vtest-play-button"
+                    aria-label={`Play ${item.title}`}
+                    onClick={(event) => {
+                      if (draggedRef.current && event.detail !== 0) return;
+                      playButtonRef.current = event.currentTarget;
+                      setActiveVideo(item);
+                    }}
+                  >
                     <img
-                      src={item.image}
-                      alt={item.name}
+                      src={item.poster}
+                      alt=""
                       width="720"
                       height="1280"
                       loading="lazy"
@@ -258,30 +246,47 @@ export default function VideoTestimonialsSection() {
                       draggable="false"
                       className="vtest-img"
                     />
-                  </div>
-
-                  {/* Space Below: 5 Stars and Customer Name */}
+                    <span className="vtest-play-icon" aria-hidden="true">▶</span>
+                  </button>
                   <div className="vtest-info">
-                    <div className="vtest-stars" aria-label="5 out of 5 stars">
-                      {Array.from({ length: item.stars }).map((_, i) => (
-                        <svg
-                          key={i}
-                          className="vtest-star-icon"
-                          viewBox="0 0 24 24"
-                          aria-hidden="true"
-                        >
-                          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                        </svg>
-                      ))}
-                    </div>
-                    <span className="vtest-customer-name">{item.name}</span>
+                    <span className="vtest-customer-name">{item.title}</span>
                   </div>
                 </article>
               ))}
             </div>
           </div>
         </div>
+        <div className="vtest-carousel-controls">
+          <button type="button" className="gallery-nav-btn" onClick={() => moveCarousel(-1)} aria-label="Previous testimonial">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
+          </button>
+          <button type="button" className="gallery-nav-btn" onClick={() => moveCarousel(1)} aria-label="Next testimonial">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+          </button>
+        </div>
+        <details className="vtest-posters">
+          <summary>More from Chaman Knit</summary>
+          <div className="vtest-poster-grid">
+            {TESTIMONIAL_POSTERS.map(({ src, title }) => (
+              <img key={src} src={src} alt={title} loading="lazy" decoding="async" />
+            ))}
+          </div>
+        </details>
       </div>
+      <dialog ref={dialogRef} className="vtest-dialog" aria-labelledby="testimonial-video-title" onClose={() => {
+        setActiveVideo(null);
+        playButtonRef.current?.focus({ preventScroll: true });
+      }}>
+        {activeVideo && (
+          <>
+            <div className="vtest-dialog-header">
+              <h3 id="testimonial-video-title">{activeVideo.title}</h3>
+              <button type="button" className="drawer-mini-btn" onClick={() => dialogRef.current.close()}>Close</button>
+            </div>
+            <video src={activeVideo.src} poster={activeVideo.poster} controls playsInline autoPlay preload="metadata" />
+          </>
+        )}
+      </dialog>
     </section>
   );
 }

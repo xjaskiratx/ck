@@ -2670,6 +2670,47 @@ main {
   transform: scale(1.035);
 }
 
+.vtest-play-button { display: block; cursor: pointer; }
+.vtest-play-button:focus-visible { outline: 2px solid var(--tan-2); outline-offset: 2px; }
+.vtest-play-icon {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--blue-deep);
+  color: var(--paper);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, .25);
+}
+
+.vtest-carousel-controls { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+.vtest-posters { margin-top: 22px; border-top: 1px solid var(--blue-border); padding-top: 12px; }
+.vtest-posters summary { cursor: pointer; color: var(--blue-deep); font-weight: 600; }
+.vtest-poster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 130px), 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.vtest-poster-grid img { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: contain; border-radius: 8px; background: var(--creme-subtle); }
+.vtest-dialog {
+  width: min(92vw, 680px);
+  max-height: 92dvh;
+  padding: 14px;
+  margin: auto;
+  border: 1px solid var(--blue-border);
+  border-radius: 14px;
+  background: var(--creme-bg);
+  color: var(--blue-deep);
+}
+.vtest-dialog::backdrop { background: rgba(var(--blue-rgb), .72); }
+.vtest-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; }
+.vtest-dialog-header h3 { font-size: 16px; }
+.vtest-dialog video { display: block; width: 100%; max-height: 76dvh; background: #111; }
+
 /* Space Below: 5 Stars + Customer Name */
 .vtest-info {
   display: flex;

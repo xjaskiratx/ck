@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 
 export default function IntroSection({ scrollToSection }) {
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(78.68);
+  const [duration, setDuration] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showControls, setShowControls] = useState(true);
 
@@ -13,6 +13,7 @@ export default function IntroSection({ scrollToSection }) {
   const controlsTimeoutRef = useRef(null);
   const wasPlayingRef = useRef(true);
   const lastTimeRef = useRef(0);
+  const isInView = useRef(false);
 
   // Format seconds to mm:ss
   const formatTime = (secs) => {
@@ -42,10 +43,11 @@ export default function IntroSection({ scrollToSection }) {
             return;
           }
           const ratio = entry.intersectionRatio;
+          isInView.current = ratio > 0.05;
+          if (document.hidden) return;
           if (ratio > 0.05) {
             if (wasPlayingRef.current && v.paused) {
               v.play().catch(() => {});
-              setIsPlaying(true);
             }
           } else {
             if (!v.paused) {
@@ -68,13 +70,11 @@ export default function IntroSection({ scrollToSection }) {
       const v = videoRef.current;
       if (!v) return;
       if (document.hidden) {
-        wasPlayingRef.current = !v.paused;
         v.pause();
         setIsPlaying(false);
       } else {
-        if (wasPlayingRef.current) {
+        if (wasPlayingRef.current && isInView.current) {
           v.play().catch(() => {});
-          setIsPlaying(true);
         }
       }
     };
@@ -113,9 +113,10 @@ export default function IntroSection({ scrollToSection }) {
     const vid = videoRef.current;
     if (!vid) return;
     if (vid.paused) {
+      wasPlayingRef.current = true;
       vid.play().catch(() => {});
-      setIsPlaying(true);
     } else {
+      wasPlayingRef.current = false;
       vid.pause();
       setIsPlaying(false);
     }
@@ -189,12 +190,11 @@ export default function IntroSection({ scrollToSection }) {
             <video
               ref={videoRef}
               className="intro-video-el"
-              src="/introVideo.mp4"
-              autoPlay
+              src="/hd_introVideo.mp4"
               muted={isMuted}
               loop
               playsInline
-              preload="auto"
+              preload="metadata"
               onTimeUpdate={(e) => {
                 const t = e.currentTarget.currentTime;
                 if (Math.abs(t - lastTimeRef.current) >= 0.5) {
