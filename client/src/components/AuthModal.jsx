@@ -416,7 +416,7 @@ export default function AuthModal({ staffPortal = false }) {
           <form key="step-otp" className="auth-form auth-step-fade" onSubmit={handleVerifyOtp} noValidate>
             <span className="auth-eyebrow">OTP VERIFICATION</span>
             <h3 className="modal-title auth-otp-merged-title" id="authModalTitle">
-              Please enter the 6-digit code we sent to {maskedPhone}
+              {generatedOtp ? 'Enter the 6-digit demo code below' : `Please enter the 6-digit code we sent to ${maskedPhone}`}
             </h3>
             <div className="auth-change-row">
               <button
