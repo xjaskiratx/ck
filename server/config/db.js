@@ -4,6 +4,8 @@ import Inquiry from '../models/Inquiry.js';
 import { User, Session, OtpChallenge, WishlistItem, CartItem } from '../models/Account.js';
 import { Vendor, Brand, CatalogueCategory } from '../models/CatalogueOwnership.js';
 
+export const isDatabaseReady = () => mongoose.connection.readyState === 1;
+
 export async function connectDB() {
   await mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/chamanknit', {
     serverSelectionTimeoutMS: 5000,

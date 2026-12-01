@@ -1,6 +1,5 @@
 import express from 'express';
 import cors from 'cors';
-import mongoose from 'mongoose';
 import { randomUUID } from 'node:crypto';
 import productRoutes from './routes/productRoutes.js';
 import inquiryRoutes from './routes/inquiryRoutes.js';
@@ -8,6 +7,7 @@ import staffInquiryRoutes from './routes/staffInquiryRoutes.js';
 import catalogueManagementRoutes from './routes/catalogueManagementRoutes.js';
 import { authRoutes, savedItemRoutes } from './routes/accountRoutes.js';
 import { errorHandler, HttpError } from './middleware/http.js';
+import { isDatabaseReady } from './config/db.js';
 
 export function createApp() {
   const app = express();
@@ -22,11 +22,11 @@ export function createApp() {
   app.use('/api', cors({ origin: [...origins], credentials: true, exposedHeaders: ['X-Total-Count', 'X-Page', 'X-Page-Size'] }));
   app.use('/api', express.json({ limit: '64kb' }));
   app.get('/api/health', (req, res) => {
-    const ready = mongoose.connection.readyState === 1;
+    const ready = isDatabaseReady();
     res.status(ready ? 200 : 503).json({ status: ready ? 'healthy' : 'unavailable' });
   });
   app.use('/api', (req, res, next) => {
-    if (mongoose.connection.readyState !== 1) return next(new HttpError(503, 'Database unavailable.'));
+    if (!isDatabaseReady()) return next(new HttpError(503, 'Database unavailable.'));
     next();
   });
   app.use('/api/products', productRoutes);

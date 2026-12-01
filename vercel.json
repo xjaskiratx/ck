@@ -2,9 +2,13 @@
   "cleanUrls": true,
   "buildCommand": "npm run build --prefix client",
   "outputDirectory": "client/dist",
-  "installCommand": "npm install --prefix client",
+  "installCommand": "npm ci --prefix client && npm ci --prefix server --omit=dev",
   "framework": "vite",
   "rewrites": [
+    {
+      "source": "/api/:ckApiPath((?!dispatch$).+)",
+      "destination": "/api/dispatch"
+    },
     {
       "source": "/((?!api(?:/|$)).*)",
       "destination": "/"
