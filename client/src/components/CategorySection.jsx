@@ -1,8 +1,10 @@
+import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useRef, useEffect } from 'react';
 import { attachHorizontalWheelLock } from '../utils/carouselWheel';
 import ProductCard from './ProductCard';
 
 function CategorySection({ category, products }) {
+  const { t } = useLanguage();
   const gridRef = useRef(null);
 
   useEffect(() => {
@@ -71,7 +73,7 @@ function CategorySection({ category, products }) {
     <section className="category-section" id={`cat-${category.id}`}>
       <div className="category-title-row">
         <h3 className="category-heading">
-          {category.name}<span className="category-count">({products.length} Categories)</span>
+          {t(category.name)}<span className="category-count">({products.length} {t("Categories)")}</span>
         </h3>
       </div>
 

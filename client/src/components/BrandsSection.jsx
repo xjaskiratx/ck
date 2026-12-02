@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { BRAND_CATEGORIES } from '../data/brands';
 
@@ -5,6 +6,7 @@ const SPEED = 42; // px/sec - steady, readable speed
 const END_PAUSE_SECONDS = 1.4; // pause at each end (left start and right flush end)
 
 function BrandCategoryRow({ cat }) {
+  const { t } = useLanguage();
   const viewportRef = useRef(null);
   const trackRef = useRef(null);
   const offsetRef = useRef(0);
@@ -206,9 +208,9 @@ function BrandCategoryRow({ cat }) {
           {/* "& many more..." card on the right flush end */}
           <div
             className="brand-deal-card brand-deal-more-card"
-            title="And many more wholesale brands"
+            title={t("And many more wholesale brands")}
           >
-            <span className="brand-deal-more-text">&amp; many more...</span>
+            <span className="brand-deal-more-text">{t("& many more...")}</span>
           </div>
         </div>
       </div>
@@ -217,14 +219,15 @@ function BrandCategoryRow({ cat }) {
 }
 
 export default function BrandsSection() {
+  const { t } = useLanguage();
   return (
-    <section className="brands-deal-section" id="brands" aria-label="Brands We Deal In">
+    <section className="brands-deal-section" id="brands" aria-label={t("Brands We Deal In")}>
       <div className="brands-deal-container">
         {/* Section Header */}
         <div className="brands-deal-header">
-          <h2 className="brands-deal-title">BRANDS WE DEAL IN</h2>
+          <h2 className="brands-deal-title">{t("BRANDS WE DEAL IN")}</h2>
           <p className="brands-deal-subtitle">
-            Trusted manufacturing and wholesale supply partner for leading fashion labels across Men's, Women's, and Kids' apparel.
+            {t("Trusted manufacturing and wholesale supply partner for leading fashion labels across Men's, Women's, and Kids' apparel.")}
           </p>
         </div>
 

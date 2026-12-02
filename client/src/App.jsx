@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState, useCallback, lazy, Suspense } from 
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { CartProvider, useCart } from './context/CartContext';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import Header from './components/Header';
 import HeroSection from './components/HeroSection';
 import PromotionalBanner from './components/PromotionalBanner';
@@ -19,12 +19,21 @@ import VideoTestimonialsSection from './components/VideoTestimonialsSection';
 import LocationSection from './components/LocationSection';
 import FaqSection from './components/FaqSection';
 import Footer from './components/Footer';
+import WholesalePage from './components/WholesalePage';
+import { wholesalePages } from './data/seoPages';
+import { usePageMetadata } from './utils/pageMetadata';
+import { trackEvent, trackPage } from './utils/visitAnalytics';
+import { useLanguage } from './i18n/LanguageProvider.js';
+import { fadePageChange, navigateTo, pageHistoryEvent } from './utils/pageNavigation.js';
+import { reportsRoute, staffDestination } from './utils/staffAccess.js';
 
 // Code-split interaction-only overlays
 const ProductPage = lazy(() => import('./components/ProductPage'));
 const CartDrawer = lazy(() => import('./components/CartDrawer'));
 const AuthModal = lazy(() => import('./components/AuthModal'));
+const InterestModal = lazy(() => import('./components/InterestModal'));
 const StaffInquiriesPage = lazy(() => import('./components/StaffInquiriesPage'));
+const StaffReportsPage = lazy(() => import('./components/StaffReportsPage'));
 const CatalogueManagementPage = lazy(() => import('./components/CatalogueManagementPage'));
 
 const SECTION_IDS = [
@@ -40,12 +49,38 @@ const SECTION_IDS = [
   'faqs'
 ];
 
+const isCataloguePath = () => /^\/catalogue\/?$/.test(window.location.pathname);
+
+function CatalogueAccess({ product }) {
+  const { openAuthModal, sessionLoading } = useAuth();
+  const { t } = useLanguage();
+  return (
+    <main className="catalogue-page" id="catalogue-page">
+      <div className="catalogue-empty">
+        <h1>{t(product ? 'Sign in to view this product' : 'Sign in to view the catalogue')}</h1>
+        {sessionLoading
+          ? <p role="status">{t('Checking your session…')}</p>
+          : <button type="button" onClick={openAuthModal}>{t('Sign in')}</button>}
+      </div>
+    </main>
+  );
+}
+
 function MainApp() {
   const { selectedProduct, setSelectedProduct, productStatus, retryProduct } = useCart();
+  const { user, sessionLoading, openAuthModal } = useAuth();
   const [activeSection, setActiveSection] = useState('introduction');
-  const [isCataloguePage, setIsCataloguePage] = useState(() => typeof window !== 'undefined' && window.location.pathname === '/catalogue');
-  const [catalogueQuery, setCatalogueQuery] = useState(() => typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('q') || '' : '');
+  const [isCataloguePage, setIsCataloguePage] = useState(isCataloguePath);
+  const [catalogueSearch, setCatalogueSearch] = useState(() => window.location.search);
+  useEffect(() => {
+    const url = window.location.pathname;
+    trackPage(isCataloguePath() ? 'catalogue' : url === '/' && !productStatus && !selectedProduct ? 'home' : 'product');
+  }, [isCataloguePage, catalogueSearch, productStatus, selectedProduct]);
+  const catalogueParams = new URLSearchParams(catalogueSearch);
+  const catalogueQuery = catalogueParams.get('q') || '';
+  usePageMetadata({ product: selectedProduct, catalogue: isCataloguePage, locked: productStatus === 'locked', pending: productStatus === 'loading' || productStatus === 'error', missing: productStatus === 'missing' });
   const lenisRef = useRef(null);
+  const productRoute = Boolean(selectedProduct || productStatus);
   const bgCanvasRef = useRef(null);
   const isScrollingToSectionRef = useRef(false);
   const scrollTimeoutRef = useRef(null);
@@ -178,25 +213,38 @@ function MainApp() {
     };
   }, []);
 
+  useEffect(() => {
+    const home = document.getElementById('pageScrollWrapper');
+    if (!home) return;
+
+    const interactionEvents = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    const scrollToAnchor = () => document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+    const observer = new ResizeObserver(scrollToAnchor);
+    const stopTracking = () => {
+      observer.disconnect();
+      interactionEvents.forEach((event) => window.removeEventListener(event, stopTracking));
+    };
+    const followSectionLink = () => {
+      stopTracking();
+      const section = window.location.hash.slice(1);
+      if (!SECTION_IDS.includes(section) && !/^cat-(men|women|kids)$/.test(section)) return;
+      scrollToAnchor();
+      // Keep the anchor in place as sections above it load, until the visitor interacts.
+      observer.observe(home);
+      interactionEvents.forEach((event) => window.addEventListener(event, stopTracking, { passive: true }));
+    };
+
+    window.addEventListener('hashchange', followSectionLink);
+    followSectionLink();
+    return () => {
+      window.removeEventListener('hashchange', followSectionLink);
+      stopTracking();
+    };
+  }, [isCataloguePage, productStatus, selectedProduct]);
+
   const scrollToSection = useCallback((id) => {
-    if (selectedProduct) {
-      setSelectedProduct(null);
-      setTimeout(() => {
-        setActiveSection(id);
-        isScrollingToSectionRef.current = true;
-        if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
-        scrollTimeoutRef.current = setTimeout(() => {
-          isScrollingToSectionRef.current = false;
-        }, 1000);
-        if (id === 'hero') {
-          lenisRef.current?.scrollTo(0, { duration: 0.9 });
-          return;
-        }
-        const el = document.getElementById(id);
-        if (el && lenisRef.current) {
-          lenisRef.current.scrollTo(el, { offset: -140, duration: 0.9 });
-        }
-      }, 60);
+    if (productRoute || isCataloguePage) {
+      navigateTo(id === 'hero' ? '/' : `/#${id}`);
       return;
     }
 
@@ -215,19 +263,11 @@ function MainApp() {
     if (el && lenisRef.current) {
       lenisRef.current.scrollTo(el, { offset: -140, duration: 0.9 });
     }
-  }, [selectedProduct, setSelectedProduct]);
+  }, [productRoute, isCataloguePage]);
 
   const scrollToCategory = useCallback((catId) => {
-    if (selectedProduct) {
-      setSelectedProduct(null);
-      setTimeout(() => {
-        const el = document.getElementById(`cat-${catId}`);
-        if (el && lenisRef.current) {
-          lenisRef.current.scrollTo(el, { offset: -160, duration: 0.9 });
-        } else {
-          scrollToSection('catalogue');
-        }
-      }, 60);
+    if (productRoute || isCataloguePage) {
+      navigateTo(`/#cat-${catId}`);
       return;
     }
 
@@ -237,25 +277,32 @@ function MainApp() {
     } else {
       scrollToSection('catalogue');
     }
-  }, [selectedProduct, setSelectedProduct, scrollToSection]);
+  }, [productRoute, isCataloguePage, scrollToSection]);
 
   useEffect(() => {
     const handlePopState = () => {
-      setIsCataloguePage(window.location.pathname === '/catalogue');
-      setCatalogueQuery(new URLSearchParams(window.location.search).get('q') || '');
+      setIsCataloguePage(isCataloguePath());
+      setCatalogueSearch(window.location.search);
     };
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+    window.addEventListener(pageHistoryEvent, handlePopState);
+    return () => window.removeEventListener(pageHistoryEvent, handlePopState);
   }, []);
 
   const openCataloguePage = useCallback((query = '') => {
     const nextQuery = String(query || '').trim();
-    setSelectedProduct(null, { pushHistory: false });
-    window.history.pushState({}, '', nextQuery ? `/catalogue?q=${encodeURIComponent(nextQuery)}` : '/catalogue');
-    setCatalogueQuery(nextQuery);
-    setIsCataloguePage(true);
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [setSelectedProduct]);
+    if (nextQuery) trackEvent('catalogue_search');
+    const search = nextQuery ? `?q=${encodeURIComponent(nextQuery)}` : '';
+    fadePageChange(() => {
+      setSelectedProduct(null, { pushHistory: false });
+      if (!isCataloguePath() || window.location.search !== search) {
+        window.history.pushState({}, '', '/catalogue' + search);
+      }
+      setCatalogueSearch(search);
+      setIsCataloguePage(true);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (!user && !sessionLoading) openAuthModal();
+    });
+  }, [openAuthModal, sessionLoading, setSelectedProduct, user]);
 
   return (
     <>
@@ -271,18 +318,37 @@ function MainApp() {
         openCataloguePage={openCataloguePage}
       />
 
-      {/* Vertical Flush-Left Section Dots Tracker */}
-      <SectionDotsTracker
-        activeSection={activeSection}
-        scrollToSection={scrollToSection}
-      />
+      {!isCataloguePage && !productRoute && (
+        <SectionDotsTracker
+          activeSection={activeSection}
+          scrollToSection={scrollToSection}
+        />
+      )}
 
       {/* Continuous Page Document Flow (Continuous scrolling with Lenis) */}
-      {selectedProduct ? (
+      {!user && (isCataloguePage || productRoute) ? (
+        <>
+          <CatalogueAccess product={productRoute} />
+          <Footer />
+        </>
+      ) : selectedProduct ? (
         <Suspense fallback={null}>
           <ProductPage
             product={selectedProduct}
-            onBack={() => isCataloguePage ? openCataloguePage(catalogueQuery) : setSelectedProduct(null)}
+            onBack={() => {
+              const backToCatalogue = window.history.state?.catalogueReturn;
+              if (!backToCatalogue) {
+                setSelectedProduct(null);
+                return;
+              }
+              fadePageChange(() => {
+                setSelectedProduct(null, { pushHistory: false });
+                window.history.pushState({}, '', backToCatalogue);
+                setIsCataloguePage(true);
+                setCatalogueSearch(window.location.search);
+                window.scrollTo({ top: 0, behavior: 'instant' });
+              });
+            }}
           />
           <Footer
             scrollToSection={scrollToSection}
@@ -294,16 +360,17 @@ function MainApp() {
           <div className="catalogue-empty" role="status">
             <p>{{
               loading: 'Loading product…',
+              locked: 'Loading product…',
               missing: 'This product could not be found.',
               error: 'Could not load this product.',
             }[productStatus]}</p>
             {productStatus === 'error' && <button onClick={retryProduct}>Retry</button>}
-            {productStatus !== 'loading' && <button onClick={() => openCataloguePage()}>Browse catalogue</button>}
+            {['missing', 'error'].includes(productStatus) && <button onClick={() => openCataloguePage()}>Browse catalogue</button>}
           </div>
         </main>
       ) : isCataloguePage ? (
         <>
-          <CataloguePage initialQuery={catalogueQuery} />
+          <CataloguePage key={catalogueSearch} initialQuery={catalogueQuery} initialCategory={catalogueParams.get('category')} initialWeather={catalogueParams.get('weather')} />
           <Footer scrollToSection={scrollToSection} scrollToCategory={scrollToCategory} />
         </>
       ) : (
@@ -349,6 +416,11 @@ function MainApp() {
       <Suspense fallback={null}>
         <CartDrawer />
         <AuthModal />
+        <InterestModal
+          isCataloguePage={isCataloguePage}
+          catalogueCategory={catalogueParams.get('category') || ''}
+          catalogueSubcategory={catalogueParams.get('subcategory') || ''}
+        />
       </Suspense>
 
       {/* Floating WhatsApp Action Widget (Bottom Right) */}
@@ -357,20 +429,59 @@ function MainApp() {
   );
 }
 
+function WholesaleLanding({ page }) {
+  usePageMetadata({ page });
+  useEffect(() => { trackPage(page.contact ? 'contact' : 'wholesale_guide'); }, [page]);
+  const openCataloguePage = (query = '') => {
+    const search = query.trim();
+    if (search) trackEvent('catalogue_search');
+    navigateTo(search ? '/catalogue?' + new URLSearchParams({ q: search }) : '/catalogue');
+  };
+  return (
+    <>
+      <Header openCataloguePage={openCataloguePage} />
+      <WholesalePage page={page} />
+      <Footer />
+      <Suspense fallback={null}>
+        <CartDrawer standaloneLinks />
+        <AuthModal />
+      </Suspense>
+      <WhatsAppWidget />
+    </>
+  );
+}
+
+function LegacyWorkspaceLink({ role }) {
+  const destination = staffDestination(role, window.location.search);
+  useEffect(() => {
+    navigateTo(destination, { replace: true });
+  }, [destination]);
+  return <a href={destination}>Continue</a>;
+}
+
 export default function App() {
-  const isStaffPage = /^\/staff\/inquiries\/?$/.test(window.location.pathname);
-  const isManagementPage = /^\/manage\/catalogue\/?$/.test(window.location.pathname);
+  const path = window.location.pathname.replace(/\/$/, '');
+  const landingPage = wholesalePages[path];
+  const isStaffPage = path === '/staff/inquiries';
+  const reportRoute = reportsRoute.exec(path);
+  const isManagementPage = path === '/manage/catalogue';
+  const signInRoute = /^\/(staff|admin)\/sign-in$/.exec(path);
+  if (signInRoute) return <LegacyWorkspaceLink role={signInRoute[1]} />;
+  const workspace =
+    reportRoute ? <StaffReportsPage report={reportRoute[1]} /> :
+    isStaffPage ? <StaffInquiriesPage /> :
+    isManagementPage ? <CatalogueManagementPage /> : null;
   return (
     <AuthProvider>
-      {isStaffPage || isManagementPage ? (
-        <CartProvider>
+      {workspace ? (
+        <CartProvider resolveProductRoute={false}>
           <Suspense fallback={<p role="status">Loading…</p>}>
-            {isStaffPage ? <StaffInquiriesPage /> : <CatalogueManagementPage />}
+            {workspace}
             <CartDrawer standaloneLinks />
-            <AuthModal staffPortal={isStaffPage} />
+            <AuthModal />
           </Suspense>
         </CartProvider>
-      ) : <CartProvider><MainApp /></CartProvider>}
+      ) : <CartProvider>{landingPage ? <WholesaleLanding page={landingPage} /> : <MainApp />}</CartProvider>}
     </AuthProvider>
   );
 }

@@ -1,17 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
+    <style>
+      @view-transition { navigation: auto; }
+      @keyframes pageFadeOut { from { opacity: 1; } to { opacity: 0; } }
+      @keyframes pageFadeIn { from { opacity: 0; } to { opacity: 1; } }
+      ::view-transition-group(root) { animation: none; }
+      ::view-transition-old(root) { animation: pageFadeOut 150ms ease-in-out both; mix-blend-mode: normal; }
+      ::view-transition-new(root) { animation: pageFadeIn 150ms 150ms ease-in-out both; mix-blend-mode: normal; }
+      @media (prefers-reduced-motion: reduce) {
+        @view-transition { navigation: none; }
+      }
+    </style>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#fcb800" />
     <style>html{background:#faf8f5;color-scheme:light}</style>
-    <title>Chaman Knit | Wholesale Fashion – A World of Brands</title>
+    <title>Chaman Knit Ludhiana | Wholesale Knitwear Manufacturer</title>
     <link rel="icon" type="image/webp" href="/chaman_knit_diamond_logo.webp" />
     <link rel="apple-touch-icon" href="/chaman_knit_diamond_logo.webp" />
     <link rel="preload" as="image" href="/alt_hero.jpg" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Serif+Devanagari:wght@400;600;700&display=swap" media="print" onload="this.media='all'" />
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'" />
     <noscript>

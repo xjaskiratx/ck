@@ -1,11 +1,15 @@
+import { catalogueLabel } from '../i18n/catalogueLanguage';
+import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useState, useRef, useEffect } from 'react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../utils/api';
 import { inquirySubmissionKey } from '../utils/inquirySubmission';
 import { getProductPath } from '../utils/productUrl';
+import { navigateTo } from '../utils/pageNavigation';
 import InquiryHistory from './InquiryHistory';
 import { INQUIRY_STATUS } from '../data/inquiries';
+import { visitHeaders } from '../utils/visitAnalytics';
 
 function SlotQuantity({ value }) {
   const prevRef = useRef(value);
@@ -30,6 +34,7 @@ function SlotQuantity({ value }) {
 }
 
 export default function CartDrawer({ standaloneLinks = false }) {
+  const { t, language } = useLanguage();
   const {
     cart,
     removeFromCart,
@@ -53,9 +58,7 @@ export default function CartDrawer({ standaloneLinks = false }) {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [receipt, setReceipt] = useState(null);
-  const showWishlist = drawerView === 'wishlist';
   const showHistory = drawerView === 'history';
-  const drawerTitle = showWishlist ? 'Wishlist' : 'Wholesale inquiries';
   const submissionLock = useRef(false);
   const submissionCache = useRef(null);
   const [removingWishlistIds, setRemovingWishlistIds] = useState(() => new Set());
@@ -196,7 +199,7 @@ export default function CartDrawer({ standaloneLinks = false }) {
       const key = await inquirySubmissionKey(user.id, body, submissionCache);
       const saved = await api('/inquiries', {
         method: 'POST',
-        headers: { 'Idempotency-Key': key, 'X-Account-Id': user.id },
+        headers: { 'Idempotency-Key': key, 'X-Account-Id': user.id, ...visitHeaders() },
         body,
       });
       setReceipt({ ...saved, accountId: user.id });
@@ -223,39 +226,30 @@ export default function CartDrawer({ standaloneLinks = false }) {
         <div className="drawer-header">
           <div className="drawer-title-lockup">
             <img src="/logo-mark.webp" alt="CK Logo" className="drawer-logo-img" />
-            <h3 id="wholesale-drawer-title">{drawerTitle}</h3>
+            <h3 id="wholesale-drawer-title">{t("Wholesale Cart")}</h3>
           </div>
           <button className="drawer-close" onClick={() => setIsCartOpen(false)}>✕</button>
         </div>
 
-        {user && !showWishlist && (
-          <nav className="drawer-inquiry-nav" aria-label="Wholesale inquiries">
-            <button type="button" aria-pressed={!showHistory} onClick={() => {
-              setReceipt(null);
-              setDrawerView('inquiry');
-            }}>Inquiry bag</button>
-            <button type="button" aria-pressed={showHistory} onClick={() => setDrawerView('history')}>Inquiry history</button>
-          </nav>
-        )}
+        <nav className="drawer-inquiry-nav" aria-label={t("Wholesale cart views")}>
+          <button type="button" aria-pressed={!showHistory} onClick={() => setDrawerView('cart')}>{t("Cart")}</button>
+          <button type="button" aria-pressed={showHistory} onClick={() => setDrawerView('history')}>{t("History")}</button>
+        </nav>
         {user && !showHistory && drawerListError && (
           <div className="drawer-empty" role="alert">
-            <p>{drawerListError}</p>
-            <button type="button" className="btn btn-primary" onClick={retryDrawerList}>Retry sync</button>
+            <p>{t(drawerListError)}</p>
+            <button type="button" className="btn btn-primary" onClick={retryDrawerList}>{t("Retry sync")}</button>
           </div>
         )}
         {!user ? (
           <div className="drawer-empty drawer-auth-gate">
-            {showWishlist && wishlistItems.length > 0 && (
+            {!showHistory && wishlistItems.length > 0 && (
               <span className="drawer-saved-pill">
-                {wishlistItems.length} {wishlistItems.length === 1 ? 'Liked Item' : 'Liked Items'} Saved
+                {wishlistItems.length} {wishlistItems.length === 1 ? t("Liked Item") : t("Liked Items")} {t("Saved")}
               </span>
             )}
-            <h4>{showWishlist && wishlistItems.length > 0 ? 'Unlock Your Liked Items' : 'Login Required'}</h4>
-            <p>
-              {showWishlist && wishlistItems.length > 0
-                ? `You have ${wishlistItems.length} liked ${wishlistItems.length === 1 ? 'item' : 'items'} in your list that can only be accessed after logging in with OTP verification.`
-                : `Sign in to view your ${showWishlist ? 'wishlist' : 'wholesale inquiries'}.`}
-            </p>
+            <h4>{t("Login Required")}</h4>
+            <p>{showHistory ? t("Sign in to view your inquiry history.") : t("Sign in to view your wishlist and inquiry bag.")}</p>
             <button
               type="button"
               className="btn btn-primary auth-submit-btn drawer-login-btn"
@@ -264,33 +258,21 @@ export default function CartDrawer({ standaloneLinks = false }) {
                 requestProtectedAction(() => openCartDrawer(drawerView));
               }}
             >
-              Login with OTP
+              {t("Login with OTP")}
             </button>
           </div>
         ) : showHistory ? (
           <InquiryHistory key={user.id} accountId={user.id} />
-        ) : !showWishlist && receipt?.accountId === user.id ? (
-          <div className="drawer-success" role="status">
-            <h4>Inquiry received</h4>
-            <p className="drawer-inquiry-reference">{receipt.reference}</p>
-            <p>{INQUIRY_STATUS[receipt.status] || receipt.status}</p>
-            <button type="button" className="drawer-mini-btn" onClick={() => setDrawerView('history')}>View inquiry history</button>
-          </div>
         ) : drawerListLoading ? (
-          <div className="drawer-empty" role="status">{showWishlist ? 'Loading your wishlist…' : 'Loading your inquiry bag…'}</div>
-        ) : (showWishlist ? wishlistItems.length === 0 : !showInquirySection) ? (
-          drawerListError ? null : <div className="drawer-empty">
-            <p>{showWishlist ? 'Your wishlist is empty.' : 'Your inquiry bag is empty.'}</p>
-            <p className="drawer-subtext">{showWishlist ? 'Tap the heart on a product to save it here.' : 'Add styles from your wishlist to request samples or a quote.'}</p>
-          </div>
+          <div className="drawer-empty" role="status">{t("Loading your cart…")}</div>
         ) : (
           <div className="drawer-content" data-lenis-prevent>
-            {showWishlist && (
-              <div className="drawer-wishlist-section">
-                <h4 className="drawer-section-heading">Liked Items ({wishlistItems.length})</h4>
+            <section className="drawer-wishlist-section">
+              <h4 className="drawer-section-heading">{t("Wishlist (")}{wishlistItems.length})</h4>
+              {wishlistItems.length > 0 ? (
                 <div className="drawer-items">
                   {wishlistItems.map((item) => {
-                    const itemTitle = item.title || item.categoryName || 'Wholesale Item';
+                    const itemTitle = catalogueLabel(item.title || item.categoryName || t('Wholesale Item'), language);
                     const displayTitle = item.brand ? `${item.brand} — ${itemTitle}` : itemTitle;
                     const isRemoving = removingWishlistIds.has(item.id);
                     const isInCart = cart.some((c) => c.id === item.id);
@@ -309,33 +291,33 @@ export default function CartDrawer({ standaloneLinks = false }) {
                         <div className="drawer-item-info">
                           <h5>{displayTitle}</h5>
                           <span className="drawer-item-meta">
-                            {item.moq ? `MOQ ${item.moq}` : 'Wholesale Catalogue'}
+                            {item.moq ? `${t("Minimum order quantity")} ${item.moq}` : 'Wholesale Catalogue'}
                           </span>
                           <div className="drawer-wishlist-actions">
                             <button
                               type="button"
                               className="drawer-mini-btn"
                               onClick={() => {
-                                if (standaloneLinks) window.location.assign(getProductPath(item));
+                                if (standaloneLinks) navigateTo(getProductPath(item));
                                 else setSelectedProduct(item);
                                 setIsCartOpen(false);
                               }}
                             >
-                              View
+                              {t("View")}
                             </button>
                             <button
                               type="button"
                               className={`drawer-mini-btn drawer-mini-btn-primary ${isAdded ? 'is-added' : ''} ${bloomingId === item.id ? 'is-blooming' : ''}`}
                               onClick={() => handleAddToInquiry(item)}
                             >
-                              {isAdded ? 'Added ✓' : '+ Inquiry'}
+                              {isAdded ? t("Added ✓") : t("+ Inquiry")}
                             </button>
                             <button
                               type="button"
                               className="drawer-item-del"
                               onClick={() => handleAnimatedWishlistRemove(item.id)}
                             >
-                              Remove
+                              {t("Remove")}
                             </button>
                           </div>
                         </div>
@@ -343,16 +325,24 @@ export default function CartDrawer({ standaloneLinks = false }) {
                     );
                   })}
                 </div>
-              </div>
-            )}
+              ) : !drawerListError && <p className="drawer-subtext">{t("Tap the heart on a product to save it here.")}</p>}
+            </section>
 
-            {!showWishlist && showInquirySection && (
+            {receipt?.accountId === user.id ? (
+              <div className="drawer-success" role="status">
+                <h4>{t("Inquiry received")}</h4>
+                <p className="drawer-inquiry-reference">{receipt.reference}</p>
+                <p>{t(INQUIRY_STATUS[receipt.status] || receipt.status)}</p>
+                <button type="button" className="drawer-mini-btn" onClick={() => setDrawerView('history')}>{t("View inquiry history")}</button>
+                <button type="button" className="drawer-mini-btn" onClick={() => setReceipt(null)}>{t("Back to inquiry bag")}</button>
+              </div>
+            ) : showInquirySection ? (
               <div className={`drawer-inquiry-section ${isEmptyingInquiry ? 'is-emptying' : ''}`}>
-                <h4 className="drawer-section-heading">Inquiry Bag ({cart.length})</h4>
+                <h4 className="drawer-section-heading">{t("Inquiry Bag (")}{cart.length})</h4>
                 <div className="drawer-items">
                   {cart.map((item) => {
                     const isRemoving = removingCartIds.has(item.id);
-                    const itemTitle = item.title || item.categoryName || 'Wholesale Item';
+                    const itemTitle = catalogueLabel(item.title || item.categoryName || t('Wholesale Item'), language);
                     const displayTitle = item.brand ? `${item.brand} — ${itemTitle}` : itemTitle;
                     return (
                       <div key={item.id} className={`drawer-item ${isRemoving ? 'is-removing' : ''}`}>
@@ -360,13 +350,13 @@ export default function CartDrawer({ standaloneLinks = false }) {
                         <div className="drawer-item-info">
                           <h5>{displayTitle}</h5>
                           <span className="drawer-item-meta">
-                            {item.moq ? `MOQ ${item.moq}` : 'Wholesale Catalogue'}
+                            {item.moq ? `${t("Minimum order quantity")} ${item.moq}` : 'Wholesale Catalogue'}
                           </span>
                           <div className="drawer-item-qty">
                             <button onClick={() => updateQuantity(item.id, -1)}>−</button>
                             <SlotQuantity value={item.quantity} />
                             <button onClick={() => updateQuantity(item.id, 1)}>+</button>
-                            <button className="drawer-item-del" onClick={() => handleAnimatedCartRemove(item.id)}>Remove</button>
+                            <button className="drawer-item-del" onClick={() => handleAnimatedCartRemove(item.id)}>{t("Remove")}</button>
                           </div>
                         </div>
                       </div>
@@ -375,11 +365,11 @@ export default function CartDrawer({ standaloneLinks = false }) {
                 </div>
 
                 <form className={`drawer-form ${isEmptyingInquiry ? 'is-emptying' : ''}`} onSubmit={handleSubmit} noValidate>
-                  <h4>Buyer Details</h4>
+                  <h4>{t("Buyer Details")}</h4>
                   <div className="drawer-field">
                     <input
                       type="text"
-                      placeholder="Buyer / Merchandiser Name"
+                      placeholder={t("Buyer / Merchandiser Name")}
                       className={fieldErrors.name ? 'auth-input-error' : ''}
                       aria-invalid={Boolean(fieldErrors.name)}
                       value={buyerInfo.name}
@@ -390,14 +380,14 @@ export default function CartDrawer({ standaloneLinks = false }) {
                     />
                     <div className={`auth-error-wrap ${fieldErrors.name ? 'is-open' : ''}`}>
                       <div className="auth-error-inner">
-                        <p className="auth-error" role="alert">{fieldErrors.name}</p>
+                        <p className="auth-error" role="alert">{t(fieldErrors.name)}</p>
                       </div>
                     </div>
                   </div>
                   <div className="drawer-field">
                     <input
                       type="text"
-                      placeholder="Company / Brand / Retailer"
+                      placeholder={t("Company / Brand / Retailer")}
                       className={fieldErrors.company ? 'auth-input-error' : ''}
                       aria-invalid={Boolean(fieldErrors.company)}
                       value={buyerInfo.company}
@@ -408,14 +398,14 @@ export default function CartDrawer({ standaloneLinks = false }) {
                     />
                     <div className={`auth-error-wrap ${fieldErrors.company ? 'is-open' : ''}`}>
                       <div className="auth-error-inner">
-                        <p className="auth-error" role="alert">{fieldErrors.company}</p>
+                        <p className="auth-error" role="alert">{t(fieldErrors.company)}</p>
                       </div>
                     </div>
                   </div>
                   <div className="drawer-field">
                     <input
                       type="email"
-                      placeholder="Corporate Email"
+                      placeholder={t("Corporate Email")}
                       className={fieldErrors.email ? 'auth-input-error' : ''}
                       aria-invalid={Boolean(fieldErrors.email)}
                       value={buyerInfo.email}
@@ -426,22 +416,27 @@ export default function CartDrawer({ standaloneLinks = false }) {
                     />
                     <div className={`auth-error-wrap ${fieldErrors.email ? 'is-open' : ''}`}>
                       <div className="auth-error-inner">
-                        <p className="auth-error" role="alert">{fieldErrors.email}</p>
+                        <p className="auth-error" role="alert">{t(fieldErrors.email)}</p>
                       </div>
                     </div>
                   </div>
                   <textarea
-                    placeholder="Target Delivery Date, Port (FOB), or Custom Specs"
+                    placeholder={t("Target Delivery Date, Port (FOB), or Custom Specs")}
                     rows="3"
                     value={buyerInfo.notes}
                     onChange={(e) => setBuyerInfo({ ...buyerInfo, notes: e.target.value })}
                   ></textarea>
-                  {submitError && <p className="auth-error" role="alert">{submitError}</p>}
+                  {submitError && <p className="auth-error" role="alert">{t(submitError)}</p>}
                   <button type="submit" className="btn btn-primary drawer-submit-btn" disabled={submitting}>
-                    <span>{submitting ? 'Submitting...' : 'Submit Wholesale Inquiry'}</span>
+                    <span>{submitting ? t("Submitting...") : t("Submit Wholesale Inquiry")}</span>
                   </button>
                 </form>
               </div>
+            ) : (
+              <section>
+                <h4 className="drawer-section-heading">{t("Inquiry Bag (0)")}</h4>
+                {!drawerListError && <p className="drawer-subtext">{t("Add styles from your wishlist to request samples or a quote.")}</p>}
+              </section>
             )}
           </div>
         )}

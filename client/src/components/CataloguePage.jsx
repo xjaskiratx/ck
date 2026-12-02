@@ -1,11 +1,15 @@
+import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useEffect, useState } from 'react';
 import { CATEGORIES } from '../data/products';
 import { api } from '../utils/api';
+import { catalogueLabel, catalogueSearch } from '../i18n/catalogueLanguage';
 import ProductCard from './ProductCard';
+import { trackEvent } from '../utils/visitAnalytics';
 
 const PAGE_SIZE = 24;
 
 function CatalogueResults({ filters, reset }) {
+  const { t } = useLanguage();
   const [page, setPage] = useState(1);
   const [retry, setRetry] = useState(0);
   const [products, setProducts] = useState([]);
@@ -45,7 +49,7 @@ function CatalogueResults({ filters, reset }) {
   };
 
   return (
-    <section className="catalogue-page-results" aria-label="Catalogue products" aria-busy={loading}>
+    <section className="catalogue-page-results" aria-label={t("Catalogue products")} aria-busy={loading}>
       {products.length > 0 && (
         <div className="catalogue-product-grid">
           {products.map((product) => <ProductCard key={product.id} product={product} isCategoryCard />)}
@@ -54,27 +58,28 @@ function CatalogueResults({ filters, reset }) {
       {loading && page === 1 && <div className="catalogue-loading"><span /><span /><span /><span /></div>}
       {error && (
         <div className="catalogue-empty">
-          <p role="alert">{error}</p>
-          <button type="button" onClick={() => requestPage(page)}>Retry</button>
+          <p role="alert">{t(error)}</p>
+          <button type="button" onClick={() => requestPage(page)}>{t("Retry")}</button>
         </div>
       )}
       {!loading && !error && products.length === 0 && (
         <div className="catalogue-empty">
-          <h2>No styles found</h2><p>Try another search or category.</p><button onClick={reset}>Clear filters</button>
+          <h2>{t("No styles found")}</h2><p>{t("Try another search or category.")}</p><button onClick={reset}>{t("Clear filters")}</button>
         </div>
       )}
       {!error && (loading ? page > 1 : page * PAGE_SIZE < total) && (
         <button className="catalogue-load-more" disabled={loading} onClick={() => requestPage(page + 1)}>
-          {loading ? 'Loading styles…' : 'Load more styles'}
-          {!loading && <span>{total - products.length} remaining</span>}
+          {loading ? t("Loading styles…") : t("Load more styles")}
+          {!loading && <span>{total - products.length} {t("remaining")}</span>}
         </button>
       )}
     </section>
   );
 }
 
-export default function CataloguePage({ initialQuery = '' }) {
-  const [category, setCategory] = useState('all');
+export default function CataloguePage({ initialQuery = '', initialCategory, initialWeather }) {
+  const { t, language } = useLanguage();
+  const [category, setCategory] = useState(() => CATEGORIES.some(({ id }) => id === initialCategory) ? initialCategory : 'all');
   const [subcategory, setSubcategory] = useState('all');
   const [query, setQuery] = useState(initialQuery);
   const [facets, setFacets] = useState(null);
@@ -82,7 +87,7 @@ export default function CataloguePage({ initialQuery = '' }) {
   const [facetsRetry, setFacetsRetry] = useState(0);
   const [openCategory, setOpenCategory] = useState('all');
   const [brandFilter, setBrandFilter] = useState('all');
-  const [weatherFilter, setWeatherFilter] = useState('all');
+  const [weatherFilter, setWeatherFilter] = useState(initialWeather === 'Winter' ? 'Winter' : 'all');
   const [collection, setCollection] = useState('all');
 
   useEffect(() => {
@@ -101,7 +106,7 @@ export default function CataloguePage({ initialQuery = '' }) {
   for (const [key, value] of Object.entries({ category, subcategory, brand: brandFilter, weather: weatherFilter, collection })) {
     if (value !== 'all') params.set(key, value);
   }
-  if (query.trim()) params.set('q', query.trim());
+  if (query.trim()) params.set('q', catalogueSearch(query));
   const filters = params.toString();
 
   const reset = () => { setCategory('all'); setSubcategory('all'); setBrandFilter('all'); setWeatherFilter('all'); setCollection('all'); setQuery(''); setOpenCategory(null); };
@@ -118,21 +123,24 @@ export default function CataloguePage({ initialQuery = '' }) {
 
   return (
     <main className="catalogue-page" id="catalogue-page">
+      <h1 className="catalogue-index-heading">{t("Wholesale Clothing Catalogue")}</h1>
       <div className="catalogue-page-layout">
-        <aside className="catalogue-sidebar" aria-label="Catalogue categories">
-          <div className="catalogue-sidebar-title"><span>Browse by category</span><button onClick={reset}>Clear</button></div>
+        <aside className="catalogue-sidebar" aria-label={t("Catalogue categories")}>
+          <div className="catalogue-sidebar-title"><span>{t("Browse by category")}</span><button onClick={reset}>{t("Clear")}</button></div>
           {facetsError && (
             <button type="button" onClick={() => { setFacetsError(false); setFacetsRetry((value) => value + 1); }}>
-              Retry loading filters
+              {t("Retry loading filters")}
             </button>
           )}
-          <div className="catalogue-accordion-list">
+          <div className="catalogue-accordion-list" data-lenis-prevent onClick={(event) => {
+            if (event.target.closest('button')) trackEvent('filter_change');
+          }}>
             {categoryItems.map((item) => {
               const isOpen = openCategory === item.id;
               const itemSubcategories = facets?.subcategories?.[item.id] || [];
               return <div className={`catalogue-accordion ${isOpen ? 'is-open' : ''}`} key={item.id}>
-                <button className={`catalogue-accordion-trigger ${category === item.id ? 'is-selected' : ''}`} onClick={() => toggleCategory(item.id)} aria-expanded={isOpen}><span>{item.name}</span><i className="catalogue-chevron" aria-hidden="true" /></button>
-                {isOpen && <div className="catalogue-accordion-body">{itemSubcategories.map((name) => <button key={name} className={category === item.id && subcategory === name ? 'is-selected' : ''} onClick={() => { setCategory(item.id); setSubcategory(name); }}>{name}</button>)}</div>}
+                <button className={`catalogue-accordion-trigger ${category === item.id ? 'is-selected' : ''}`} onClick={() => toggleCategory(item.id)} aria-expanded={isOpen}><span>{t(item.name)}</span><i className="catalogue-chevron" aria-hidden="true" /></button>
+                {isOpen && <div className="catalogue-accordion-body">{itemSubcategories.map((name) => <button key={name} className={category === item.id && subcategory === name ? 'is-selected' : ''} onClick={() => { setCategory(item.id); setSubcategory(name); }}>{catalogueLabel(name, language)}</button>)}</div>}
               </div>;
             })}
             {merchandisingItems.map((item) => {
@@ -141,23 +149,23 @@ export default function CataloguePage({ initialQuery = '' }) {
                 <button className={`catalogue-accordion-trigger ${collection === item.id ? 'is-selected' : ''}`} onClick={() => {
                   setOpenCategory(isOpen ? null : item.id);
                   setCollection(collection === item.id ? 'all' : item.id);
-                }} aria-expanded={isOpen}><span>{item.name}</span><i className="catalogue-chevron" aria-hidden="true" /></button>
+                }} aria-expanded={isOpen}><span>{t(item.name)}</span><i className="catalogue-chevron" aria-hidden="true" /></button>
                 {isOpen && <div className="catalogue-accordion-body">{CATEGORIES.map(({ id, name }) => (
                   <button key={id} type="button" className={category === id ? 'is-selected' : ''} onClick={() => {
                     setCategory(category === id ? 'all' : id);
                     setSubcategory('all');
                     setCollection(item.id);
-                  }}>{name}</button>
+                  }}>{t(name)}</button>
                 ))}</div>}
               </div>;
             })}
             <div className={`catalogue-accordion ${openCategory === 'brand' ? 'is-open' : ''}`}>
-              <button className={`catalogue-accordion-trigger ${brandFilter !== 'all' ? 'is-selected' : ''}`} onClick={() => setOpenCategory((current) => current === 'brand' ? null : 'brand')} aria-expanded={openCategory === 'brand'}><span>Shop by brand</span><i className="catalogue-chevron" aria-hidden="true" /></button>
-              {openCategory === 'brand' && <div className="catalogue-accordion-body"><button className={brandFilter === 'all' ? 'is-selected' : ''} onClick={() => setBrandFilter('all')}>All brands</button>{brands.map((brand) => <button key={brand} className={brandFilter === brand ? 'is-selected' : ''} onClick={() => setBrandFilter(brand)}>{brand}</button>)}</div>}
+              <button className={`catalogue-accordion-trigger ${brandFilter !== 'all' ? 'is-selected' : ''}`} onClick={() => setOpenCategory((current) => current === 'brand' ? null : 'brand')} aria-expanded={openCategory === 'brand'}><span>{t("Shop by brand")}</span><i className="catalogue-chevron" aria-hidden="true" /></button>
+              {openCategory === 'brand' && <div className="catalogue-accordion-body"><button className={brandFilter === 'all' ? 'is-selected' : ''} onClick={() => setBrandFilter('all')}>{t("All brands")}</button>{brands.map((brand) => <button key={brand} className={brandFilter === brand ? 'is-selected' : ''} onClick={() => setBrandFilter(brand)}>{brand}</button>)}</div>}
             </div>
             <div className={`catalogue-accordion ${openCategory === 'weather' ? 'is-open' : ''}`}>
-              <button className={`catalogue-accordion-trigger ${weatherFilter !== 'all' ? 'is-selected' : ''}`} onClick={() => setOpenCategory((current) => current === 'weather' ? null : 'weather')} aria-expanded={openCategory === 'weather'}><span>Shop by weather</span><i className="catalogue-chevron" aria-hidden="true" /></button>
-              {openCategory === 'weather' && <div className="catalogue-accordion-body"><button className={weatherFilter === 'all' ? 'is-selected' : ''} onClick={() => setWeatherFilter('all')}>All weather</button>{weatherOptions.map((weather) => <button key={weather} className={weatherFilter === weather ? 'is-selected' : ''} onClick={() => setWeatherFilter(weather)}>{weather}</button>)}</div>}
+              <button className={`catalogue-accordion-trigger ${weatherFilter !== 'all' ? 'is-selected' : ''}`} onClick={() => setOpenCategory((current) => current === 'weather' ? null : 'weather')} aria-expanded={openCategory === 'weather'}><span>{t("Shop by weather")}</span><i className="catalogue-chevron" aria-hidden="true" /></button>
+              {openCategory === 'weather' && <div className="catalogue-accordion-body"><button className={weatherFilter === 'all' ? 'is-selected' : ''} onClick={() => setWeatherFilter('all')}>{t("All weather")}</button>{weatherOptions.map((weather) => <button key={weather} className={weatherFilter === weather ? 'is-selected' : ''} onClick={() => setWeatherFilter(weather)}>{t(weather)}</button>)}</div>}
             </div>
           </div>
         </aside>

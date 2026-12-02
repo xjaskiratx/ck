@@ -1,6 +1,8 @@
+import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useState, useRef, useEffect } from 'react';
 
 export default function IntroSection({ scrollToSection }) {
+  const { t } = useLanguage();
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -156,14 +158,14 @@ export default function IntroSection({ scrollToSection }) {
     <section
       className="intro-section"
       id="introduction"
-      aria-label="Brand Introduction Video"
+      aria-label={t("Brand Introduction Video")}
     >
       <div className="intro-container">
         {/* Section Header */}
         <div className="intro-header">
-          <h2 className="intro-title">INTRODUCTION</h2>
+          <h2 className="intro-title">{t("INTRODUCTION")}</h2>
           <p className="intro-subtitle">
-            Take a cinematic tour inside Chaman Knitwear: automated knitting bays, advanced yarn dyeing, and end-to-end wholesale craftsmanship in Ludhiana.
+            {t("Take a cinematic tour inside Chaman Knitwear: automated knitting bays, advanced yarn dyeing, and end-to-end wholesale craftsmanship in Ludhiana.")}
           </p>
         </div>
 
@@ -204,7 +206,7 @@ export default function IntroSection({ scrollToSection }) {
                 e.currentTarget.play().catch(() => {});
               }}
             >
-              Your browser does not support video playback.
+              {t("Your browser does not support video playback.")}
             </video>
 
             {/* Dark Vignette Overlay for Depth */}
@@ -236,7 +238,7 @@ export default function IntroSection({ scrollToSection }) {
                 <polyline points="7 23 3 19 7 15" />
                 <path d="M21 13v2a4 4 0 0 1-4 4H3" />
               </svg>
-              <span>SEAMLESS LOOP</span>
+              <span>{t("SEAMLESS LOOP")}</span>
             </div>
           </div>
 
@@ -247,7 +249,7 @@ export default function IntroSection({ scrollToSection }) {
               className="intro-timeline"
               onClick={handleSeek}
               role="slider"
-              aria-label="Video scrubber"
+              aria-label={t("Video scrubber")}
               aria-valuemin="0"
               aria-valuemax={duration}
               aria-valuenow={currentTime}
@@ -270,8 +272,8 @@ export default function IntroSection({ scrollToSection }) {
                   type="button"
                   className="intro-btn-action"
                   onClick={togglePlay}
-                  aria-label={isPlaying ? 'Pause' : 'Play'}
-                  title={isPlaying ? 'Pause' : 'Play'}
+                  aria-label={isPlaying ? t("Pause") : t("Play")}
+                  title={isPlaying ? t("Pause") : t("Play")}
                 >
                   {isPlaying ? (
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -298,8 +300,8 @@ export default function IntroSection({ scrollToSection }) {
                   type="button"
                   className="intro-btn-action"
                   onClick={toggleMute}
-                  aria-label={isMuted ? 'Unmute' : 'Mute'}
-                  title={isMuted ? 'Unmute' : 'Mute'}
+                  aria-label={isMuted ? t("Unmute") : t("Mute")}
+                  title={isMuted ? t("Unmute") : t("Mute")}
                 >
                   {isMuted ? (
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -319,8 +321,8 @@ export default function IntroSection({ scrollToSection }) {
                   type="button"
                   className="intro-btn-action"
                   onClick={toggleFullscreen}
-                  aria-label={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
-                  title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
+                  aria-label={isFullscreen ? t("Exit Fullscreen") : t("Enter Fullscreen")}
+                  title={isFullscreen ? t("Exit Fullscreen") : t("Enter Fullscreen")}
                 >
                   {isFullscreen ? (
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">

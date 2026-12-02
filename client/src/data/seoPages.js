@@ -1,0 +1,165 @@
+export const siteOrigin = new URL(import.meta.env?.VITE_SITE_URL || 'https://ck-final-demo.vercel.app').origin;
+export const business = {
+  name: 'Chaman Knit Ware',
+  phone: '+919877995203',
+  displayPhone: '+91 98779 95203',
+  street: 'Near Daresi Ground, Police Station Division No. 4, Purana Bazar',
+  city: 'Ludhiana',
+  region: 'Punjab',
+  whatsapp: 'https://wa.me/919877995203?text=Please%20send%20the%20Chaman%20Knit%20wholesale%20catalogue.',
+  directions: 'https://www.google.com/maps/dir/?api=1&destination=Chaman+Knit,+Near+Daresi+Ground,+Police+Station+Division+No.+4,+Purana+Bazar,+Ludhiana,+Punjab',
+};
+
+export const homeHeading = ['Wholesale Knitwear', 'Made in Ludhiana'];
+export const homeDescription = 'Chaman Knit Ware manufactures and supplies wholesale knitwear and winter wear for men, women and kids. Based in Ludhiana since 1985, we serve retailers and distributors across India.';
+export const homePage = {
+  title: 'Chaman Knit Ludhiana | Wholesale Knitwear Manufacturer',
+  description: 'Shop wholesale knitwear in Ludhiana. Chaman Knit Ware supplies men’s, women’s and kids’ winter wear to retailers and distributors across India.',
+};
+export const cataloguePage = {
+  title: 'Wholesale Clothing Catalogue | Chaman Knit Ware',
+  description: 'Browse wholesale sweaters, cardigans, hoodies, thermals and more for men, women and children from Chaman Knit Ware in Ludhiana.',
+};
+
+export const wholesalePages = {
+  '/mens-knitwear-wholesale-ludhiana': {
+    link: 'Men’s Knitwear',
+    title: 'Men’s Knitwear Wholesale Ludhiana | Chaman Knit',
+    heading: 'Men’s Knitwear Wholesale in Ludhiana',
+    description: 'Source men’s sweaters, cardigans, hoodies, jackets, thermals and T-shirts in bulk from Chaman Knit Ware in Ludhiana.',
+    sections: [
+      ['Winter layers', 'Choose men’s sweaters, cardigans, hoodies, sweatshirts and jackets for your winter clothing range. Ask about the available colours, size runs and bulk quantities.'],
+      ['Thermals and hosiery', 'Order men’s thermal sets, vests and hosiery basics alongside seasonal stock.'],
+      ['Casualwear and tracksuits', 'Ask our Ludhiana wholesale team about men’s T-shirts, polo shirts, tracksuits and lowers for casual and activewear ranges.'],
+    ],
+    category: 'men',
+  },
+  '/womens-knitwear-wholesale-ludhiana': {
+    link: 'Women’s Knitwear',
+    title: 'Women’s Knitwear Wholesale Ludhiana | Chaman Knit',
+    heading: 'Women’s Knitwear Wholesale in Ludhiana',
+    description: 'Source ladies’ sweaters, cardigans, shrugs, tops and leggings in bulk for boutiques and garment shops from Chaman Knit Ware in Ludhiana.',
+    sections: [
+      ['Sweaters and woollen wear', 'Browse ladies’ sweaters, cardigans, pullovers, shrugs and winter jackets for your shop’s cold-weather range.'],
+      ['Casualwear and basics', 'Request wholesale rates for women’s hoodies, sweatshirts, tops and T-shirts, plus thermal sets and leggings in available sizes and colours.'],
+    ],
+    category: 'women',
+  },
+  '/kids-knitwear-wholesale-ludhiana': {
+    link: 'Kids’ Knitwear',
+    title: 'Kids’ Knitwear Wholesale Ludhiana | Chaman Knit',
+    heading: 'Kids’ Knitwear Wholesale in Ludhiana',
+    description: 'Explore children’s winter wear, baby sweaters, hoodies, jackets and thermals in bulk from Chaman Knit Ware in Ludhiana.',
+    sections: [
+      ['Baby woollens and children’s sweaters', 'Browse baby sweaters and warm woollen sets, boys’ and girls’ sweaters, and kids’ cardigans. Ask for current newborn and children’s size ranges.'],
+      ['Casualwear and warm layers', 'Source kids’ hoodies, sweatshirts, jackets, thermals, tracksuits and T-shirts. Our wholesale team can confirm size packs and stock for your order.'],
+    ],
+    category: 'kids',
+  },
+  '/winter-wear-wholesale-ludhiana': {
+    link: 'Winter Wear',
+    title: 'Winter Wear Wholesale Ludhiana | Chaman Knit Ware',
+    heading: 'Winter Wear Wholesale in Ludhiana',
+    description: 'Order winter wear in bulk for men, women and kids. Browse sweaters, hoodies, jackets, woollen clothing and thermals from Chaman Knit Ware.',
+    sections: [
+      ['Seasonal stock for retailers', 'Build a winter collection with wholesale sweaters and cardigans, hoodies, jackets and thermal wear. Ask about fits, fabric and stock before placing a bulk order.'],
+      ['Visit Ludhiana or order remotely', 'Visit our showroom near Daresi Ground in the Purana Bazar wholesale garment district, or request the winter catalogue on WhatsApp. We supply woollen wear to retailers in Punjab and across India.'],
+    ],
+    catalogueQuery: 'weather=Winter',
+  },
+  '/about-chaman-knit': {
+    link: 'About Chaman Knit',
+    title: 'About Chaman Knit | Hosiery Manufacturer Ludhiana',
+    heading: 'About Chaman Knit Ware',
+    description: 'Established in Ludhiana in 1985, Chaman Knit Ware manufactures knitwear and hosiery and supplies readymade garments to wholesale buyers across India.',
+    sections: [
+      ['From Ludhiana since 1985', 'Chaman Knit Ware began as a Ludhiana hosiery wholesaler. Today we manufacture our own knitwear and source readymade garments across more than 500 brands for shops and showrooms.'],
+      ['Supplying retailers and distributors', 'We have worked with more than 12,700 wholesale customers across 26 states. Our network includes buyers in Punjab, Haryana, Delhi, Himachal Pradesh and Jammu.'],
+    ],
+  },
+  '/wholesale-knitwear-ludhiana': {
+    link: 'Wholesale Ordering',
+    title: 'Bulk Garment Orders | Chaman Knit Ware Ludhiana',
+    heading: 'Order Wholesale Knitwear and Garments',
+    description: 'Request the Chaman Knit wholesale catalogue and bulk garment prices. Minimum wholesale order value is ₹75,000.',
+    sections: [
+      ['Request stock and pricing', 'Call or WhatsApp our Ludhiana team for the current wholesale catalogue. Share your styles, sizes and quantities so we can confirm stock, wholesale rates and your dispatch date.'],
+      ['Minimum order and dispatch', 'Our minimum wholesale order value is ₹75,000. Confirm dispatch timing with the team when you order, including whether stock can be sent the same day after payment.'],
+      ['Dealer and distributor enquiries', 'We supply readymade garments and knitwear in bulk for retailers, wholesalers, dealers and distributors. Contact us to discuss supply and terms for your area. GSTIN 03AAOFC1105C1ZA.'],
+    ],
+  },
+  '/contact': {
+    link: 'Contact & Showroom',
+    title: 'Chaman Knit Contact Number & WhatsApp | Ludhiana',
+    heading: 'Contact Chaman Knit Ware in Ludhiana',
+    description: 'Call or WhatsApp +91 98779 95203 for the wholesale catalogue, prices and dealer enquiries. Visit our showroom near Daresi Ground, Ludhiana.',
+    sections: [
+      ['Showroom address', 'Near Daresi Ground, Police Station Division No. 4, Purana Bazar, Ludhiana, Punjab.'],
+      ['Visiting hours', 'Monday to Saturday, 9 AM to 8 PM. Sunday, 7 AM to 2 PM.'],
+    ],
+    contact: true,
+  },
+};
+
+export const wholesaleFaqs = [
+  ['Is Chaman Knit a manufacturer or a wholesaler?', 'Both. We manufacture our own knitwear and hosiery in Ludhiana and supply readymade garments from more than 500 brands.'],
+  ['How do I get the latest wholesale catalogue and prices?', 'Message +91 98779 95203 on WhatsApp. Our team can send the current catalogue and confirm prices, stock and dispatch dates.'],
+  ['What is the minimum wholesale order?', 'The minimum wholesale order value is ₹75,000. Production orders can have separate minimum quantities based on the style and yarn.'],
+  ['Can you supply my shop outside Punjab?', 'Yes. We supply retailers and distributors across India, including Haryana, Delhi, Himachal Pradesh and Jammu.'],
+];
+
+export function collectionUrl(page) {
+  const query = page.category ? 'category=' + page.category : page.catalogueQuery;
+  return query ? '/catalogue?' + query : '/catalogue';
+}
+
+export function productMetadata(product) {
+  const name = String(product.title || product.categoryName || product.artNo).trim();
+  const brand = product.brand?.trim();
+  const category = { men: 'men’s', women: 'women’s', kids: 'kids’' }[product.category];
+  const label = brand && !name.toLowerCase().startsWith(brand.toLowerCase()) ? brand + ' ' + name : name;
+  const details = [`Browse ${label}, a ${category ? category + ' ' : ''}wholesale style from Chaman Knit Ware, Ludhiana.`, product.artNo && 'Style ' + product.artNo + '.'].filter(Boolean).join(' ');
+  return {
+    title: label + ' | Chaman Knit Ware',
+    description: details.length > 160 ? details.slice(0, 157).trimEnd() + '…' : details,
+    image: product.img || product.images?.[0],
+    name: label,
+    type: 'product',
+  };
+}
+
+export function productSchema(product, origin = siteOrigin) {
+  const page = productMetadata(product);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: page.name,
+    description: product.desc || product.description || page.description,
+    url: new URL(product.url, origin).href,
+    sku: product.artNo || product.id,
+    ...(page.image && { image: new URL(page.image, origin).href }),
+    ...(product.brand && { brand: { '@type': 'Brand', name: product.brand } }),
+  };
+}
+
+export function businessSchema(origin = siteOrigin) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    '@id': origin + '/#business',
+    name: business.name,
+    url: origin + '/',
+    logo: origin + '/logo-mark.webp',
+    image: origin + '/alt_hero.jpg',
+    telephone: business.phone,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: business.street,
+      addressLocality: business.city,
+      addressRegion: business.region,
+      addressCountry: 'IN',
+    },
+    openingHours: ['Mo-Sa 09:00-20:00', 'Su 07:00-14:00'],
+    areaServed: 'India',
+  };
+}

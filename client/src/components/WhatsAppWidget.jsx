@@ -1,23 +1,25 @@
+import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useState } from 'react';
+import { business } from '../data/seoPages';
+import { trackEvent } from '../utils/visitAnalytics';
 
 export default function WhatsAppWidget() {
+  const { t } = useLanguage();
   const [isHovered, setIsHovered] = useState(false);
-  const phoneNumber = '919877995203';
-  const message = encodeURIComponent('Hello Chaman Knitwear, I am interested in wholesale knitwear inquiry.');
-  const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`;
 
   return (
     <aside
       className="whatsapp-widget-wrap"
-      aria-label="Direct WhatsApp Contact"
+      aria-label={t("Direct WhatsApp Contact")}
     >
       <a
-        href={whatsappUrl}
+        href={business.whatsapp}
         target="_blank"
         rel="noopener noreferrer"
         className="whatsapp-widget-btn"
-        aria-label="Chat with Chaman Knitwear on WhatsApp (9877995203)"
-        title="Chat on WhatsApp (+91 9877995203)"
+        aria-label={`Chat with Chaman Knitwear on WhatsApp (${business.displayPhone})`}
+        title={`Chat on WhatsApp (${business.displayPhone})`}
+        onClick={() => trackEvent('whatsapp_click')}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
@@ -39,7 +41,7 @@ export default function WhatsAppWidget() {
 
         {/* Hover Text Pill */}
         <span className={`whatsapp-widget-tooltip ${isHovered ? 'is-visible' : ''}`}>
-          Chat with us
+          {t("Chat with us")}
         </span>
       </a>
     </aside>

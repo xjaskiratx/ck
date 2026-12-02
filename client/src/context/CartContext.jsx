@@ -2,6 +2,8 @@ import React, { createContext, useContext, useState, useEffect, useMemo, useCall
 import { api } from '../utils/api';
 import { useAuth } from './AuthContext';
 import { useSavedItems } from './useSavedItems';
+import { trackEvent } from '../utils/visitAnalytics';
+import { fadePageChange, pageHistoryEvent, replacePageUrl } from '../utils/pageNavigation';
 import {
   getProductPath,
   getProductIdentifier,
@@ -9,12 +11,12 @@ import {
 } from '../utils/productUrl';
 
 const WISHLIST_STORAGE_KEY = 'ck_wishlist_items';
-const DEFAULT_DOCUMENT_TITLE = 'Chaman Knit | Wholesale Fashion – A World of Brands';
 
 const CartContext = createContext();
 
-export function CartProvider({ children }) {
-  const { user } = useAuth();
+export function CartProvider({ children, resolveProductRoute = true }) {
+  const { user, sessionLoading } = useAuth();
+  const accountId = user?.id;
   const canUseBuyerTools = !user || !user.role || user.role === 'buyer';
   const buyerId = canUseBuyerTools ? user?.id : undefined;
   const savedCart = useSavedItems('cart', 'ck_guest_cart', buyerId);
@@ -22,14 +24,14 @@ export function CartProvider({ children }) {
   const cart = canUseBuyerTools ? savedCart.items : [];
   const wishlistItems = canUseBuyerTools ? savedWishlist.items : [];
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [drawerView, setDrawerView] = useState('wishlist');
-  const openCartDrawer = useCallback((view = 'wishlist') => {
+  const [drawerView, setDrawerView] = useState('cart');
+  const openCartDrawer = useCallback((view = 'cart') => {
     if (!canUseBuyerTools) return;
     setDrawerView(view);
     setIsCartOpen(true);
   }, [canUseBuyerTools]);
   const [selectedProduct, setSelectedProductState] = useState(null);
-  const [productStatus, setProductStatus] = useState(() => getProductIdFromLocation() ? 'loading' : null);
+  const [productStatus, setProductStatus] = useState(() => resolveProductRoute && getProductIdFromLocation() ? 'loading' : null);
   const productRequest = useRef(null);
 
   const loadProduct = useCallback(async (identifier, canonicalize = false) => {
@@ -51,65 +53,59 @@ export function CartProvider({ children }) {
       setSelectedProductState(product);
       setProductStatus(null);
       if (canonicalize && (window.location.pathname !== getProductPath(product) || window.location.search)) {
-        window.history.replaceState({ productId: getProductIdentifier(product) }, '', getProductPath(product));
+        replacePageUrl({ ...window.history.state, productId: getProductIdentifier(product) }, getProductPath(product));
       }
     } catch (error) {
-      if (!controller.signal.aborted) setProductStatus(error.status === 404 ? 'missing' : 'error');
+      if (!controller.signal.aborted) setProductStatus(error.status === 401 ? 'locked' : error.status === 404 ? 'missing' : 'error');
     }
   }, []);
 
   const setSelectedProduct = useCallback((product, { pushHistory = true } = {}) => {
-    if (product) {
-      const nextPath = getProductPath(product);
-      if (pushHistory && window.location.pathname !== nextPath) {
-        window.history.pushState(
-          { productId: getProductIdentifier(product) },
-          '',
-          nextPath
-        );
-      }
-    } else if (
-      pushHistory &&
-      (window.location.pathname !== '/' ||
-        window.location.search.includes('product='))
-    ) {
-      window.history.pushState({}, '', '/');
+    const path = product ? getProductPath(product) : '/';
+    const identifier = product ? getProductIdentifier(product) : null;
+    if (pushHistory && (window.location.pathname !== path || window.location.search.includes('product='))) {
+      fadePageChange(() => {
+        const catalogueReturn = /^\/catalogue\/?$/.test(window.location.pathname)
+          ? '/catalogue' + window.location.search
+          : window.history.state?.catalogueReturn;
+        window.history.pushState(product ? { productId: identifier, catalogueReturn } : {}, '', path);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        void loadProduct(identifier, Boolean(product));
+      });
+      return;
     }
-    void loadProduct(product ? getProductIdentifier(product) : null, Boolean(product && pushHistory));
+    void loadProduct(identifier, Boolean(product && pushHistory));
   }, [loadProduct]);
-
-  // Update document title for the active product
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    if (selectedProduct) {
-      const brand = String(selectedProduct.brand || 'CHAMAN KNIT').toUpperCase();
-      const name = selectedProduct.categoryName || selectedProduct.title || 'Product';
-      document.title = `${brand} – ${name} | Chaman Knit`;
-    } else {
-      document.title = DEFAULT_DOCUMENT_TITLE;
-    }
-  }, [selectedProduct]);
 
   // Resolve product from URL on initial load and browser back/forward navigation
   useEffect(() => {
-    const handlePopState = () => { void loadProduct(getProductIdFromLocation(), true); };
+    if (!resolveProductRoute || sessionLoading) return;
+    const handlePopState = () => {
+      const identifier = getProductIdFromLocation();
+      if (identifier && !accountId) {
+        productRequest.current?.abort();
+        setSelectedProductState(null);
+        setProductStatus('locked');
+        return;
+      }
+      void loadProduct(identifier, true);
+    };
     handlePopState();
-    window.addEventListener('popstate', handlePopState);
+    window.addEventListener(pageHistoryEvent, handlePopState);
     return () => {
       productRequest.current?.abort();
-      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener(pageHistoryEvent, handlePopState);
     };
-  }, [loadProduct]);
+  }, [accountId, loadProduct, resolveProductRoute, sessionLoading]);
 
   const wishlist = useMemo(
     () => new Set(wishlistItems.map((item) => item.id)),
     [wishlistItems]
   );
 
-  const wishlistCount = wishlistItems.length;
-
   const addToCart = (product) => {
     if (!canUseBuyerTools) return;
+    trackEvent('bag_add');
     savedCart.change(product.id, (prev) => {
       const existing = prev.find((item) => item.id === product.id);
       if (existing) {
@@ -148,6 +144,7 @@ export function CartProvider({ children }) {
         ? productOrId.id || productOrId.artNo || productOrId.categoryName || productOrId.title
         : productOrId;
     if (!targetId) return;
+    if (!wishlist.has(targetId)) trackEvent('wishlist_add');
 
     savedWishlist.change(targetId, (prev) => {
       const exists = prev.some((item) => item.id === targetId);
@@ -163,8 +160,6 @@ export function CartProvider({ children }) {
   };
 
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
-  const visibleList = drawerView === 'wishlist' ? savedWishlist : savedCart;
-
   return (
     <CartContext.Provider
       value={{
@@ -175,10 +170,12 @@ export function CartProvider({ children }) {
         updateQuantity,
         wishlist,
         wishlistItems,
-        wishlistCount,
-        drawerListLoading: visibleList.loading,
-        drawerListError: visibleList.error,
-        retryDrawerList: visibleList.retry,
+        drawerListLoading: savedWishlist.loading || savedCart.loading,
+        drawerListError: savedWishlist.error || savedCart.error,
+        retryDrawerList: () => {
+          savedWishlist.retry();
+          savedCart.retry();
+        },
         toggleWishlist,
         isCartOpen: canUseBuyerTools && isCartOpen,
         canUseBuyerTools,

@@ -1,7 +1,9 @@
+import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useState, useRef, useEffect } from 'react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../utils/api';
+import { catalogueLabel, catalogueSearch } from '../i18n/catalogueLanguage';
 import BrandLogo from './BrandLogo';
 import { INQUIRY_STATUS } from '../data/inquiries';
 
@@ -26,11 +28,13 @@ const TRENDING_SEARCHES = [
 
 // Isolated typewriter text subcomponent to avoid re-rendering entire Header on every character tick
 const TypewriterText = React.memo(function TypewriterText() {
+  const { t, language } = useLanguage();
   const [wordIndex, setWordIndex] = useState(0);
   const [displayText, setDisplayText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
+    if (language === 'hi') return;
     const fullWord = SEARCH_WORDS[wordIndex];
     let timer;
 
@@ -58,38 +62,43 @@ const TypewriterText = React.memo(function TypewriterText() {
     }
 
     return () => clearTimeout(timer);
-  }, [displayText, isDeleting, wordIndex]);
+  }, [displayText, isDeleting, language, wordIndex]);
 
   return (
     <div className="search-typewriter-text" aria-hidden="true">
-      <span className="typewriter-prefix">Search</span>
-      <span className="typewriter-quote">"</span>
-      <span className="typewriter-word">{displayText}</span>
-      <span className="typewriter-cursor">|</span>
-      <span className="typewriter-quote">"</span>
+      <span className="typewriter-prefix">{t("Search")}</span>
+      {language === 'en' && <>
+        <span className="typewriter-quote">"</span>
+        <span className="typewriter-word">{displayText}</span>
+        <span className="typewriter-cursor">|</span>
+        <span className="typewriter-quote">"</span>
+      </>}
     </div>
   );
 });
 
 export default function Header({ scrollToCategory, scrollToSection, openCataloguePage, onInquirySearch, inquiryDateParams = '', workspace = false }) {
-  const { cartCount, wishlistCount, openCartDrawer, canUseBuyerTools } = useCart();
-  const { user, openAuthModal, requestProtectedAction } = useAuth();
+  const { t, language, setLanguage } = useLanguage();
+  const { cartCount, openCartDrawer, canUseBuyerTools } = useCart();
+  const { user, openAuthModal } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [suggestions, setSuggestions] = useState(null);
   const trimmed = searchQuery.trim();
   const inquiryMode = Boolean(onInquirySearch);
+  const isStaff = user?.role === 'staff';
   const canViewQueue = ['staff', 'admin'].includes(user?.role);
-  const accountId = inquiryMode && canViewQueue ? user.id : null;
+  const showSearch = inquiryMode || !isStaff;
+  const accountId = inquiryMode ? (canViewQueue ? user.id : null) : showSearch ? user?.id : null;
 
   useEffect(() => {
-    if (!isSearchActive || !trimmed || (inquiryMode && !accountId)) return;
+    if (!isSearchActive || !trimmed || !accountId) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
       const path = inquiryMode ? '/staff/inquiries' : '/products/suggestions';
       const params = new URLSearchParams(inquiryDateParams);
-      params.set('q', trimmed);
+      params.set('q', inquiryMode ? trimmed : catalogueSearch(trimmed));
       api(`${path}?${params}`, {
         signal: controller.signal,
         headers: accountId ? { 'X-Account-Id': accountId } : undefined,
@@ -154,9 +163,7 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
     setIsSearchActive(false);
   };
 
-  const handleContactClick = (e) => {
-    e.preventDefault();
-    if (scrollToSection) scrollToSection('location');
+  const handleContactClick = () => {
     setMobileOpen(false);
     setIsSearchActive(false);
   };
@@ -206,7 +213,7 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
       <BrandLogo />
 
       {/* Center Search Bar with constant typing animation & combined unified dropdown */}
-      <div
+      {showSearch && <div
         className={`navbar-search-container ${isSearchActive ? 'is-active' : ''}`}
         ref={searchContainerRef}
         role="search"
@@ -245,8 +252,8 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
               handleCloseSearch();
               searchInputRef.current?.blur();
             }}
-            placeholder={inquiryMode ? 'Search inquiries' : isSearchActive ? 'Search knitwear, GSM, fabrics, brands...' : ''}
-            aria-label={inquiryMode ? 'Search inquiries' : 'Search wholesale catalogue'}
+            placeholder={inquiryMode ? t("Search inquiries") : isSearchActive ? t("Search knitwear, GSM, fabrics, brands...") : ''}
+            aria-label={inquiryMode ? t("Search inquiries") : t("Search wholesale catalogue")}
           />
 
           {/* Typing and backspacing placeholder animation when inactive & empty */}
@@ -256,8 +263,8 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
             type="button"
             className={`search-close-cross-btn ${isSearchActive || searchQuery ? 'is-visible' : ''}`}
             onClick={handleUniversalCrossClick}
-            aria-label={searchQuery ? 'Clear search text' : 'Close search'}
-            title={searchQuery ? 'Clear search text' : 'Close search (Esc)'}
+            aria-label={searchQuery ? t("Clear search text") : t("Close search")}
+            title={searchQuery ? t("Clear search text") : t("Close search (Esc)")}
           >
             <svg
               width="15"
@@ -284,7 +291,7 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
             <div className="search-results-dropdown">
               {inquiryMode ? (
                 <div className="search-dropdown-section">
-                  <span className="search-dropdown-header">Inquiries</span>
+                  <span className="search-dropdown-header">{t("Inquiries")}</span>
                   {accountId && result?.items?.length > 0 ? result.items.slice(0, 6).map((inquiry) => (
                     <button key={inquiry._id} type="button" className="search-result-item" onClick={() => {
                       onInquirySearch(inquiry.reference);
@@ -293,43 +300,45 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
                     }}>
                       <span className="search-result-meta">
                         <span className="search-result-title">{inquiry.buyer.company}</span>
-                        <span className="search-result-sub">{inquiry.reference} · {INQUIRY_STATUS[inquiry.status]}</span>
+                        <span className="search-result-sub">{inquiry.reference} · {t(INQUIRY_STATUS[inquiry.status])}</span>
                       </span>
                     </button>
                   )) : (
                     <div className="search-no-results" role="status">
-                      {!accountId ? 'Staff or admin sign-in required.' : !trimmed ? 'Search by reference, buyer, company, or style.' :
-                        result?.error ? 'Could not search inquiries.' : !result ? 'Searching inquiries…' : 'No matching inquiries.'}
+                      {!accountId ? t("Staff or admin sign-in required.") : !trimmed ? t("Search by reference, buyer, company, or style.") :
+                        result?.error ? t("Could not search inquiries.") : !result ? t("Searching inquiries…") : t("No matching inquiries.")}
                     </div>
                   )}
                 </div>
               ) : trimmed.length === 0 ? (
                 /* Suggestions of Trending Searches when active and query is clear */
                 <div className="trending-searches-box">
-                  <span className="trending-title">TRENDING SEARCHES</span>
+                  <span className="trending-title">{t("TRENDING SEARCHES")}</span>
                   <div className="trending-tags-grid">
                     {TRENDING_SEARCHES.slice(0, 6).map((term) => (
                       <button
-                        key={term}
+                        key={t(term)}
                         type="button"
                         className="trending-tag-btn"
                         onClick={() => handleTrendingClick(term)}
                       >
-                        {term}
+                        {t(term)}
                       </button>
                     ))}
                   </div>
                 </div>
+              ) : !accountId ? (
+                <div className="search-no-results" role="status">{t('Sign in to search the catalogue.')}</div>
               ) : !result || result.error ? (
                 <div className="search-no-results" role="status">
-                  {result?.error ? 'Suggestions are unavailable. Press Enter to search the catalogue.' : 'Searching catalogue…'}
+                  {result?.error ? t("Suggestions are unavailable. Press Enter to search the catalogue.") : t("Searching catalogue…")}
                 </div>
               ) : hasResults ? (
                 /* Live Filtered Results for user's query */
                 <>
                   {matchingProducts.length > 0 && (
                     <div className="search-dropdown-section">
-                      <span className="search-dropdown-header">CATALOGUE STYLES</span>
+                      <span className="search-dropdown-header">{t("CATALOGUE STYLES")}</span>
                       <div className="search-dropdown-list">
                         {matchingProducts.map((p) => (
                           <button
@@ -338,14 +347,14 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
                             className="search-result-item"
                             onClick={() => handleSelectProduct(p)}
                           >
-                            <img src={p.img} alt={p.title} className="search-result-thumb" />
+                            <img src={p.img} alt={catalogueLabel(p.title, language)} className="search-result-thumb" />
                             <div className="search-result-meta">
-                              <span className="search-result-title">{p.title}</span>
+                              <span className="search-result-title">{catalogueLabel(p.title, language)}</span>
                               <span className="search-result-sub">
                                 {p.comp} • {p.gauge}
                               </span>
                             </div>
-                            <span className="search-result-badge">{p.category}</span>
+                            <span className="search-result-badge">{t(p.category)}</span>
                           </button>
                         ))}
                       </div>
@@ -354,7 +363,7 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
 
                   {matchingBrands.length > 0 && (
                     <div className="search-dropdown-section">
-                      <span className="search-dropdown-header">PARTNER BRANDS</span>
+                      <span className="search-dropdown-header">{t("PARTNER BRANDS")}</span>
                       <div className="search-brands-tags">
                         {matchingBrands.map((b) => (
                           <button
@@ -373,9 +382,9 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
                 </>
               ) : (
                 <div className="search-no-results">
-                  <span className="search-no-results-text">No wholesale items matching "{searchQuery}"</span>
+                  <span className="search-no-results-text">{t("No wholesale items matching \"")}{searchQuery}"</span>
                   <span className="search-no-results-hint">
-                    Try searching for Merino, Cashmere, Waffle, Cardigan, or 450 GSM.
+                    {t("Try searching for Merino, Cashmere, Waffle, Cardigan, or 450 GSM.")}
                   </span>
                 </div>
               )}
@@ -383,30 +392,42 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
           </div>
         </div>
         </div>
-      </div>
+      </div>}
 
       {/* All Navlinks + Tools on the RIGHT */}
       <div className="header-right-group">
-        <nav className={`nav ${mobileOpen ? 'open' : ''}`} id="nav" aria-label="Main">
-          <a href="/catalogue" onClick={openCataloguePage || scrollToSection ? (e) => { e.preventDefault(); openCataloguePage ? openCataloguePage() : handleCatalogueClick(e); } : undefined}>
-            Catalogue
-          </a>
-          <a href={scrollToSection ? '#contact' : '/#location'} onClick={scrollToSection ? handleContactClick : undefined}>
-            Contact
+        <nav className={`nav ${mobileOpen ? 'open' : ''}`} id="nav" aria-label={t("Main")}>
+          {!isStaff && <a href="/catalogue" onClick={openCataloguePage || scrollToSection ? (e) => { e.preventDefault(); openCataloguePage ? openCataloguePage() : handleCatalogueClick(e); } : undefined}>
+            {t("Catalogue")}
+          </a>}
+          <a href="/#location" onClick={handleContactClick}>
+            {t("Contact")}
           </a>
           {canViewQueue && (
-            <a className="staff-queue-link" href="/staff/inquiries">Staff queue</a>
+            <a className="staff-queue-link" href="/staff/inquiries">{t("Staff queue")}</a>
+          )}
+          {isStaff && (
+            <a className="staff-queue-link" href="/staff/reports">{t("Reports")}</a>
           )}
           {['vendor', 'admin'].includes(user?.role) && (
-            <a className="staff-queue-link" href="/manage/catalogue">Manage catalogue</a>
+            <a className="staff-queue-link" href="/manage/catalogue">{t("Manage catalogue")}</a>
           )}
         </nav>
 
         <div className="tools">
           <button
+            type="button"
+            className="language-toggle"
+            lang={language === 'en' ? 'hi' : 'en'}
+            aria-label={language === 'en' ? 'हिन्दी में देखें' : 'View in English'}
+            onClick={() => setLanguage(language === 'en' ? 'hi' : 'en')}
+          >
+            {language === 'en' ? 'हिन्दी' : 'English'}
+          </button>
+          <button
             className={`icon-btn ${user ? 'account-btn-authenticated' : ''}`}
-            aria-label={user ? `Account (${user.name})` : 'Account login'}
-            title={user ? `Signed in as ${user.name}` : 'Account / Wholesale Portal'}
+            aria-label={user ? `${t("Account")} (${user.name})` : t("Account login")}
+            title={user ? `Signed in as ${user.name}` : t("Account / Wholesale Portal")}
             onClick={openAuthModal}
           >
             {user ? (
@@ -428,52 +449,21 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
             )}
           </button>
 
-          {canUseBuyerTools && <><button
-            className="icon-btn"
-            id="cartBtn"
-            aria-label="Wishlist"
-            title="Wishlist"
-            onClick={() => openCartDrawer()}
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill={wishlistCount > 0 ? 'currentColor' : 'none'}
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-            </svg>
-            {wishlistCount > 0 && (
-              <span key={wishlistCount} className="cart-badge pop" aria-hidden="true">
-                {wishlistCount}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label="Inquiry history"
-            title="Inquiry history"
-            onClick={() => requestProtectedAction(() => openCartDrawer('history'))}
-          >
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M5 8h14l1 12H4L5 8Z" />
-              <path d="M9 10V6a3 3 0 0 1 6 0v4" />
-            </svg>
-            {cartCount > 0 && (
-              <span key={cartCount} className="cart-badge pop" aria-hidden="true">{cartCount}</span>
-            )}
-          </button></>}
+          {canUseBuyerTools && (
+            <button type="button" className="icon-btn" id="cartBtn" aria-label={t("Cart")} title={t("Cart")} onClick={() => openCartDrawer()}>
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M2 3h3l3 12h11l3-9H6" />
+                <circle cx="9" cy="20" r="1" />
+                <circle cx="18" cy="20" r="1" />
+              </svg>
+              {cartCount > 0 && <span key={cartCount} className="cart-badge pop" aria-hidden="true">{cartCount}</span>}
+            </button>
+          )}
 
           {/* Mobile Burger */}
           <button
             className="burger"
-            aria-label="Toggle navigation menu"
+            aria-label={t("Toggle navigation menu")}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen(!mobileOpen)}
           >

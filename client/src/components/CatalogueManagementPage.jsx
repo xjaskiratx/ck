@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useEffect, useRef, useState } from 'react';
 import Header from './Header';
 import { useAuth } from '../context/AuthContext';
@@ -14,10 +15,11 @@ const PRODUCT_TEXT = {
 const PLACEMENTS = { homepageRank: 'Homepage rank', trendingRank: 'Trending rank', hotDealRank: 'Hot deal rank', cutoutPrice: 'Comparison price (INR)' };
 
 function Choices({ name, label, items = [], value = '', required = false, onChange }) {
+  const { t } = useLanguage();
   return (
     <label>{label}
       <select name={name} required={required} defaultValue={value} onChange={onChange}>
-        <option value="">{required ? 'Select' : 'Keep existing or none'}</option>
+        <option value="">{required ? t("Select") : t("Keep existing or none")}</option>
         {items.map((item) => <option key={item._id || item.id} value={item._id || item.id}>{item.label || item.name}</option>)}
       </select>
     </label>
@@ -25,6 +27,7 @@ function Choices({ name, label, items = [], value = '', required = false, onChan
 }
 
 function EntityForm({ type, item, admin, options, save }) {
+  const { t } = useLanguage();
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [brandId, setBrandId] = useState('');
@@ -73,20 +76,20 @@ function EntityForm({ type, item, admin, options, save }) {
         <>
           <Choices name="categoryId" label="Catalogue category" items={options.categories} value={item?.categoryId} required={creating} />
           {Object.entries(PRODUCT_TEXT).map(([field, label]) => (
-            <label key={field}>{label}
+            <label key={field}>{t(label)}
               {field === 'desc' ? <textarea name={field} defaultValue={item?.[field]} /> :
                 <input name={field} defaultValue={item?.[field]} required={field === 'title'} />}
             </label>
           ))}
-          <label>Sizes, one per line<textarea name="sizes" defaultValue={item?.sizes?.join('\n')} /></label>
-          <label>Additional image URLs, one per line<textarea name="images" defaultValue={item?.images?.join('\n')} /></label>
+          <label>{t("Sizes, one per line")}<textarea name="sizes" defaultValue={item?.sizes?.join('\n')} /></label>
+          <label>{t("Additional image URLs, one per line")}<textarea name="images" defaultValue={item?.images?.join('\n')} /></label>
           {admin && Object.entries(PLACEMENTS).map(([field, label]) => (
-            <label key={field}>{label}<input name={field} type="number" min="0" step="any" defaultValue={item?.[field]} /></label>
+            <label key={field}>{t(label)}<input name={field} type="number" min="0" step="any" defaultValue={item?.[field]} /></label>
           ))}
         </>
       ) : (
         <>
-          {creating && <label>Name<input name="name" required maxLength={120} /></label>}
+          {creating && <label>{t("Name")}<input name="name" required maxLength={120} /></label>}
           {creating && admin && type === 'brands' && <Choices name="vendorId" label="Vendor" items={options.vendors} required />}
           {creating && type === 'categories' && (
             <>
@@ -95,16 +98,17 @@ function EntityForm({ type, item, admin, options, save }) {
               <Choices key={`${brandId}:${audience}`} name="parentId" label="Parent category" items={options.categories.filter((category) => category.brandId === brandId && category.audience === audience)} />
             </>
           )}
-          <label>Description<textarea name="description" maxLength={2000} defaultValue={item?.description} /></label>
+          <label>{t("Description")}<textarea name="description" maxLength={2000} defaultValue={item?.description} /></label>
         </>
       )}
-      <button className="btn btn-primary" disabled={saving}>{creating ? 'Create' : 'Save changes'}</button>
+      <button className="btn btn-primary" disabled={saving}>{creating ? t("Create") : t("Save changes")}</button>
       {error && <p role="alert">{error}</p>}
     </form>
   );
 }
 
 function AssignVendor({ accountId, vendors }) {
+  const { t } = useLanguage();
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   return (
@@ -125,14 +129,15 @@ function AssignVendor({ accountId, vendors }) {
       }
     }}>
       <Choices name="vendorId" label="Vendor" items={vendors} required />
-      <label>Verified vendor phone<input name="phone" type="tel" placeholder="+91" required /></label>
-      <button className="btn btn-primary" disabled={busy}>Link vendor account</button>
+      <label>{t("Verified vendor phone")}<input name="phone" type="tel" placeholder="+91" required /></label>
+      <button className="btn btn-primary" disabled={busy}>{t("Link vendor account")}</button>
       {message && <p role="status">{message}</p>}
     </form>
   );
 }
 
 function ManagementList({ user, type, options, refreshOptions }) {
+  const { t } = useLanguage();
   const [rows, setRows] = useState([]);
   const [cursor, setCursor] = useState('');
   const [nextCursor, setNextCursor] = useState(null);
@@ -188,32 +193,33 @@ function ManagementList({ user, type, options, refreshOptions }) {
           setFilter(new FormData(event.currentTarget).get('q').trim());
           loadFirstPage();
         }}>
-          <input name="q" aria-label="Find products" placeholder="Product title, brand or article number" maxLength={120} />
-          <button className="drawer-mini-btn">Search</button>
+          <input name="q" aria-label={t("Find products")} placeholder={t("Product title, brand or article number")} maxLength={120} />
+          <button className="drawer-mini-btn">{t("Search")}</button>
         </form>
       )}
       <details className="staff-inquiry-card management-card">
-        <summary>Create {type === 'categories' ? 'category' : type.slice(0, -1)}</summary>
+        <summary>{t("Create")} {type === 'categories' ? t("category") : type.slice(0, -1)}</summary>
         <EntityForm type={type} admin={admin} options={options} save={(data) => save(data)} />
       </details>
       {type === 'vendors' && <details className="staff-inquiry-card management-card">
-        <summary>Link a vendor account</summary><AssignVendor accountId={user.id} vendors={options.vendors} />
+        <summary>{t("Link a vendor account")}</summary><AssignVendor accountId={user.id} vendors={options.vendors} />
       </details>}
-      {(loading || notice) && <p className="staff-queue-notice" role="status">{loading ? 'Loading catalogue records…' : notice}</p>}
-      {error && <p role="alert">{error} <button className="drawer-mini-btn" onClick={loadFirstPage}>Retry</button></p>}
-      {!loading && !error && !rows.length && <p className="staff-queue-empty">No {type} found.</p>}
+      {(loading || notice) && <p className="staff-queue-notice" role="status">{loading ? t("Loading catalogue records…") : notice}</p>}
+      {error && <p role="alert">{error} <button className="drawer-mini-btn" onClick={loadFirstPage}>{t("Retry")}</button></p>}
+      {!loading && !error && !rows.length && <p className="staff-queue-empty">{t("No")} {type} {t("found.")}</p>}
       {rows.map((item) => (
         <details key={item._id} className="staff-inquiry-card management-card">
           <summary>{item.title || item.name}{item.brand && <small>{item.brand} · {item.artNo || item.id}</small>}</summary>
           <EntityForm key={item.updatedAt} type={type} item={item} admin={admin} options={options} save={(data) => save(data, item)} />
         </details>
       ))}
-      {!loading && nextCursor && <button className="drawer-mini-btn" onClick={() => { setLoading(true); setCursor(nextCursor); }}>Load more</button>}
+      {!loading && nextCursor && <button className="drawer-mini-btn" onClick={() => { setLoading(true); setCursor(nextCursor); }}>{t("Load more")}</button>}
     </section>
   );
 }
 
 function CatalogueManager({ user }) {
+  const { t } = useLanguage();
   const [type, setType] = useState('products');
   const [revision, setRevision] = useState(0);
   const [options, setOptions] = useState({ brands: [], categories: [], vendors: [] });
@@ -250,16 +256,16 @@ function CatalogueManager({ user }) {
     return () => controller.abort();
   }, [user.id, admin, revision]);
 
-  if (!admin && !user.vendorId) return <p className="staff-queue-empty">Your vendor account has no catalogue assigned.</p>;
+  if (!admin && !user.vendorId) return <p className="staff-queue-empty">{t("Your vendor account has no catalogue assigned.")}</p>;
   return (
     <div className="staff-queue-layout">
-      <nav className="staff-status-filter" aria-label="Catalogue management">
+      <nav className="staff-status-filter" aria-label={t("Catalogue management")}>
         {Object.entries(TABS).filter(([key]) => admin || key !== 'vendors').map(([key, label]) => (
-          <button key={key} aria-pressed={type === key} onClick={() => setType(key)}>{label}</button>
+          <button key={key} aria-pressed={type === key} onClick={() => setType(key)}>{t(label)}</button>
         ))}
       </nav>
       <div>
-        {error && <p role="alert">{error} <button className="drawer-mini-btn" onClick={refreshOptions}>Retry</button></p>}
+        {error && <p role="alert">{error} <button className="drawer-mini-btn" onClick={refreshOptions}>{t("Retry")}</button></p>}
         <ManagementList key={type} user={user} type={type} options={options} refreshOptions={refreshOptions} />
       </div>
     </div>
@@ -267,16 +273,17 @@ function CatalogueManager({ user }) {
 }
 
 export default function CatalogueManagementPage() {
+  const { t } = useLanguage();
   const { user, sessionLoading, openAuthModal } = useAuth();
   return (
     <>
       <Header workspace />
       <main className="staff-inquiries catalogue-management">
-        <h1>Manage catalogue</h1>
-        {sessionLoading ? <p role="status">Checking your session…</p> : !user ? (
-          <div className="staff-queue-empty"><button className="btn btn-primary" onClick={openAuthModal}>Sign in</button></div>
+        <h1>{t("Manage catalogue")}</h1>
+        {sessionLoading ? <p role="status">{t("Checking your session…")}</p> : !user ? (
+          <div className="staff-queue-empty"><button type="button" className="btn btn-primary" onClick={openAuthModal}>{t("Sign in")}</button></div>
         ) : ['vendor', 'admin'].includes(user.role) ? <CatalogueManager key={user.id} user={user} /> :
-          <p className="staff-queue-empty">Vendor or admin access required.</p>}
+          <p className="staff-queue-empty">{t("Vendor or admin access required.")}</p>}
       </main>
     </>
   );

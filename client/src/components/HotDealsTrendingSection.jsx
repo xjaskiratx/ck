@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useRef, useEffect } from 'react';
 import { useCatalogueCollection } from '../data/useCatalogueCollection';
 import { attachHorizontalWheelLock } from '../utils/carouselWheel';
@@ -88,6 +89,7 @@ function DealsCarouselRow({ title, items }) {
 }
 
 export default function HotDealsTrendingSection() {
+  const { t } = useLanguage();
   const hotDeals = useCatalogueCollection('hot-deals');
   const trending = useCatalogueCollection('trending');
   const unavailable = hotDeals.error || trending.error;
@@ -95,19 +97,19 @@ export default function HotDealsTrendingSection() {
     <section className="deals-trending-section" id="deals">
       <div className="deals-trending-container">
         <div className="deals-section-header">
-          <h2 className="deals-main-title">Hot Deals &amp; Trending Now</h2>
+          <h2 className="deals-main-title">{t("Hot Deals & Trending Now")}</h2>
         </div>
 
         <DealsCarouselRow
-          title="Hot Deals"
+          title={t("Hot Deals")}
           items={hotDeals.products}
         />
 
         <DealsCarouselRow
-          title="Trending Now"
+          title={t("Trending Now")}
           items={trending.products}
         />
-        {unavailable && <p role="status">Some featured styles could not be loaded.</p>}
+        {unavailable && <p role="status">{t("Some featured styles could not be loaded.")}</p>}
       </div>
     </section>
   );

@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useState, useEffect, useRef } from 'react';
 
 const STATS = [
@@ -44,6 +45,7 @@ const STATS = [
 ];
 
 export default function HeroStatsCounter() {
+  const { t } = useLanguage();
   const [counts, setCounts] = useState({
     exp: 0,
     brands: 0,
@@ -131,7 +133,7 @@ export default function HeroStatsCounter() {
       className="hero-stats-banner"
       ref={containerRef}
       role="region"
-      aria-label="Manufacturing & Wholesale Scale Statistics"
+      aria-label={t("Manufacturing & Wholesale Scale Statistics")}
     >
       <div className="hero-stats-grid">
         {STATS.map((stat, idx) => (
@@ -148,8 +150,8 @@ export default function HeroStatsCounter() {
                 )}
               </div>
               <div className="hero-stat-label">
-                <span>{stat.labelLine1}</span>
-                <span>{stat.labelLine2}</span>
+                <span>{t(stat.labelLine1)}</span>
+                <span>{t(stat.labelLine2)}</span>
               </div>
             </div>
             {idx < STATS.length - 1 && (

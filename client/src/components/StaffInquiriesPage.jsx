@@ -1,10 +1,13 @@
+import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../utils/api';
 import { INQUIRY_STATUS, inquiryDate, formatQuoteTotal } from '../data/inquiries';
 import Header from './Header';
+import StaffDateFilter from './StaffDateFilter';
 
 function InquiryEditor({ inquiry, accountId, onUpdate, canEdit }) {
+  const { t } = useLanguage();
   const [expanded, setExpanded] = useState(false);
   const [total, setTotal] = useState(inquiry.quote?.totalPaise ? String(inquiry.quote.totalPaise / 100) : '');
   const [terms, setTerms] = useState(inquiry.quote?.terms || '');
@@ -62,13 +65,13 @@ function InquiryEditor({ inquiry, accountId, onUpdate, canEdit }) {
       <div className="staff-inquiry-body">
         <div className="staff-inquiry-details">
           <div>
-            <h3>Buyer details</h3>
+            <h3>{t("Buyer details")}</h3>
             <p>{buyer.name}</p>
             <a href={`mailto:${buyer.email}`}>{buyer.email}</a>
             {buyer.notes && <p className="inquiry-record-quote">{buyer.notes}</p>}
           </div>
           <div>
-            <h3>Requested styles</h3>
+            <h3>{t("Requested styles")}</h3>
             <ul>{items.map((item, index) => (
               <li key={item._id || `${item.id}-${index}`}>
                 <span>{item.title || item.id}</span><strong>× {item.quantity}</strong>
@@ -76,19 +79,19 @@ function InquiryEditor({ inquiry, accountId, onUpdate, canEdit }) {
             ))}</ul>
           </div>
         </div>
-        {inquiry.quote?.totalPaise > 0 && <p>Current quote {formatQuoteTotal(inquiry.quote.totalPaise)}</p>}
+        {inquiry.quote?.totalPaise > 0 && <p>{t("Current quote")} {formatQuoteTotal(inquiry.quote.totalPaise)}</p>}
         {canEdit && status === 'pending' && (
-          <button className="btn btn-primary" type="button" disabled={saving} onClick={() => update('reviewed')}>Mark reviewed</button>
+          <button className="btn btn-primary" type="button" disabled={saving} onClick={() => update('reviewed')}>{t("Mark reviewed")}</button>
         )}
         {canEdit && ['reviewed', 'quoted'].includes(status) && (
           <form className="staff-quote-form" onSubmit={saveQuote}>
-            <label>Quote total (INR)<input required inputMode="decimal" value={total} onChange={(e) => setTotal(e.target.value)} /></label>
-            <label>Terms for the buyer<textarea value={terms} maxLength={2000} onChange={(e) => setTerms(e.target.value)} /></label>
-            <button className="btn btn-primary" disabled={saving}>{status === 'quoted' ? 'Update quote' : 'Publish quote'}</button>
+            <label>{t("Quote total (INR)")}<input required inputMode="decimal" value={total} onChange={(e) => setTotal(e.target.value)} /></label>
+            <label>{t("Terms for the buyer")}<textarea value={terms} maxLength={2000} onChange={(e) => setTerms(e.target.value)} /></label>
+            <button className="btn btn-primary" disabled={saving}>{status === 'quoted' ? t("Update quote") : t("Publish quote")}</button>
           </form>
         )}
         {canEdit && status === 'quoted' && (
-          <button type="button" className="drawer-mini-btn" disabled={saving} onClick={() => update('samples_dispatched')}>Mark samples dispatched</button>
+          <button type="button" className="drawer-mini-btn" disabled={saving} onClick={() => update('samples_dispatched')}>{t("Mark samples dispatched")}</button>
         )}
         {error && <p role="alert">{error}</p>}
       </div>
@@ -99,6 +102,7 @@ function InquiryEditor({ inquiry, accountId, onUpdate, canEdit }) {
 }
 
 function StaffQueue({ accountId, status, query, clearSearch, dateParams, canEdit }) {
+  const { t } = useLanguage();
   const [queue, setQueue] = useState([]);
   const [before, setBefore] = useState(null);
   const [nextCursor, setNextCursor] = useState(null);
@@ -137,10 +141,10 @@ function StaffQueue({ accountId, status, query, clearSearch, dateParams, canEdit
   }
 
   return (
-    <section className="staff-queue" aria-label="Review queue" aria-busy={loading}>
+    <section className="staff-queue" aria-label={t("Review queue")} aria-busy={loading}>
       <div className="staff-queue-toolbar">
-        <h2>{query ? 'Search results' : INQUIRY_STATUS[status] || 'All inquiries'}</h2>
-        <button type="button" className="staff-refresh drawer-mini-btn" aria-label="Refresh queue" title="Refresh queue" onClick={() => {
+        <h2>{query ? t("Search results") : INQUIRY_STATUS[status] || 'All inquiries'}</h2>
+        <button type="button" className="staff-refresh drawer-mini-btn" aria-label={t("Refresh queue")} title={t("Refresh queue")} onClick={() => {
           setError('');
           setLoading(true);
           setBefore(null);
@@ -151,10 +155,10 @@ function StaffQueue({ accountId, status, query, clearSearch, dateParams, canEdit
           </svg>
         </button>
       </div>
-      {query && <div className="staff-search-filter"><span>{query}</span><button className="drawer-mini-btn" type="button" onClick={clearSearch}>Clear search</button></div>}
-      {(loading || notice) && <p className="staff-queue-notice" role="status">{loading ? 'Loading inquiries…' : notice}</p>}
+      {query && <div className="staff-search-filter"><span>{query}</span><button className="drawer-mini-btn" type="button" onClick={clearSearch}>{t("Clear search")}</button></div>}
+      {(loading || notice) && <p className="staff-queue-notice" role="status">{loading ? t("Loading inquiries…") : notice}</p>}
       {error && <p className="staff-queue-notice" role="alert">{error}</p>}
-      {!loading && !error && queue.length === 0 && <p className="staff-queue-empty">No inquiries in this view.</p>}
+      {!loading && !error && queue.length === 0 && <p className="staff-queue-empty">{t("No inquiries in this view.")}</p>}
       {queue.map((inquiry) => (
         <InquiryEditor key={`${inquiry._id}:${inquiry.revision}`} inquiry={inquiry} accountId={accountId} onUpdate={handleUpdate} canEdit={canEdit} />
       ))}
@@ -162,45 +166,14 @@ function StaffQueue({ accountId, status, query, clearSearch, dateParams, canEdit
         <button type="button" className="drawer-mini-btn" onClick={() => {
           setLoading(true);
           setBefore(nextCursor);
-        }}>Load older inquiries</button>
+        }}>{t("Load older inquiries")}</button>
       )}
     </section>
   );
 }
 
-function InquiryDateFilter({ onApply }) {
-  const [error, setError] = useState('');
-  return (
-    <form className="staff-date-filter" aria-label="Filter by inquiry date" onChange={() => setError('')} onReset={() => {
-      setError('');
-      onApply('');
-    }} onSubmit={(event) => {
-      event.preventDefault();
-      const values = new FormData(event.currentTarget);
-      const from = values.get('from');
-      const to = values.get('to');
-      if (from && to && from > to) {
-        setError('End date must be on or after the start date.');
-        return;
-      }
-      const params = new URLSearchParams();
-      if (from) params.set('from', from);
-      if (to) params.set('to', to);
-      setError('');
-      onApply(params.toString());
-    }}>
-      <label>From date<input name="from" type="date" /></label>
-      <label>To date<input name="to" type="date" /></label>
-      <div className="staff-date-actions">
-        <button type="submit" className="drawer-mini-btn">Apply dates</button>
-        <button type="reset" className="drawer-mini-btn">Clear dates</button>
-      </div>
-      {error && <p role="alert">{error}</p>}
-    </form>
-  );
-}
-
 export default function StaffInquiriesPage() {
+  const { t } = useLanguage();
   const { user, sessionLoading, openAuthModal } = useAuth();
   const canEdit = user?.role === 'admin';
   const [status, setStatus] = useState('pending');
@@ -251,27 +224,28 @@ export default function StaffInquiriesPage() {
       <Header inquiryDateParams={dateParams} onInquirySearch={(term) => { chooseStatus('', true); setQuery(term); }} />
       <main className="staff-inquiries" style={headerGap === null ? undefined : { '--staff-header-gap': `${headerGap}px` }}>
         <div className="staff-queue-heading">
-          <a href="/" className="drawer-mini-btn staff-back" aria-label="Back to storefront" title="Back to storefront">
+          <a href="/" className="drawer-mini-btn staff-back" aria-label={t("Back to storefront")} title={t("Back to storefront")}>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M19 12H5m7-7-7 7 7 7" />
             </svg>
           </a>
-          <h1>Staff inquiry queue</h1>
+          <h1>{t("Staff inquiry queue")}</h1>
         </div>
-        {sessionLoading ? <p role="status">Checking your session…</p> : !user ? (
+        {sessionLoading ? <p role="status">{t("Checking your session…")}</p> : !canEdit && user?.role !== 'staff' ? (
           <div className="staff-queue-empty">
-            <button type="button" className="btn btn-primary" onClick={openAuthModal}>Sign in</button>
+            <p>{t("Staff or admin access required.")}</p>
+            {!user && <button type="button" className="btn btn-primary" onClick={openAuthModal}>{t("Sign in")}</button>}
           </div>
-        ) : !canEdit && user.role !== 'staff' ? <p className="staff-queue-empty">Staff or admin access required.</p> : (
+        ) : (
           <div className="staff-queue-layout">
-            <nav className="staff-status-filter" aria-label="Inquiry status">
+            <nav className="staff-status-filter" aria-label={t("Inquiry status")}>
               {Object.entries({ '': 'All inquiries', ...INQUIRY_STATUS }).map(([value, label]) => (
-                <button key={value} type="button" aria-pressed={selectedStatus === value} onClick={() => chooseStatus(value)}>{label}</button>
+                <button key={value} type="button" aria-pressed={selectedStatus === value} onClick={() => chooseStatus(value)}>{t(label)}</button>
               ))}
             </nav>
             <div className="staff-results">
-              {!canEdit && <p className="staff-queue-notice">This view shows only inquiries from your own account.</p>}
-              <InquiryDateFilter onApply={setDateParams} />
+              {!canEdit && <p className="staff-queue-notice">{t("This view shows only inquiries from your own account.")}</p>}
+              <StaffDateFilter label="Filter by inquiry date" onApply={setDateParams} />
               <div className={`staff-queue-transition${filterFading ? ' is-fading' : ''}`}>
                 <StaffQueue key={JSON.stringify([user.id, status, query, dateParams])} accountId={user.id} status={status} query={query} dateParams={dateParams} clearSearch={() => setQuery('')} canEdit={canEdit} />
               </div>

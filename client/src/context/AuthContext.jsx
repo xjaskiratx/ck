@@ -88,6 +88,10 @@ export function AuthProvider({ children }) {
     setIsAuthModalOpen(false);
   }, []);
 
+  const updateUser = useCallback((patch) => {
+    setUser((prev) => (prev ? { ...prev, ...patch } : prev));
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -101,6 +105,7 @@ export function AuthProvider({ children }) {
         requestProductView,
         requestProtectedAction,
         completeLogin,
+        updateUser,
         logout,
       }}
     >

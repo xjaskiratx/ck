@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 
 import { TESTIMONIALS } from '../data/testimonialMedia';
@@ -6,6 +7,7 @@ const SPEED = 24; // px/sec - slower, steady glide
 const END_PAUSE_SECONDS = 1.5; // pause at left and right flush ends
 
 export default function VideoTestimonialsSection() {
+  const { t } = useLanguage();
   const viewportRef = useRef(null);
   const trackRef = useRef(null);
   const offsetRef = useRef(0);
@@ -192,11 +194,11 @@ export default function VideoTestimonialsSection() {
   };
 
   return (
-    <section className="testimonials-section-wrap" id="testimonials" aria-label="Customer Testimonials">
+    <section className="testimonials-section-wrap" id="testimonials" aria-label={t("Customer Testimonials")}>
       <div className="testimonials-container">
         {/* Centered Heading */}
         <div className="category-title-row testimonials-title-row">
-          <h2 className="category-heading">TESTIMONIALS</h2>
+          <h2 className="category-heading">{t("TESTIMONIALS")}</h2>
         </div>
 
         {/* 9:16 Vertical Cards Pendulum Carousel */}
@@ -204,7 +206,7 @@ export default function VideoTestimonialsSection() {
           <div
             className={`testimonials-stage ${isDragging ? 'is-dragging' : ''}`}
             ref={viewportRef}
-            aria-label="Customer Testimonials Carousel"
+            aria-label={t("Customer Testimonials Carousel")}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
@@ -229,7 +231,7 @@ export default function VideoTestimonialsSection() {
                   <button
                     type="button"
                     className="vtest-media-box vtest-play-button"
-                    aria-label={`Play ${item.title}`}
+                    aria-label={`Play ${t(item.title)}`}
                     onClick={(event) => {
                       if (draggedRef.current && event.detail !== 0) return;
                       playButtonRef.current = event.currentTarget;
@@ -249,7 +251,7 @@ export default function VideoTestimonialsSection() {
                     <span className="vtest-play-icon" aria-hidden="true">▶</span>
                   </button>
                   <div className="vtest-info">
-                    <span className="vtest-customer-name">{item.title}</span>
+                    <span className="vtest-customer-name">{t(item.title)}</span>
                   </div>
                 </article>
               ))}
@@ -257,10 +259,10 @@ export default function VideoTestimonialsSection() {
           </div>
         </div>
         <div className="vtest-carousel-controls">
-          <button type="button" className="gallery-nav-btn" onClick={() => moveCarousel(-1)} aria-label="Previous testimonial">
+          <button type="button" className="gallery-nav-btn" onClick={() => moveCarousel(-1)} aria-label={t("Previous testimonial")}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
           </button>
-          <button type="button" className="gallery-nav-btn" onClick={() => moveCarousel(1)} aria-label="Next testimonial">
+          <button type="button" className="gallery-nav-btn" onClick={() => moveCarousel(1)} aria-label={t("Next testimonial")}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
           </button>
         </div>
@@ -272,8 +274,8 @@ export default function VideoTestimonialsSection() {
         {activeVideo && (
           <>
             <div className="vtest-dialog-header">
-              <h3 id="testimonial-video-title">{activeVideo.title}</h3>
-              <button type="button" className="drawer-mini-btn" onClick={() => dialogRef.current.close()}>Close</button>
+              <h3 id="testimonial-video-title">{t(activeVideo.title)}</h3>
+              <button type="button" className="drawer-mini-btn" onClick={() => dialogRef.current.close()}>{t("Close")}</button>
             </div>
             <video src={activeVideo.src} poster={activeVideo.poster} controls playsInline autoPlay preload="metadata" />
           </>

@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useEffect, useState } from 'react';
 import { api } from '../utils/api';
 import { INQUIRY_STATUS, inquiryDate, formatQuoteTotal } from '../data/inquiries';
@@ -5,6 +6,7 @@ import { INQUIRY_STATUS, inquiryDate, formatQuoteTotal } from '../data/inquiries
 const PAGE_SIZE = 20;
 
 export default function InquiryHistory({ accountId }) {
+  const { t } = useLanguage();
   const [items, setItems] = useState([]);
   const [before, setBefore] = useState(null);
   const [retry, setRetry] = useState(0);
@@ -32,12 +34,12 @@ export default function InquiryHistory({ accountId }) {
   }, [accountId, before, retry]);
 
   return (
-    <section className="drawer-content" aria-label="Inquiry history" aria-busy={loading} data-lenis-prevent>
-      <h4 className="drawer-section-heading">Inquiry history</h4>
+    <section className="drawer-content" aria-label={t("Inquiry history")} aria-busy={loading} data-lenis-prevent>
+      <h4 className="drawer-section-heading">{t("Inquiry history")}</h4>
       {items.map((inquiry) => (
         <details key={inquiry._id} className="drawer-inquiry-record">
           <summary>
-            <strong>{INQUIRY_STATUS[inquiry.status] || inquiry.status}</strong>
+            <strong>{t(INQUIRY_STATUS[inquiry.status] || inquiry.status)}</strong>
             <time dateTime={inquiry.createdAt}>{inquiryDate.format(new Date(inquiry.createdAt))}</time>
             <span className="drawer-inquiry-reference">{inquiry.reference}</span>
           </summary>
@@ -48,29 +50,29 @@ export default function InquiryHistory({ accountId }) {
           </ul>
           {inquiry.quote?.totalPaise > 0 && (
             <div className="inquiry-record-quote">
-              <strong>Quote total {formatQuoteTotal(inquiry.quote.totalPaise)}</strong>
+              <strong>{t("Quote total")} {formatQuoteTotal(inquiry.quote.totalPaise)}</strong>
               {inquiry.quote.terms && <p>{inquiry.quote.terms}</p>}
             </div>
           )}
         </details>
       ))}
-      {loading && <p role="status">Loading inquiries…</p>}
+      {loading && <p role="status">{t("Loading inquiries…")}</p>}
       {error && (
         <div role="alert">
-          <p>{error}</p>
+          <p>{t(error)}</p>
           <button type="button" className="drawer-mini-btn" onClick={() => {
             setError('');
             setLoading(true);
             setRetry((value) => value + 1);
-          }}>Retry</button>
+          }}>{t("Retry")}</button>
         </div>
       )}
-      {!loading && !error && items.length === 0 && <p>No past inquiries</p>}
+      {!loading && !error && items.length === 0 && <p>{t("No past inquiries")}</p>}
       {!loading && !error && hasMore && (
         <button type="button" className="drawer-mini-btn" onClick={() => {
           setLoading(true);
           setBefore(items.at(-1)._id);
-        }}>Load older inquiries</button>
+        }}>{t("Load older inquiries")}</button>
       )}
     </section>
   );

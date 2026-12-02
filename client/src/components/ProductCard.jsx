@@ -1,3 +1,5 @@
+import { catalogueLabel } from '../i18n/catalogueLanguage';
+import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useState, useRef, useEffect } from 'react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -29,6 +31,7 @@ function ProductCard({
   discount,
   isCategoryCard = false
 }) {
+  const { t, language } = useLanguage();
   const { setSelectedProduct, wishlist, toggleWishlist, canUseBuyerTools } = useCart();
   const { requestProductView } = useAuth();
   const rate = Number(product?.rate);
@@ -40,10 +43,13 @@ function ProductCard({
   const rawDiscount = discount || product?.discount || calculateDiscount(effectivePrice, effectiveCutoutPrice);
   const discountPercent = formatDiscount(rawDiscount);
   const brandName = product?.brand || 'CHAMAN KNIT';
-  const productName = product?.categoryName || product?.title;
-  const productId = product?.id || product?.artNo || productName;
+  const productName = catalogueLabel(product?.categoryName || product?.title, language);
+  const productId = product?.id || product?.artNo || product?.categoryName || product?.title;
   const productPath = getProductPath(product);
   const isWishlisted = Boolean(wishlist?.has(productId));
+  const wishlistLabel = language === 'hi'
+    ? `${productName} ${t(isWishlisted ? 'Remove from wishlist' : 'Add to wishlist')}`
+    : isWishlisted ? `Remove ${productName} from wishlist` : `Add ${productName} to wishlist`;
   const [burstKey, setBurstKey] = useState(0);
   const burstTimerRef = useRef(null);
 
@@ -173,9 +179,9 @@ function ProductCard({
               type="button"
               className={`card-wishlist-btn ${isWishlisted ? 'is-wishlisted' : ''}`}
               onClick={handleToggleWishlist}
-              aria-label={isWishlisted ? `Remove ${productName} from wishlist` : `Add ${productName} to wishlist`}
+              aria-label={wishlistLabel}
               aria-pressed={isWishlisted}
-              title={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+              title={isWishlisted ? t("Remove from wishlist") : t("Add to wishlist")}
             >
               <svg
                 width="17"

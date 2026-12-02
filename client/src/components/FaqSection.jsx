@@ -1,6 +1,9 @@
+import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useState } from 'react';
+import { wholesaleFaqs } from '../data/seoPages';
 
 const FAQS = [
+  ...wholesaleFaqs.map(([question, answer], index) => ({ id: `wholesale-${index + 1}`, question, answer })),
   {
     id: 'faq-1',
     question: 'What are your Minimum Order Quantities (MOQ) for wholesale & private label?',
@@ -34,6 +37,7 @@ const FAQS = [
 ];
 
 export default function FaqSection() {
+  const { t } = useLanguage();
   // Independent open/collapse state so each FAQ div expands and collapses downwards
   // without shifting previous divs or moving the expand/collapse symbol from its position.
   const [openIds, setOpenIds] = useState(() => new Set());
@@ -51,14 +55,14 @@ export default function FaqSection() {
   };
 
   return (
-    <section className="faq-section-wrap" id="faqs" aria-label="Frequently Asked Questions">
+    <section className="faq-section-wrap" id="faqs" aria-label={t("Frequently Asked Questions")}>
       <div className="faq-container">
         {/* Centered Title with No Line */}
         <div className="category-title-row faq-title-row">
-          <h2 className="category-heading">FREQUENTLY ASKED QUESTIONS</h2>
+          <h2 className="category-heading">{t("FREQUENTLY ASKED QUESTIONS")}</h2>
         </div>
         <p className="faq-sub">
-          Essential details on minimum orders, prototyping, yarn development & FOB export logistics
+          {t("Essential details on minimum orders, prototyping, yarn development & FOB export logistics")}
         </p>
 
         {/* Left-Flush FAQ Items */}
@@ -80,7 +84,7 @@ export default function FaqSection() {
                 >
                   <div className="faq-question-left">
                     <span className="faq-index">0{index + 1}</span>
-                    <span className="faq-question-text">{faq.question}</span>
+                    <span className="faq-question-text">{t(faq.question)}</span>
                   </div>
 
                   {/* '+' that springs and rotates 45deg to become 'x' */}
@@ -112,7 +116,7 @@ export default function FaqSection() {
                   className={`faq-answer-collapse ${isOpen ? 'is-open' : ''}`}
                 >
                   <div className="faq-answer-inner">
-                    <p className="faq-answer-text">{faq.answer}</p>
+                    <p className="faq-answer-text">{t(faq.answer)}</p>
                   </div>
                 </div>
               </div>

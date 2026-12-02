@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
 import { api } from '../utils/api';
+import { useAuth } from '../context/AuthContext';
 
 export function useCatalogueCollection(collection) {
-  const [products, setProducts] = useState([]);
-  const [error, setError] = useState(false);
+  const accountId = useAuth().user?.id;
+  const [result, setResult] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
     api(`/products?${new URLSearchParams({ collection, limit: 100 })}`, { signal: controller.signal })
-      .then((items) => { if (!controller.signal.aborted) setProducts(items); })
-      .catch(() => { if (!controller.signal.aborted) setError(true); });
+      .then((products) => { if (!controller.signal.aborted) setResult({ accountId, products }); })
+      .catch(() => { if (!controller.signal.aborted) setResult({ accountId, error: true }); });
     return () => controller.abort();
-  }, [collection]);
-  return { products, error };
+  }, [collection, accountId]);
+  return result?.accountId === accountId && result ? { products: result.products || [], error: Boolean(result.error) } : { products: [], error: false };
 }

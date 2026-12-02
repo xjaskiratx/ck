@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useState } from 'react';
 
 const SECTIONS = [
@@ -14,12 +15,13 @@ const SECTIONS = [
 ];
 
 export default function SectionDotsTracker({ activeSection = 'introduction', scrollToSection }) {
+  const { t, language } = useLanguage();
   const [isHovered, setIsHovered] = useState(false);
 
   return (
     <nav
       className={`section-dots-tracker ${isHovered ? 'is-expanded' : ''}`}
-      aria-label="Sections Tracker"
+      aria-label={t("Sections Tracker")}
     >
       <div
         className="section-dots-list"
@@ -33,11 +35,11 @@ export default function SectionDotsTracker({ activeSection = 'introduction', scr
               key={sec.id}
               className={`section-dot-btn ${isActive ? 'active' : ''}`}
               onClick={() => scrollToSection && scrollToSection(sec.id)}
-              aria-label={`Go to ${sec.label} section`}
+              aria-label={language === 'hi' ? `${t(sec.label)} अनुभाग पर जाएँ` : `Go to ${sec.label} section`}
               aria-current={isActive ? 'true' : undefined}
             >
               <span className="section-dot-indicator" />
-              <span className="section-dot-label">{sec.label}</span>
+              <span className="section-dot-label">{t(sec.label)}</span>
             </button>
           );
         })}

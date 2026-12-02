@@ -1,3 +1,5 @@
+import { catalogueLabel } from '../i18n/catalogueLanguage';
+import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useCart } from '../context/CartContext';
 import { api } from '../utils/api';
@@ -228,11 +230,12 @@ function ProductCarouselRow({ title, products }) {
 }
 
 export default function ProductPage({ product, onBack }) {
+  const { t, language } = useLanguage();
   const { wishlist, toggleWishlist, canUseBuyerTools } = useCart();
 
   const brandName = (product?.brand || 'CHAMAN KNIT').toUpperCase();
   const rawTitle = product?.categoryName || product?.title || 'Product';
-  const productName = formatSentenceCase(rawTitle);
+  const productName = catalogueLabel(formatSentenceCase(rawTitle), language);
   const productId = product?.id || product?.artNo || rawTitle;
   const isWishlisted = Boolean(wishlist?.has(productId));
 
@@ -265,7 +268,7 @@ export default function ProductPage({ product, onBack }) {
     'Premium quality knitwear crafted for comfort, durability, and everyday wholesale value.';
 
   const productImage = product?.img || product?.images?.[0] || '/men1.webp';
-  const categoryLabel = formatSentenceCase(product?.gender || product?.category || 'Collection');
+  const categoryLabel = t(formatSentenceCase(product?.gender || product?.category || 'Collection'));
   const [shareCopied, setShareCopied] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
   const burstTimerRef = useRef(null);
@@ -280,27 +283,6 @@ export default function ProductPage({ product, onBack }) {
 
   useEffect(() => {
     setBurstKey(0);
-    const startY = window.scrollY || document.documentElement.scrollTop || 0;
-    if (startY <= 0) return;
-
-    const duration = 450;
-    const startTime = performance.now();
-    let rafId;
-
-    const step = (now) => {
-      const elapsed = now - startTime;
-      const t = Math.min(1, elapsed / duration);
-      const eased = 1 - Math.pow(1 - t, 3); // cubic ease-out
-      window.scrollTo(0, Math.round(startY * (1 - eased)));
-      if (t < 1) {
-        rafId = requestAnimationFrame(step);
-      }
-    };
-
-    rafId = requestAnimationFrame(step);
-    return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-    };
   }, [productId]);
 
   useEffect(() => {
@@ -327,22 +309,6 @@ export default function ProductPage({ product, onBack }) {
     loadRecommendations().catch(() => {});
     return () => controller.abort();
   }, [productId, product?.category, product?.brand]);
-
-  // Set OG meta tags with the product's image
-  useEffect(() => {
-    const setMeta = (property, content) => {
-      let tag = document.querySelector(`meta[property="${property}"]`);
-      if (!tag) {
-        tag = document.createElement('meta');
-        tag.setAttribute('property', property);
-        document.head.appendChild(tag);
-      }
-      tag.setAttribute('content', content);
-    };
-    setMeta('og:title', `${brandName} - ${productName}`);
-    setMeta('og:description', description);
-    setMeta('og:image', productImage);
-  }, [brandName, productName, description, productImage]);
 
   const handleShare = async () => {
     const shareUrl = getProductUrl(product);
@@ -395,15 +361,15 @@ export default function ProductPage({ product, onBack }) {
         <button
           type="button"
           className="product-page-back"
-          aria-label="Back to Catalogue"
+          aria-label={t("Back to Catalogue")}
           onClick={onBack}
         >
           ←
         </button>
 
-        <nav className="product-page-breadcrumbs" aria-label="Breadcrumb">
+        <nav className="product-page-breadcrumbs" aria-label={t("Breadcrumb")}>
           <button type="button" className="breadcrumb-link" onClick={onBack}>
-            Home
+            {t("Home")}
           </button>
           <span className="breadcrumb-sep">/</span>
           <span className="breadcrumb-item">{brandName}</span>
@@ -411,7 +377,7 @@ export default function ProductPage({ product, onBack }) {
           <span className="breadcrumb-active">{categoryLabel}</span>
           <span className="breadcrumb-sep">/</span>
           <span className="breadcrumb-item">
-            {product?.artNo ? `Art. ${product.artNo}` : `${productName.slice(0, 20).trim()}...`}
+            {product?.artNo ? `${t("Art.")} ${product.artNo}` : `${productName.slice(0, 20).trim()}...`}
           </span>
         </nav>
       </div>
@@ -441,7 +407,7 @@ export default function ProductPage({ product, onBack }) {
           <p className="product-page-desc">
             {description.split(/\s*•\s*/).map((part, idx, arr) => (
               <React.Fragment key={idx}>
-                {part}
+                {catalogueLabel(t(part), language)}
                 {idx < arr.length - 1 && (
                   <span className="product-page-desc-dot" aria-hidden="true">•</span>
                 )}
@@ -452,15 +418,15 @@ export default function ProductPage({ product, onBack }) {
           {/* Color selection discs */}
           <div className="product-page-colors">
             <div className="product-page-section-label">
-              Colour - {selectedColor}
+              {t("Colour -")} {catalogueLabel(selectedColor, language)}
             </div>
             <div className="product-page-color-grid">
               {COLOR_PALETTE.map((c) => (
                 <button
                   key={c.name}
                   type="button"
-                  aria-label={c.name}
-                  title={c.name}
+                  aria-label={catalogueLabel(c.name, language)}
+                  title={catalogueLabel(c.name, language)}
                   className={`product-page-color-disc${
                     selectedColor === c.name ? ' active' : ''
                   }`}
@@ -475,7 +441,7 @@ export default function ProductPage({ product, onBack }) {
           {priceRanges.length > 0 && (
             <div className="product-page-prices">
               <div className="product-page-section-label">
-                Price Ranges {selectedPriceRange ? `- Selected: ${selectedPriceRange}` : ''}
+                {t("Price Ranges")} {selectedPriceRange ? `- ${t("Selected")}: ${t(selectedPriceRange)}` : ''}
               </div>
               <div className="product-page-price-grid">
                 {priceRanges.map((item) => (
@@ -487,7 +453,7 @@ export default function ProductPage({ product, onBack }) {
                     }`}
                     onClick={() => setSelectedPriceRange(item.label)}
                   >
-                    <span className="product-page-price-label">{item.label}</span>
+                    <span className="product-page-price-label">{t(item.label)}</span>
                     <span
                       className={`product-page-price-value${
                         item.isStrike ? ' is-strike' : ''
@@ -504,7 +470,7 @@ export default function ProductPage({ product, onBack }) {
           {/* 3b. Various size boxes */}
           <div className="product-page-sizes">
             <div className="product-page-section-label">
-              Available Sizes {selectedSize ? `- Selected: ${selectedSize}` : ''}
+              {t("Available Sizes")} {selectedSize ? `- ${t("Selected")}: ${selectedSize}` : ''}
             </div>
             <div className="product-page-size-grid">
               {sizes.map((size) => (
@@ -528,8 +494,8 @@ export default function ProductPage({ product, onBack }) {
               type="button"
               className={`product-page-share-btn${shareCopied ? ' is-copied' : ''}`}
               onClick={handleShare}
-              aria-label={shareCopied ? 'Link copied' : 'Share product'}
-              title={shareCopied ? 'Copied!' : 'Share product'}
+              aria-label={shareCopied ? t("Link copied") : t("Share product")}
+              title={shareCopied ? t("Copied!") : t("Share product")}
             >
               <svg
                 width="19"
@@ -566,7 +532,7 @@ export default function ProductPage({ product, onBack }) {
                 onClick={handleToggleWishlist}
                 aria-label={isWishlisted ? `Remove ${productName} from wishlist` : `Add ${productName} to wishlist`}
                 aria-pressed={isWishlisted}
-                title={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+                title={isWishlisted ? t("Remove from wishlist") : t("Add to wishlist")}
               >
                 <svg
                   width="19"
@@ -587,9 +553,9 @@ export default function ProductPage({ product, onBack }) {
         </div>
       </div>
 
-      <ProductCarouselRow title="Recommended Products" products={recommended} />
+      <ProductCarouselRow title={t("Recommended Products")} products={recommended} />
 
-      <ProductCarouselRow title="More from the Similar Brand" products={brandProducts} />
+      <ProductCarouselRow title={t("More from the Similar Brand")} products={brandProducts} />
     </main>
   );
 }

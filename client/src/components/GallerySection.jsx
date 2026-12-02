@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 
 const GALLERY_IMAGES = [
@@ -18,6 +19,7 @@ const SLIDES = [...GALLERY_IMAGES, ...GALLERY_IMAGES, ...GALLERY_IMAGES];
 const COUNT = GALLERY_IMAGES.length;
 
 export default function GallerySection({ gallerySectionRef }) {
+  const { t } = useLanguage();
   const [currentIndex, setCurrentIndex] = useState(COUNT); // Start in middle set
   const [isTransitioning, setIsTransitioning] = useState(true);
 
@@ -167,12 +169,12 @@ export default function GallerySection({ gallerySectionRef }) {
         }
       }}
       role="region"
-      aria-label="Facility Gallery"
+      aria-label={t("Facility Gallery")}
     >
       <div className="gallery-container">
         {/* Centered Title row with no line */}
         <div className="category-title-row gallery-title-row">
-          <h2 className="category-heading">FACILITY & PRODUCTION</h2>
+          <h2 className="category-heading">{t("FACILITY & PRODUCTION")}</h2>
         </div>
 
         {/* Endless looping wide carousel in the centre */}
@@ -227,7 +229,7 @@ export default function GallerySection({ gallerySectionRef }) {
             <button
               className="gallery-nav-btn prev"
               onClick={handlePrev}
-              aria-label="Previous facility photo"
+              aria-label={t("Previous facility photo")}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <polyline points="15 18 9 12 15 6" />
@@ -235,7 +237,7 @@ export default function GallerySection({ gallerySectionRef }) {
             </button>
 
             {/* Pagination dots (No Glow) */}
-            <div className="gallery-dots" role="tablist" aria-label="Facility slides">
+            <div className="gallery-dots" role="tablist" aria-label={t("Facility slides")}>
               {GALLERY_IMAGES.map((_, i) => (
                 <button
                   key={i}
@@ -251,7 +253,7 @@ export default function GallerySection({ gallerySectionRef }) {
             <button
               className="gallery-nav-btn next"
               onClick={handleNext}
-              aria-label="Next facility photo"
+              aria-label={t("Next facility photo")}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <polyline points="9 18 15 12 9 6" />

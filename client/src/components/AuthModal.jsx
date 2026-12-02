@@ -1,16 +1,19 @@
+import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../utils/api';
+import { signupTracking } from '../utils/visitAnalytics';
 
 function normalizePhone(input) {
-  return input.replace(/\D/g, '').slice(0, 10);
+  const digits = input.replace(/\D/g, '');
+  return /^91\d{10}$/.test(digits) ? digits.slice(2) : digits.slice(0, 10);
 }
 
-export default function AuthModal({ staffPortal = false }) {
+export default function AuthModal() {
+  const { t } = useLanguage();
   const {
     user,
     isAuthModalOpen,
-    pendingProduct,
     closeAuthModal,
     completeLogin,
     logout,
@@ -19,7 +22,6 @@ export default function AuthModal({ staffPortal = false }) {
   const [step, setStep] = useState('details'); // 'details' | 'otp'
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [role, setRole] = useState('guest');
   const [otpDigits, setOtpDigits] = useState(['', '', '', '', '', '']);
   const [generatedOtp, setGeneratedOtp] = useState('');
   const [sending, setSending] = useState(false);
@@ -42,7 +44,6 @@ export default function AuthModal({ staffPortal = false }) {
     if (isAuthModalOpen) {
       clearVerifyTimers();
       setStep('details');
-      setRole('guest');
       setOtpDigits(['', '', '', '', '', '']);
       setGeneratedOtp('');
       setFieldErrors({ name: '', phone: '', otp: '' });
@@ -92,7 +93,7 @@ export default function AuthModal({ staffPortal = false }) {
   const requestCode = async () => {
     setSending(true);
     try {
-      const result = await api('/auth/otp/request', { method: 'POST', body: { phone, role } });
+      const result = await api('/auth/otp/request', { method: 'POST', body: { phone } });
       setGeneratedOtp(result.testCode || '');
       setOtpDigits(['', '', '', '', '', '']);
       setFieldErrors({ name: '', phone: '', otp: '' });
@@ -153,7 +154,7 @@ export default function AuthModal({ staffPortal = false }) {
 
     try {
       const { user: verifiedUser } = await api('/auth/otp/verify', {
-        method: 'POST', body: { name, phone, code: cleanedOtp, role },
+        method: 'POST', body: { name, phone, code: cleanedOtp, ...signupTracking() },
       });
       setOtpStatus('verified');
       completeLogin(verifiedUser);
@@ -248,7 +249,249 @@ export default function AuthModal({ staffPortal = false }) {
     ? `${'x'.repeat(Math.max(0, normalizedPhone.length - 2))}${normalizedPhone.slice(-2)}`
     : normalizedPhone;
 
-  const pendingTitle = pendingProduct?.title || pendingProduct?.categoryName;
+  const content = (
+    <>
+      {user ? (
+        <div className="auth-account-view">
+          <h3 className="modal-title" id="authModalTitle">
+            {t("Welcome,")} {user.name}
+          </h3>
+
+          <div className="auth-profile-card">
+            <div className="auth-profile-row">
+              <span className="auth-profile-label">{t("Full Name")}</span>
+              <span className="auth-profile-val">{user.name}</span>
+            </div>
+            <div className="auth-profile-row">
+              <span className="auth-profile-label">{t("PHONE NUMBER")}</span>
+              <span className="auth-profile-val">{user.phone}</span>
+            </div>
+            <div className="auth-profile-row">
+              <span className="auth-profile-label">{t("STATUS")}</span>
+              <span className="auth-verified-badge">{t("OTP Verified")}</span>
+            </div>
+          </div>
+
+          <div className="auth-actions">
+            {['staff', 'admin'].includes(user.role) && window.location.pathname !== '/staff/inquiries' && (
+              <a href="/staff/inquiries" className="btn btn-primary auth-submit-btn">{t("Staff inquiry queue")}</a>
+            )}
+            <button
+              type="button"
+              className="btn btn-primary auth-submit-btn"
+              onClick={closeAuthModal}
+            >
+              {t("Continue Browsing")}
+            </button>
+            <button
+              type="button"
+              className="auth-logout-btn"
+              onClick={() => {
+                setLogoutError('');
+                logout().catch((error) => setLogoutError(error.message));
+              }}
+            >
+              {t("Log Out")}
+            </button>
+          </div>
+          {logoutError && <p className="auth-error" role="alert">{t(logoutError)}</p>}
+        </div>
+      ) : step === 'details' ? (
+        <form key="step-details" className="auth-form auth-step-fade" onSubmit={handleSendOtp} noValidate>
+          <h3 className="modal-title" id="authModalTitle">{t("Sign in")}</h3>
+
+          <div className="auth-field">
+            <label htmlFor="auth-name" className="auth-label">
+              {t("Full Name")}
+            </label>
+            <input
+              ref={nameInputRef}
+              id="auth-name"
+              type="text"
+              className={`auth-input auth-name-input ${fieldErrors.name ? 'auth-input-error' : ''}`}
+              placeholder={t("e.g. Rajesh Sharma")}
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: '' }));
+              }}
+              autoComplete="name"
+              aria-invalid={Boolean(fieldErrors.name)}
+              required
+            />
+            <div className={`auth-error-wrap ${fieldErrors.name ? 'is-open' : ''}`}>
+              <div className="auth-error-inner">
+                <p className="auth-error" role="alert">{t(fieldErrors.name)}</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="auth-field">
+            <label htmlFor="auth-phone" className="auth-label">
+              {t("Phone Number")}
+            </label>
+            <div className={`auth-phone-wrap ${fieldErrors.phone ? 'auth-input-error' : ''}`}>
+              <span className="auth-phone-prefix">+91</span>
+              <input
+                id="auth-phone"
+                type="tel"
+                inputMode="numeric"
+                className="auth-input auth-phone-input"
+                placeholder={t("10-digit mobile number")}
+                value={phone}
+                onChange={(e) => {
+                  setPhone(normalizePhone(e.target.value));
+                  if (fieldErrors.phone) setFieldErrors((prev) => ({ ...prev, phone: '' }));
+                }}
+                autoComplete="tel-national"
+                aria-invalid={Boolean(fieldErrors.phone)}
+                required
+              />
+            </div>
+            <div className={`auth-error-wrap ${fieldErrors.phone ? 'is-open' : ''}`}>
+              <div className="auth-error-inner">
+                <p className="auth-error" role="alert">{t(fieldErrors.phone)}</p>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" className="btn btn-primary auth-submit-btn" disabled={sending}>
+            {sending ? t("Sending…") : t("Send OTP")}
+          </button>
+
+        </form>
+      ) : (
+        <form key="step-otp" className="auth-form auth-step-fade" onSubmit={handleVerifyOtp} noValidate>
+          <h3 className="modal-title auth-otp-merged-title" id="authModalTitle">
+            {generatedOtp ? t("Enter the 6-digit code") : `${t("Please enter the 6-digit code we sent to")} ${maskedPhone}`}
+          </h3>
+          <div className="auth-change-row">
+            <button
+              type="button"
+              className="auth-inline-link"
+              disabled={otpStatus !== 'idle'}
+              onClick={() => {
+                setStep('details');
+                setFieldErrors({ name: '', phone: '', otp: '' });
+              }}
+            >
+              {t("Change phone number")}
+            </button>
+          </div>
+
+          {otpStatus === 'idle' ? (
+            <>
+              {generatedOtp && <div className="auth-code-preview">
+                <span>{t("Verification code")} <strong>{generatedOtp}</strong></span>
+                <button
+                  type="button"
+                  className="auth-inline-link"
+                  onClick={() => {
+                    const digits = generatedOtp.split('');
+                    setOtpDigits(digits);
+                    setFieldErrors((prev) => ({ ...prev, otp: '' }));
+                    otpBoxRefs.current[5]?.focus();
+                    const t = setTimeout(() => {
+                      submitOtpCode(generatedOtp);
+                    }, 450);
+                    verifyTimersRef.current.push(t);
+                  }}
+                >
+                  {t("Auto-fill")}
+                </button>
+              </div>}
+
+              <div className="auth-field">
+                <div
+                  className="auth-otp-boxes"
+                  role="group"
+                  aria-label={t("6-digit verification code")}
+                  onPaste={handleOtpPaste}
+                >
+                  {otpDigits.map((digit, idx) => (
+                    <input
+                      key={idx}
+                      ref={(el) => {
+                        otpBoxRefs.current[idx] = el;
+                      }}
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      className={`auth-otp-box ${fieldErrors.otp ? 'auth-input-error' : ''}`}
+                      value={digit}
+                      onChange={(e) => handleOtpBoxChange(idx, e.target.value)}
+                      onKeyDown={(e) => handleOtpKeyDown(idx, e)}
+                      aria-label={`Digit ${idx + 1}`}
+                      autoComplete={idx === 0 ? 'one-time-code' : 'off'}
+                    />
+                  ))}
+                </div>
+                <div className={`auth-error-wrap ${fieldErrors.otp ? 'is-open' : ''}`}>
+                  <div className="auth-error-inner">
+                    <p className="auth-error" role="alert">{t(fieldErrors.otp)}</p>
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" className="btn btn-primary auth-submit-btn">
+                {t("Verify & Continue")}
+              </button>
+
+              <div className="auth-resend-row">
+                {resendTimer > 0 ? (
+                  <span className="auth-resend-wait">{t("Resend OTP in")} {resendTimer}s</span>
+                ) : (
+                  <button
+                    type="button"
+                    className="auth-inline-link"
+                    onClick={handleResendOtp}
+                  >
+                    {t("Resend OTP")}
+                  </button>
+                )}
+              </div>
+            </>
+          ) : (
+            <div key="step-verify" className="auth-verify-status auth-step-fade" aria-live="polite">
+              <div className="auth-status-stage">
+                {otpStatus === 'verified' && (
+                  <div className="auth-bubbles" aria-hidden="true">
+                    {[0, 45, 90, 135, 180, 225, 270, 315].map((deg, i) => (
+                      <span
+                        key={deg}
+                        className={`auth-bubble auth-bubble-${i}`}
+                        style={{ '--bubble-angle': `${deg}deg` }}
+                      />
+                    ))}
+                  </div>
+                )}
+                <div className={`auth-status-circle ${otpStatus === 'verified' ? 'is-verified' : 'is-verifying'}`}>
+                  {otpStatus === 'verifying' ? (
+                    <span className="auth-spinner" />
+                  ) : (
+                    <svg
+                      className="auth-checkmark"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M5 13l4 4L19 7" />
+                    </svg>
+                  )}
+                </div>
+              </div>
+              <p className="auth-status-text">
+                {otpStatus === 'verifying' ? t("Verifying code...") : t("Verified")}
+              </p>
+            </div>
+          )}
+        </form>
+      )}
+    </>
+  );
 
   return (
     <div
@@ -268,281 +511,13 @@ export default function AuthModal({ staffPortal = false }) {
         <button
           type="button"
           className="modal-close"
-          aria-label="Close login modal"
+          aria-label={t("Close login modal")}
           onClick={closeAuthModal}
         >
           ✕
         </button>
 
-        {user ? (
-          <div className="auth-account-view">
-            <span className="auth-eyebrow">WHOLESALE BUYER PORTAL</span>
-            <h3 className="modal-title" id="authModalTitle">
-              Welcome, {user.name}
-            </h3>
-            <p className="modal-desc">
-              Your session is verified and active for full catalogue &amp; pricing access.
-            </p>
-
-            <div className="auth-profile-card">
-              <div className="auth-profile-row">
-                <span className="auth-profile-label">BUYER NAME</span>
-                <span className="auth-profile-val">{user.name}</span>
-              </div>
-              <div className="auth-profile-row">
-                <span className="auth-profile-label">PHONE NUMBER</span>
-                <span className="auth-profile-val">{user.phone}</span>
-              </div>
-              <div className="auth-profile-row">
-                <span className="auth-profile-label">STATUS</span>
-                <span className="auth-verified-badge">OTP Verified</span>
-              </div>
-            </div>
-
-            <div className="auth-actions">
-              {['staff', 'admin'].includes(user.role) && window.location.pathname !== '/staff/inquiries' && (
-                <a href="/staff/inquiries" className="btn btn-primary auth-submit-btn">Staff inquiry queue</a>
-              )}
-              <button
-                type="button"
-                className="btn btn-primary auth-submit-btn"
-                onClick={closeAuthModal}
-              >
-                Continue Browsing
-              </button>
-              <button
-                type="button"
-                className="auth-logout-btn"
-                onClick={() => {
-                  setLogoutError('');
-                  logout().catch((error) => setLogoutError(error.message));
-                }}
-              >
-                Log Out
-              </button>
-            </div>
-            {logoutError && <p className="auth-error" role="alert">{logoutError}</p>}
-          </div>
-        ) : step === 'details' ? (
-          <form key="step-details" className="auth-form auth-step-fade" onSubmit={handleSendOtp} noValidate>
-            <span className="auth-eyebrow">WHOLESALE BUYER VERIFICATION</span>
-            <h3 className="modal-title" id="authModalTitle">
-              {staffPortal ? 'Staff sign-in' : 'Sign In to View Product'}
-            </h3>
-            <p className="modal-desc">
-              {staffPortal ? 'Select Staff or Admin to access the inquiry queue.' : 'Choose your account type and verify your phone number.'}
-            </p>
-
-            <fieldset className="auth-role-picker" disabled={sending}>
-              <legend className="auth-label">Account type</legend>
-              {['Guest', 'Staff', 'Vendor', 'Admin'].map((label) => (
-                <label key={label}>
-                  <input type="radio" name="login-role" value={label.toLowerCase()} checked={role === label.toLowerCase()}
-                    onChange={(event) => {
-                      setRole(event.target.value);
-                      setFieldErrors((previous) => ({ ...previous, phone: '' }));
-                    }}
-                  />
-                  <span>{label}</span>
-                </label>
-              ))}
-            </fieldset>
-
-            <div className="auth-field">
-              <label htmlFor="auth-name" className="auth-label">
-                Full Name
-              </label>
-              <input
-                ref={nameInputRef}
-                id="auth-name"
-                type="text"
-                className={`auth-input ${fieldErrors.name ? 'auth-input-error' : ''}`}
-                placeholder="e.g. Rajesh Sharma"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: '' }));
-                }}
-                autoComplete="name"
-                aria-invalid={Boolean(fieldErrors.name)}
-                required
-              />
-              <div className={`auth-error-wrap ${fieldErrors.name ? 'is-open' : ''}`}>
-                <div className="auth-error-inner">
-                  <p className="auth-error" role="alert">{fieldErrors.name}</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="auth-field">
-              <label htmlFor="auth-phone" className="auth-label">
-                Phone Number
-              </label>
-              <div className={`auth-phone-wrap ${fieldErrors.phone ? 'auth-input-error' : ''}`}>
-                <span className="auth-phone-prefix">+91</span>
-                <input
-                  id="auth-phone"
-                  type="tel"
-                  inputMode="numeric"
-                  className="auth-input auth-phone-input"
-                  placeholder="10-digit mobile number"
-                  value={phone}
-                  onChange={(e) => {
-                    setPhone(normalizePhone(e.target.value));
-                    if (fieldErrors.phone) setFieldErrors((prev) => ({ ...prev, phone: '' }));
-                  }}
-                  autoComplete="tel-national"
-                  maxLength={10}
-                  aria-invalid={Boolean(fieldErrors.phone)}
-                  required
-                />
-              </div>
-              <div className={`auth-error-wrap ${fieldErrors.phone ? 'is-open' : ''}`}>
-                <div className="auth-error-inner">
-                  <p className="auth-error" role="alert">{fieldErrors.phone}</p>
-                </div>
-              </div>
-            </div>
-
-            <button type="submit" className="btn btn-primary auth-submit-btn" disabled={sending}>
-              {sending ? 'Sending…' : 'Send OTP'}
-            </button>
-
-            <p className="auth-privacy-note">
-              Your data is 100% safe with us — we never spam or share your details.
-            </p>
-          </form>
-        ) : (
-          <form key="step-otp" className="auth-form auth-step-fade" onSubmit={handleVerifyOtp} noValidate>
-            <span className="auth-eyebrow">OTP VERIFICATION</span>
-            <h3 className="modal-title auth-otp-merged-title" id="authModalTitle">
-              {generatedOtp ? 'Enter the 6-digit demo code below' : `Please enter the 6-digit code we sent to ${maskedPhone}`}
-            </h3>
-            <div className="auth-change-row">
-              <button
-                type="button"
-                className="auth-inline-link"
-                disabled={otpStatus !== 'idle'}
-                onClick={() => {
-                  setStep('details');
-                  setFieldErrors({ name: '', phone: '', otp: '' });
-                }}
-              >
-                Change phone number
-              </button>
-            </div>
-
-            {otpStatus === 'idle' ? (
-              <>
-                {generatedOtp && <div className="auth-demo-banner">
-                  <span>Demo OTP: <strong>{generatedOtp}</strong></span>
-                  <button
-                    type="button"
-                    className="auth-inline-link"
-                    onClick={() => {
-                      const digits = generatedOtp.split('');
-                      setOtpDigits(digits);
-                      setFieldErrors((prev) => ({ ...prev, otp: '' }));
-                      otpBoxRefs.current[5]?.focus();
-                      const t = setTimeout(() => {
-                        submitOtpCode(generatedOtp);
-                      }, 450);
-                      verifyTimersRef.current.push(t);
-                    }}
-                  >
-                    Auto-fill
-                  </button>
-                </div>}
-
-                <div className="auth-field">
-                  <div
-                    className="auth-otp-boxes"
-                    role="group"
-                    aria-label="6-digit verification code"
-                    onPaste={handleOtpPaste}
-                  >
-                    {otpDigits.map((digit, idx) => (
-                      <input
-                        key={idx}
-                        ref={(el) => {
-                          otpBoxRefs.current[idx] = el;
-                        }}
-                        type="text"
-                        inputMode="numeric"
-                        maxLength={6}
-                        className={`auth-otp-box ${fieldErrors.otp ? 'auth-input-error' : ''}`}
-                        value={digit}
-                        onChange={(e) => handleOtpBoxChange(idx, e.target.value)}
-                        onKeyDown={(e) => handleOtpKeyDown(idx, e)}
-                        aria-label={`Digit ${idx + 1}`}
-                        autoComplete={idx === 0 ? 'one-time-code' : 'off'}
-                      />
-                    ))}
-                  </div>
-                  <div className={`auth-error-wrap ${fieldErrors.otp ? 'is-open' : ''}`}>
-                    <div className="auth-error-inner">
-                      <p className="auth-error" role="alert">{fieldErrors.otp}</p>
-                    </div>
-                  </div>
-                </div>
-
-                <button type="submit" className="btn btn-primary auth-submit-btn">
-                  Verify &amp; Continue
-                </button>
-
-                <div className="auth-resend-row">
-                  {resendTimer > 0 ? (
-                    <span className="auth-resend-wait">Resend OTP in {resendTimer}s</span>
-                  ) : (
-                    <button
-                      type="button"
-                      className="auth-inline-link"
-                      onClick={handleResendOtp}
-                    >
-                      Resend OTP
-                    </button>
-                  )}
-                </div>
-              </>
-            ) : (
-              <div key="step-verify" className="auth-verify-status auth-step-fade" aria-live="polite">
-                <div className="auth-status-stage">
-                  {otpStatus === 'verified' && (
-                    <div className="auth-bubbles" aria-hidden="true">
-                      {[0, 45, 90, 135, 180, 225, 270, 315].map((deg, i) => (
-                        <span
-                          key={deg}
-                          className={`auth-bubble auth-bubble-${i}`}
-                          style={{ '--bubble-angle': `${deg}deg` }}
-                        />
-                      ))}
-                    </div>
-                  )}
-                  <div className={`auth-status-circle ${otpStatus === 'verified' ? 'is-verified' : 'is-verifying'}`}>
-                    {otpStatus === 'verifying' ? (
-                      <span className="auth-spinner" />
-                    ) : (
-                      <svg
-                        className="auth-checkmark"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M5 13l4 4L19 7" />
-                      </svg>
-                    )}
-                  </div>
-                </div>
-                <p className="auth-status-text">
-                  {otpStatus === 'verifying' ? 'Verifying code...' : 'Verified! Opening product...'}
-                </p>
-              </div>
-            )}
-          </form>
-        )}
+        {content}
       </div>
     </div>
   );

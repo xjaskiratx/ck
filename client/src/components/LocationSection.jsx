@@ -1,15 +1,18 @@
+import { useLanguage } from '../i18n/LanguageProvider.js';
 import React from 'react';
+import { business } from '../data/seoPages';
 
 export default function LocationSection() {
+  const { t } = useLanguage();
   return (
-    <section className="location-section-wrap" id="location" aria-label="Location and Contact">
+    <section className="location-section-wrap" id="location" aria-label={t("Location and Contact")}>
       <div className="location-container">
         {/* Centered Title with No Line */}
         <div className="category-title-row location-title-row">
-          <h2 className="category-heading">LOCATION & CONTACT</h2>
+          <h2 className="category-heading">{t("LOCATION & CONTACT")}</h2>
         </div>
         <p className="location-sub">
-          Manufacturing Complex • Global Export Showroom • Direct Merchandising Desk
+          {t("Manufacturing Complex • Global Export Showroom • Direct Merchandising Desk")}
         </p>
 
         {/* Two-Column Grid: Left Map Sandbox, Vertical Divider, Right Clean Info */}
@@ -18,7 +21,7 @@ export default function LocationSection() {
           <div className="location-map-column">
             <div className="location-map-wrapper">
               <iframe
-                title="Chaman Knit Ludhiana Location"
+                title={t("Chaman Knit Ludhiana Location")}
                 src="https://maps.google.com/maps?q=Chaman+Knit,+Near+Daresi+Ground,+Police+Station+Division+No.+4,+Purana+Bazar,+Ludhiana,+Punjab&t=&z=15&ie=UTF8&iwloc=&output=embed"
                 loading="lazy"
                 allowFullScreen
@@ -34,42 +37,42 @@ export default function LocationSection() {
           {/* Right Column: Cleaned up with Phone Number, Address, Email, Visiting Hours */}
           <div className="location-info-column location-info-clean">
             <div className="location-clean-item">
-              <span className="location-clean-label">Phone Number</span>
-              <a href="tel:+911615048800" className="location-clean-val">
-                +91 (161) 504-8800
+              <span className="location-clean-label">{t("Phone & WhatsApp")}</span>
+              <a href={`tel:${business.phone}`} className="location-clean-val">
+                {business.displayPhone}
               </a>
             </div>
 
             <div className="location-clean-item">
-              <span className="location-clean-label">Address</span>
+              <span className="location-clean-label">{t("Address")}</span>
               <p className="location-clean-val">
-                Chaman Knit, Near Daresi Ground, Police Station Division No. 4, Purana Bazar, Ludhiana, Punjab
+                {business.name}, {business.street}, {business.city}, {business.region}
               </p>
             </div>
 
             <div className="location-clean-item">
-              <span className="location-clean-label">Email</span>
+              <span className="location-clean-label">{t("Email")}</span>
               <a href="mailto:wholesale@chamanknit.com" className="location-clean-val">
                 wholesale@chamanknit.com
               </a>
             </div>
 
             <div className="location-clean-item">
-              <span className="location-clean-label">Visiting Hours</span>
+              <span className="location-clean-label">{t("Visiting Hours")}</span>
               <p className="location-clean-val">
-                Monday – Saturday: 9:00 AM – 8:00 PM<br />
-                Sunday: 8:00 AM – 2:00 PM
+                {t("Monday – Saturday: 9:00 AM – 8:00 PM")}<br />
+                {t("Sunday: 7:00 AM – 2:00 PM")}
               </p>
             </div>
 
             {/* Directions Button for Google Maps */}
             <div className="location-directions-row">
               <a
-                href="https://www.google.com/maps/dir/?api=1&destination=Chaman+Knit,+Near+Daresi+Ground,+Police+Station+Division+No.+4,+Purana+Bazar,+Ludhiana,+Punjab"
+                href={business.directions}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-location-directions"
-                title="Open directions to Chaman Knit in Google Maps (opens in new tab)"
+                title={t("Open directions to Chaman Knit in Google Maps (opens in new tab)")}
               >
                 <svg
                   width="17"
@@ -84,7 +87,7 @@ export default function LocationSection() {
                 >
                   <polygon points="3 11 22 2 13 21 11 13 3 11" />
                 </svg>
-                <span>Get Directions</span>
+                <span>{t("Get Directions")}</span>
               </a>
             </div>
           </div>

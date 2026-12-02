@@ -1,9 +1,11 @@
+import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useMemo } from 'react';
 import { CATEGORIES } from '../data/products';
 import { useCatalogueCollection } from '../data/useCatalogueCollection';
 import CategorySection from './CategorySection';
 
 export default function CatalogueOverlay({ blackSectionRef }) {
+  const { t } = useLanguage();
   const { products, error } = useCatalogueCollection('homepage');
   const productsByCategory = useMemo(() => {
     const map = {};
@@ -15,10 +17,10 @@ export default function CatalogueOverlay({ blackSectionRef }) {
   }, [products]);
 
   return (
-    <section className="catalogue-overlay catalogue-section-wrap" id="catalogue" ref={blackSectionRef} role="region" aria-label="Product Showcase">
+    <section className="catalogue-overlay catalogue-section-wrap" id="catalogue" ref={blackSectionRef} role="region" aria-label={t("Product Showcase")}>
       <div className="catalogue-scroll-container">
-        <div className="deals-section-header catalogue-section-header"><h2 className="deals-main-title">Shop by Category</h2></div>
-        {error && <p role="status">Category previews could not be loaded.</p>}
+        <div className="deals-section-header catalogue-section-header"><h2 className="deals-main-title">{t("Shop by Category")}</h2></div>
+        {error && <p role="status">{t("Category previews could not be loaded.")}</p>}
         {CATEGORIES.map((cat) => <CategorySection key={cat.id} category={cat} products={productsByCategory[cat.id] || []} />)}
       </div>
     </section>
