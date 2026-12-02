@@ -274,7 +274,7 @@ export default function AuthModal() {
 
           <div className="auth-actions">
             {['staff', 'admin'].includes(user.role) && window.location.pathname !== '/staff/inquiries' && (
-              <a href="/staff/inquiries" className="btn btn-primary auth-submit-btn">{t("Staff inquiry queue")}</a>
+              <a href="/staff/inquiries" target="_blank" rel="noopener noreferrer" className="btn btn-primary auth-submit-btn">{t("Staff inquiry queue")}</a>
             )}
             <button
               type="button"

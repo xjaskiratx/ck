@@ -404,10 +404,10 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
             {t("Contact")}
           </a>
           {canViewQueue && (
-            <a className="staff-queue-link" href="/staff/inquiries">{t("Staff queue")}</a>
+            <a className="staff-queue-link" href="/staff/inquiries" target="_blank" rel="noopener noreferrer">{t("Staff queue")}</a>
           )}
           {isStaff && (
-            <a className="staff-queue-link" href="/staff/reports">{t("Reports")}</a>
+            <a className="staff-queue-link" href="/staff/reports" target="_blank" rel="noopener noreferrer">{t("Reports")}</a>
           )}
           {['vendor', 'admin'].includes(user?.role) && (
             <a className="staff-queue-link" href="/manage/catalogue">{t("Manage catalogue")}</a>
