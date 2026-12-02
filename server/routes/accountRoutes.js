@@ -1,11 +1,16 @@
 import express from 'express';
 import { createHash, createHmac, randomBytes, randomInt } from 'node:crypto';
 import { User, Session, OtpChallenge, WishlistItem, CartItem } from '../models/Account.js';
+import BuyerAnalytics from '../models/BuyerAnalytics.js';
 import Product from '../models/Product.js';
 import { asyncRoute, HttpError, rateLimit, requiredText, quantity } from '../middleware/http.js';
+import { readAttribution, recordConversion } from '../services/visitAnalytics.js';
+import { storeSignupAttribution } from '../services/analyticsRetention.js';
+import { analyticsExpiry } from '../services/analyticsWindow.js';
 
 const COOKIE = 'ck_session';
 const DEMO_COOKIE = 'ck_demo_otp';
+const LOCAL_STAFF_NUMBER = '+911234567890';
 const DEMO_NUMBER = '+910000000000';
 const SESSION_MS = 7 * 24 * 60 * 60 * 1000;
 const DEMO_SESSION_MS = 24 * 60 * 60 * 1000;
@@ -17,6 +22,16 @@ const cookieOptions = () => ({
   path: '/api',
 });
 const hash = (token) => createHash('sha256').update(token).digest('hex');
+const showsLocalTestCode = () => process.env.NODE_ENV !== 'production' && process.env.OTP_ALLOW_TEST_CODE === 'true';
+const localStaffMode = () => process.env.NODE_ENV === 'development' && showsLocalTestCode();
+const loopbackHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
+const isLocalStaffRequest = (req) => localStaffMode() && loopbackHosts.has(req.hostname)
+  && /^(?:127\.0\.0\.1|::1|::ffff:127\.0\.0\.1)$/.test(req.socket.remoteAddress || '');
+const accountRole = (account) => {
+  if (localStaffMode()) return account?.phone === LOCAL_STAFF_NUMBER ? 'staff' : 'buyer';
+  return account?.role || 'buyer';
+};
+
 
 function readToken(req, cookie = COOKIE) {
   const entry = req.headers.cookie?.split(';').map((part) => part.trim())
@@ -29,7 +44,8 @@ export const loadSession = asyncRoute(async (req, res, next) => {
   const token = readToken(req);
   if (token) {
     req.session = await Session.findOne({ tokenHash: hash(token), expiresAt: { $gt: new Date() } }).populate('user');
-    req.user = req.session?.user;
+    const account = req.session?.user;
+    if (account?.phone !== LOCAL_STAFF_NUMBER || isLocalStaffRequest(req)) req.user = account;
   }
   next();
 });
@@ -42,16 +58,17 @@ export function requireUser(req, res, next) {
 export function requireRoles(...roles) {
   return (req, res, next) => {
     if (!req.user) return next(new HttpError(401, 'Sign in to continue.'));
-    if (!roles.includes(req.user.role || 'buyer')) return next(new HttpError(403, 'Your account cannot perform this action.'));
+    if (!roles.includes(accountRole(req.user))) return next(new HttpError(403, 'Your account cannot perform this action.'));
     const accountId = req.get('X-Account-Id');
     if (accountId && accountId !== req.user.id) return next(new HttpError(409, 'Your session changed. Sign in again.'));
     next();
   };
 }
 
-function phoneFrom(body) {
-  const digits = requiredText(body?.phone, 'Phone', 24).replace(/[\s()-]/g, '');
-  if (process.env.OTP_ALLOW_LIVE_DEMO === 'true' && /^(?:\+91)?0{10}$/.test(digits)) return DEMO_NUMBER;
+function phoneFrom(req) {
+  const digits = requiredText(req.body?.phone, 'Phone', 24).replace(/[\s()-]/g, '');
+  if ((showsLocalTestCode() || process.env.OTP_ALLOW_LIVE_DEMO === 'true') && /^(?:\+91)?0{10}$/.test(digits)) return DEMO_NUMBER;
+  if (isLocalStaffRequest(req) && /^(?:\+91)?1234567890$/.test(digits)) return LOCAL_STAFF_NUMBER;
   if (!/^(?:\+91)?[6-9]\d{9}$/.test(digits)) throw new HttpError(400, 'Enter a valid Indian mobile number.');
   return `+91${digits.slice(-10)}`;
 }
@@ -62,31 +79,36 @@ function digest(phone, role, code) {
   return createHmac('sha256', secret).update(`${phone}:${role}:${code}`).digest('hex');
 }
 
-function loginRole(value = 'guest') {
-  if (value === 'guest') return 'buyer';
-  if (['staff', 'vendor', 'admin'].includes(value)) return value;
-  throw new HttpError(400, 'Select a valid account type.');
+const roleMismatch = () => new HttpError(403, 'The account could not be verified. Request a new code.');
+
+async function resolveLoginRole(phone, demo, requestedRole) {
+  const account = demo || phone === LOCAL_STAFF_NUMBER ? null : await User.findOne({ phone }).select('phone role').lean();
+  const role = phone === LOCAL_STAFF_NUMBER ? 'staff' : accountRole(account);
+  // Older clients may still send a role. Treat it as an assertion, never an assignment.
+  if (requestedRole !== undefined && (requestedRole === 'guest' ? 'buyer' : requestedRole) !== role) {
+    throw roleMismatch();
+  }
+  return role;
 }
 
-const roleMismatch = () => new HttpError(403, 'This phone number is not registered for the selected account type.');
-
-const profile = ({ id, name, phone, verifiedAt, role, vendorId, demoExpiresAt }) => ({
-  id, name, phone: demoExpiresAt ? DEMO_NUMBER : phone, verifiedAt, role, vendorId,
-  ...(demoExpiresAt ? { demo: true } : {}),
-});
+function profile(account) {
+  const { id, name, phone, verifiedAt, vendorId, demoExpiresAt } = account;
+  return {
+    id, name, phone: demoExpiresAt ? DEMO_NUMBER : phone, verifiedAt, role: accountRole(account), vendorId,
+    ...(demoExpiresAt ? { demo: true } : {}),
+  };
+}
 export const authRoutes = express.Router();
 authRoutes.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
 authRoutes.post('/otp/request', rateLimit(12, 15 * 60 * 1000), asyncRoute(async (req, res) => {
-  const number = phoneFrom(req.body);
-  const role = loginRole(req.body?.role);
+  const number = phoneFrom(req);
   const demo = number === DEMO_NUMBER;
   const demoToken = demo ? readToken(req, DEMO_COOKIE) || randomBytes(32).toString('hex') : null;
   const phone = demo ? `demo:${hash(demoToken)}` : number;
-  const account = demo ? null : await User.findOne({ phone }).select('role').lean();
-  if ((account?.role || 'buyer') !== role) throw roleMismatch();
+  const role = await resolveLoginRole(phone, demo, req.body?.role);
   const webhook = process.env.OTP_WEBHOOK_URL;
-  const showCode = demo || (process.env.NODE_ENV !== 'production' && process.env.OTP_ALLOW_TEST_CODE === 'true');
+  const showCode = demo || showsLocalTestCode();
   if (!showCode && (!webhook || !process.env.OTP_WEBHOOK_TOKEN)) throw new HttpError(503, 'SMS delivery is unavailable.');
   const code = String(randomInt(100000, 1000000));
   const now = Date.now();
@@ -128,16 +150,15 @@ authRoutes.post('/otp/request', rateLimit(12, 15 * 60 * 1000), asyncRoute(async 
 }));
 
 authRoutes.post('/otp/verify', rateLimit(40, 15 * 60 * 1000), asyncRoute(async (req, res) => {
-  const number = phoneFrom(req.body);
-  const role = loginRole(req.body?.role);
+  const number = phoneFrom(req);
   const demo = number === DEMO_NUMBER;
   const demoToken = demo ? readToken(req, DEMO_COOKIE) : null;
-  if (demo && role !== 'buyer') throw roleMismatch();
   if (demo && !demoToken) throw new HttpError(400, 'Request a new demo code in this browser.');
   const phone = demo ? `demo:${hash(demoToken)}` : number;
   const name = demo ? 'Demo Guest' : requiredText(req.body?.name, 'Name', 120);
   const code = requiredText(req.body?.code, 'Code', 6);
   if (!/^\d{6}$/.test(code)) throw new HttpError(400, 'Enter the six-digit code.');
+  const role = await resolveLoginRole(phone, demo, req.body?.role);
   const now = new Date();
   const sessionDuration = demo ? DEMO_SESSION_MS : SESSION_MS;
   const expiresAt = new Date(now.getTime() + sessionDuration);
@@ -147,21 +168,28 @@ authRoutes.post('/otp/verify', rateLimit(40, 15 * 60 * 1000), asyncRoute(async (
     await OtpChallenge.updateOne({ ...match, digest: { $ne: candidate } }, { $inc: { attempts: -1 } });
     throw new HttpError(400, 'The code is invalid or expired.');
   }
-  const roleFilter = role === 'buyer' ? { $or: [{ role }, { role: { $exists: false } }] } : { role };
-  let user;
+  const localStaff = phone === LOCAL_STAFF_NUMBER;
+  const roleFilter = localStaffMode() ? {} : role === 'buyer' ? { role: { $in: ['buyer', null] } } : { role };
+  let result;
   try {
-    user = await User.findOneAndUpdate({ phone, ...roleFilter }, {
-      $set: { name, role, verifiedAt: now, ...(demo ? { demoExpiresAt: expiresAt } : {}) },
-    }, { upsert: role === 'buyer', new: true });
+    result = await User.findOneAndUpdate({ phone, ...roleFilter }, {
+      $set: { name, verifiedAt: now, ...(localStaff && { role }), ...(demo ? { demoExpiresAt: expiresAt } : {}) },
+    }, { upsert: role === 'buyer' || localStaff, new: true, includeResultMetadata: true });
   } catch (error) {
     if (error.code === 11000) throw roleMismatch();
     throw error;
   }
+  const user = result.value;
   if (!user) throw roleMismatch();
   const token = randomBytes(32).toString('hex');
   const previous = readToken(req);
   if (previous) await Session.deleteOne({ tokenHash: hash(previous) });
   await Session.create({ user: user._id, tokenHash: hash(token), expiresAt });
+  if (!demo && role === 'buyer') {
+    const event = result.lastErrorObject?.updatedExisting === false ? 'sign_up' : 'sign_in';
+    if (event === 'sign_up') await storeSignupAttribution(user, readAttribution(req.body?.signupAttribution));
+    await recordConversion(req.body?.visitId, event);
+  }
   if (demo) res.clearCookie(DEMO_COOKIE, cookieOptions());
   res.cookie(COOKIE, token, { ...cookieOptions(), maxAge: sessionDuration }).json({ user: profile(user) });
 }));
@@ -170,6 +198,51 @@ authRoutes.get('/session', loadSession, (req, res) => res.json({ user: req.user 
 authRoutes.post('/logout', loadSession, asyncRoute(async (req, res) => {
   if (req.session) await req.session.deleteOne();
   res.clearCookie(COOKIE, cookieOptions()).status(204).end();
+}));
+
+const BUYER_TYPES = new Set(['manufacturer', 'retailer', 'wholesaler']);
+const BUDGET_RANGES = new Set(['below_75k', '75k_125k', '125k_175k', '175k_225k', 'above_225k']);
+
+authRoutes.get('/buyer-profile', loadSession, requireRoles('buyer'), asyncRoute(async (req, res) => {
+  const analytics = await BuyerAnalytics.findById(req.user._id).select('buyerProfile').lean();
+  const bp = analytics?.buyerProfile;
+  res.json({
+    submitted: Boolean(bp?.businessType && bp?.budgetRange),
+    buyerProfile: bp || null,
+  });
+}));
+
+authRoutes.put('/buyer-profile', loadSession, requireRoles('buyer'), asyncRoute(async (req, res) => {
+  const name = requiredText(req.body?.name, 'Name', 120);
+  const businessType = requiredText(req.body?.businessType, 'Business type', 40).toLowerCase();
+  if (!BUYER_TYPES.has(businessType)) throw new HttpError(400, 'Select a valid business type.');
+  const budgetRange = requiredText(req.body?.budgetRange, 'Budget range', 40);
+  if (!BUDGET_RANGES.has(budgetRange)) throw new HttpError(400, 'Select a valid budget range.');
+  const rawCategories = Array.isArray(req.body?.interestedCategories) ? req.body.interestedCategories : [];
+  const interestedCategories = [...new Set(
+    rawCategories.map((entry) => (typeof entry === 'string' ? entry.trim() : '')).filter((entry) => entry && entry.length <= 80)
+  )].slice(0, 20);
+  if (!interestedCategories.length) throw new HttpError(400, 'Select at least one category.');
+
+  const now = new Date();
+  const buyerProfile = { businessType, interestedCategories, budgetRange };
+  await User.updateOne({ _id: req.user._id }, { $set: { name } });
+  if (!req.user.demoExpiresAt) {
+    const baseDate = req.user.createdAt instanceof Date ? req.user.createdAt : now;
+    await BuyerAnalytics.updateOne(
+      { _id: req.user._id },
+      {
+        $setOnInsert: { recordedAt: baseDate, expiresAt: analyticsExpiry(baseDate) },
+        $set: {
+          'buyerProfile.businessType': businessType,
+          'buyerProfile.interestedCategories': interestedCategories,
+          'buyerProfile.budgetRange': budgetRange,
+        },
+      },
+      { upsert: true, runValidators: true }
+    );
+  }
+  res.json({ name, buyerProfile });
 }));
 
 export function savedItemRoutes(kind) {

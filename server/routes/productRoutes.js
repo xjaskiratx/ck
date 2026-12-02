@@ -1,13 +1,19 @@
 import express from 'express';
 import { getProducts, getFacets, getProductById, getSuggestions, resolveProductPath } from '../controllers/productController.js';
 import { asyncRoute } from '../middleware/http.js';
+import { loadSession, requireUser } from './accountRoutes.js';
 
 const router = express.Router();
+const previewCollections = new Set(['homepage', 'trending', 'hot-deals']);
 
-router.get('/', asyncRoute(getProducts));
-router.get('/facets', asyncRoute(getFacets));
-router.get('/suggestions', asyncRoute(getSuggestions));
-router.get('/resolve', asyncRoute(resolveProductPath));
-router.get('/:id', asyncRoute(getProductById));
+router.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); }, loadSession);
+router.get('/', (req, res, next) => {
+  if (previewCollections.has(req.query.collection)) return next();
+  requireUser(req, res, next);
+}, asyncRoute(getProducts));
+router.get('/facets', requireUser, asyncRoute(getFacets));
+router.get('/suggestions', requireUser, asyncRoute(getSuggestions));
+router.get('/resolve', requireUser, asyncRoute(resolveProductPath));
+router.get('/:id', requireUser, asyncRoute(getProductById));
 
 export default router;

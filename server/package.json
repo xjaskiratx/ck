@@ -9,6 +9,7 @@
     "seed": "node scripts/seedCatalogue.js",
     "seed:merchandising": "node scripts/seedMerchandising.js",
     "account:role": "node scripts/setAccountRole.js",
+    "analytics:report": "node scripts/analyticsReport.js",
     "test": "node --test"
   },
   "dependencies": {

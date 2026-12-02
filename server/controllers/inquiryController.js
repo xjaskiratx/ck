@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import Inquiry from '../models/Inquiry.js';
 import Product from '../models/Product.js';
 import { HttpError, requiredText, quantity } from '../middleware/http.js';
+import { recordConversion } from '../services/visitAnalytics.js';
 
 const hash = (value) => createHash('sha256').update(value).digest('hex');
 export const reference = (id) => `RFQ-${String(id).toUpperCase()}`;
@@ -59,6 +60,7 @@ export async function createInquiry(req, res) {
       user: owner,
       ...(submissionKey ? { submissionKey, submissionHash } : {}),
     });
+    await recordConversion(req.get('X-Visit-Id'), 'inquiry_submit');
     return res.status(201).json(receipt(inquiry));
   } catch (error) {
     if (submissionKey && error.code === 11000) {

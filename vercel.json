@@ -4,13 +4,31 @@
   "outputDirectory": "client/dist",
   "installCommand": "npm ci --prefix client && npm ci --prefix server --omit=dev",
   "framework": "vite",
+  "headers": [
+    {
+      "source": "/catalogue",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, follow" }]
+    },
+    {
+      "source": "/product/:id",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, follow" }]
+    },
+    {
+      "source": "/:brand/:category(men|women|kids)/:article",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, follow" }]
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/:ckApiPath((?!dispatch$).+)",
       "destination": "/api/dispatch"
     },
     {
-      "source": "/((?!api(?:/|$)).*)",
+      "source": "/product/:id",
+      "destination": "/"
+    },
+    {
+      "source": "/:brand/:category(men|women|kids)/:article",
       "destination": "/"
     }
   ]

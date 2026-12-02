@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { test } from 'node:test';
 import mongoose from 'mongoose';
@@ -7,7 +7,10 @@ import { createApp } from '../app.js';
 import { connectDB } from '../config/db.js';
 import Product from '../models/Product.js';
 import Inquiry from '../models/Inquiry.js';
-import { User } from '../models/Account.js';
+import Visit from '../models/Visit.js';
+import BuyerAnalytics from '../models/BuyerAnalytics.js';
+import { analyticsExpiry } from '../services/analyticsWindow.js';
+import { Session, User } from '../models/Account.js';
 
 test('seeded catalogue, OTP sessions, saved items and inquiries', async (t) => {
   const uri = process.env.CK_TEST_MONGO_URI;
@@ -35,43 +38,70 @@ test('seeded catalogue, OTP sessions, saved items and inquiries', async (t) => {
   });
 
   assert.equal((await request('/health')).status, 200);
-  const list = await request('/products?category=men&limit=2');
+  for (const path of ['/products', '/products/facets', '/products/suggestions?q=oak', '/products/resolve?path=/brand/men/style', '/products/ck-1254']) {
+    const response = await request(path);
+    assert.equal(response.status, 401, path);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+  }
+  const preview = await request('/products?collection=homepage&limit=1');
+  assert.equal(preview.status, 200);
+  const [card] = await preview.json();
+  assert.ok(card.title && card.url);
+  assert.equal(card.rate, undefined);
+  assert.equal(card.desc, undefined);
+
+  const catalogueReader = await User.create({ phone: 'catalogue-test:' + randomUUID(), name: 'Catalogue QA', verifiedAt: new Date() });
+  const catalogueToken = randomBytes(32).toString('hex');
+  const catalogueSession = await Session.create({
+    user: catalogueReader._id,
+    tokenHash: createHash('sha256').update(catalogueToken).digest('hex'),
+    expiresAt: new Date(Date.now() + 60_000),
+  });
+  t.after(async () => {
+    if (mongoose.connection.readyState === 1) {
+      await Session.deleteOne({ _id: catalogueSession._id });
+      await User.deleteOne({ _id: catalogueReader._id });
+    }
+  });
+  const catalogueRequest = (path) => request(path, 'GET', undefined, 'ck_session=' + catalogueToken);
+
+  const list = await catalogueRequest('/products?category=men&limit=2');
   assert.equal(list.status, 200);
   const products = await list.json();
   assert.equal(products.length, 2);
   assert.ok(products.every(({ category }) => category === 'men'));
   const id = products[0].id;
-  assert.equal((await (await request(`/products/${id}`)).json()).id, id);
-  const suggestions = await (await request('/products/suggestions?q=Oak%20Berry')).json();
+  assert.equal((await (await catalogueRequest(`/products/${id}`)).json()).id, id);
+  const suggestions = await (await catalogueRequest('/products/suggestions?q=Oak%20Berry')).json();
   assert.ok(suggestions.products.length > 0 && suggestions.products.length <= 6);
   assert.ok(suggestions.brands.includes('OAK BERRY'));
-  const canonical = await (await request(`/products/resolve?${new URLSearchParams({ path: products[0].url })}`)).json();
+  const canonical = await (await catalogueRequest(`/products/resolve?${new URLSearchParams({ path: products[0].url })}`)).json();
   assert.equal(canonical.id, id);
-  assert.equal((await request('/products/resolve?path=%2Fmissing%2Fmen%2Funknown')).status, 404);
-  const facets = await (await request('/products/facets')).json();
+  assert.equal((await catalogueRequest('/products/resolve?path=%2Fmissing%2Fmen%2Funknown')).status, 404);
+  const facets = await (await catalogueRequest('/products/facets')).json();
   assert.deepEqual(facets.category, ['kids', 'men', 'women']);
   const subcategory = facets.subcategories.men.find((label) => label === 'Men Sweater');
   assert.equal(subcategory, 'Men Sweater');
   assert.ok(facets.weather.includes('Winter'));
   const filters = new URLSearchParams({ category: 'men', subcategory, weather: 'Winter', limit: '2' });
-  const firstPage = await request(`/products?${filters}`);
+  const firstPage = await catalogueRequest(`/products?${filters}`);
   assert.ok(Number(firstPage.headers.get('x-total-count')) > 2);
   const firstItems = await firstPage.json();
-  const secondItems = await (await request(`/products?${filters}&page=2`)).json();
+  const secondItems = await (await catalogueRequest(`/products?${filters}&page=2`)).json();
   assert.equal(firstItems.length, 2);
   assert.equal(secondItems.length, 2);
   assert.ok(secondItems.every((item) => !firstItems.some(({ id }) => id === item.id)));
   const changed = firstItems[0];
   try {
     await Product.updateOne({ id: changed.id }, { rate: '98765' });
-    const refreshed = await (await request(`/products?${filters}`)).json();
+    const refreshed = await (await catalogueRequest(`/products?${filters}`)).json();
     assert.equal(refreshed.find(({ id }) => id === changed.id).rate, '98765');
-    assert.equal((await (await request(`/products/${changed.id}`)).json()).rate, '98765');
+    assert.equal((await (await catalogueRequest(`/products/${changed.id}`)).json()).rate, '98765');
   } finally {
     await Product.updateOne({ id: changed.id }, { rate: changed.rate });
   }
-  assert.equal((await request('/products?limit=101')).status, 400);
-  assert.deepEqual(await (await request('/products?q=%5B.%2A')).json(), []);
+  assert.equal((await catalogueRequest('/products?limit=101')).status, 400);
+  assert.deepEqual(await (await catalogueRequest('/products?q=%5B.%2A')).json(), []);
   assert.equal((await request('/wishlist')).status, 401);
 
   await t.test('production demo OTP is restricted to an isolated Guest session', async () => {
@@ -115,17 +145,18 @@ test('seeded catalogue, OTP sessions, saved items and inquiries', async (t) => {
     }
   });
 
-  async function signIn(phone, role = 'guest') {
-    const challenge = await request('/auth/otp/request', 'POST', { phone, role });
+  async function signIn(phone, role = 'buyer') {
+    const challenge = await request('/auth/otp/request', 'POST', { phone });
     assert.equal(challenge.status, 202);
     const { testCode } = await challenge.json();
-    const attempt = { phone, code: testCode, name: 'Test Buyer', role };
-    if (role !== 'guest') {
-      assert.equal((await request('/auth/otp/verify', 'POST', { ...attempt, role: 'guest' })).status, 400);
+    const attempt = { phone, code: testCode, name: 'Test Buyer' };
+    if (role !== 'buyer') {
+      assert.equal((await request('/auth/otp/verify', 'POST', { ...attempt, role: 'guest' })).status, 403);
     }
     assert.equal((await request('/auth/otp/verify', 'POST', { ...attempt, code: testCode === '000000' ? '111111' : '000000' })).status, 400);
     const verified = await request('/auth/otp/verify', 'POST', attempt);
     assert.equal(verified.status, 200);
+    assert.equal((await verified.json()).user.role, role);
     assert.equal((await request('/auth/otp/verify', 'POST', attempt)).status, 400);
     const header = verified.headers.get('set-cookie');
     assert.match(header, /HttpOnly/i);
@@ -136,6 +167,42 @@ test('seeded catalogue, OTP sessions, saved items and inquiries', async (t) => {
   assert.equal((await request('/auth/otp/request', 'POST', { phone, role: 'admin' })).status, 403);
   const cookie = await signIn(phone);
   const other = await signIn(`8${phone.slice(1)}`);
+  const demographics = { businessType: 'retailer', city: `Test city ${randomUUID()}`, state: 'Punjab' };
+  const oldReportDate = new Date(Date.now() - 45 * 24 * 60 * 60 * 1000);
+  const oldReportDay = new Date(oldReportDate.getTime() + 330 * 60 * 1000).toISOString().slice(0, 10);
+  const oldReportSource = `report-test-${randomUUID()}`;
+  await t.test('first-touch analytics and buyer profiles remain scoped', async () => {
+    const visitId = randomUUID();
+    const event = { visitId, event: 'page_view', page: 'catalogue', attribution: { source: 'Search', campaign: 'Winter', referrer: 'search.example' } };
+    assert.equal((await request('/analytics/events', 'POST', { ...event, event: 'sign_up' })).status, 400);
+    const pageViews = await Promise.all([request('/analytics/events', 'POST', event), request('/analytics/events', 'POST', event)]);
+    assert.deepEqual(pageViews.map(({ status }) => status), [204, 204]);
+    const mobile = `9${randomInt(0, 1_000_000_000).toString().padStart(9, '0')}`;
+    const challenge = await request('/auth/otp/request', 'POST', { phone: mobile });
+    const { testCode } = await challenge.json();
+    const signedIn = await request('/auth/otp/verify', 'POST', {
+      phone: mobile, name: 'Test Analytics Buyer', code: testCode, visitId,
+      signupAttribution: { source: 'Newsletter', campaign: 'Winter', email: 'skip@example.com' },
+    });
+    assert.equal(signedIn.status, 200);
+    const { user } = await signedIn.json();
+    const session = signedIn.headers.get('set-cookie').split(';')[0];
+    assert.equal(user.signupAttribution, undefined);
+    const stored = await BuyerAnalytics.findById(user.id).lean();
+    assert.equal(stored.signupAttribution.source, 'newsletter');
+    assert.equal(stored.signupAttribution.email, undefined);
+    assert.equal(stored.expiresAt.getTime(), analyticsExpiry(stored.recordedAt).getTime());
+    assert.equal((await User.collection.findOne({ _id: stored._id })).signupAttribution, undefined);
+    const visit = await Visit.findById(visitId).lean();
+    assert.equal(visit.events.page_view, 2);
+    assert.equal(visit.events.sign_up, 1);
+    assert.equal(visit.attribution.source, 'search');
+
+    await BuyerAnalytics.updateOne({ _id: user.id }, { $set: { buyerProfile: demographics } }, { runValidators: true });
+    assert.equal((await (await request('/auth/session', 'GET', undefined, session)).json()).user.buyerProfile, undefined);
+    assert.equal((await request('/auth/buyer-profile', 'PATCH', demographics, session)).status, 404);
+    assert.equal((await request('/analytics/reports', 'GET', undefined, session)).status, 403);
+  });
   assert.equal((await request(`/wishlist/${id}`, 'PUT', undefined, cookie)).status, 204);
   assert.equal((await request(`/wishlist/${id}`, 'PUT', undefined, cookie)).status, 204);
   assert.deepEqual(await (await request('/wishlist', 'GET', undefined, cookie)).json(), [{ productId: id }]);
@@ -201,13 +268,38 @@ test('seeded catalogue, OTP sessions, saved items and inquiries', async (t) => {
   const older = await (await request(`/inquiries?limit=1&before=${newest.inquiryId}`, 'GET', undefined, cookie)).json();
   assert.equal(older[0].reference, reference);
   const queuePath = '/staff/inquiries';
+  const reportsPath = '/analytics/reports';
   const staffInquiry = `${queuePath}/${newest.inquiryId}`;
   assert.equal((await request(queuePath)).status, 401);
+  assert.equal((await request(reportsPath)).status, 401);
+  assert.equal((await request(reportsPath, 'GET', undefined, cookie, { 'X-Role': 'staff' })).status, 403);
   assert.equal((await request(queuePath, 'GET', undefined, cookie)).status, 403);
   assert.equal((await request(staffInquiry, 'PATCH', { revision: 0, status: 'reviewed' }, cookie)).status, 403);
   await User.updateOne({ phone: `+918${phone.slice(1)}` }, { role: 'staff' });
   assert.equal((await request('/auth/otp/request', 'POST', { phone: `8${phone.slice(1)}`, role: 'vendor' })).status, 403);
-  assert.ok(await signIn(`8${phone.slice(1)}`, 'staff'));
+  const staff = await signIn(`8${phone.slice(1)}`, 'staff');
+  const reportResponse = await request(reportsPath, 'GET', undefined, staff);
+  assert.equal(reportResponse.status, 200);
+  assert.equal(reportResponse.headers.get('cache-control'), 'private, no-store');
+  const { days, sources, signupSources, buyerProfiles } = await reportResponse.json();
+  assert.equal(days, 30);
+  assert.ok(Array.isArray(sources));
+  assert.ok(Array.isArray(signupSources));
+  assert.deepEqual(buyerProfiles.find(({ city }) => city === demographics.city), { ...demographics, buyers: 1 });
+  await Visit.create({
+    _id: randomUUID(), startedAt: oldReportDate, expiresAt: analyticsExpiry(oldReportDate),
+    attribution: { source: oldReportSource }, events: { page_view: 1 },
+  });
+  const datedReport = await request(`${reportsPath}?from=${oldReportDay}&to=${oldReportDay}`, 'GET', undefined, staff);
+  assert.equal(datedReport.status, 200);
+  const dated = await datedReport.json();
+  assert.equal(dated.days, 1);
+  assert.equal(dated.from, oldReportDay);
+  assert.ok(dated.sources.some(({ source, visits }) => source === oldReportSource && visits === 1));
+  assert.ok(!dated.buyerProfiles.some(({ city }) => city === demographics.city));
+  assert.equal((await request(`${reportsPath}?from=2000-01-01`, 'GET', undefined, staff)).status, 400);
+  assert.equal((await request(`${reportsPath}?from=2026-02-30`, 'GET', undefined, staff)).status, 400);
+  assert.equal((await request(reportsPath, 'GET', undefined, staff, impersonate)).status, 409);
   const queue = await (await request(`${queuePath}?status=pending`, 'GET', undefined, other)).json();
   assert.deepEqual(queue.items.map(({ _id }) => _id), [ownInquiry.inquiryId]);
   const exact = await (await request(`${queuePath}?q=${newest.reference}`, 'GET', undefined, other)).json();
@@ -234,6 +326,7 @@ test('seeded catalogue, OTP sessions, saved items and inquiries', async (t) => {
   const adminPhone = `7${phone.slice(1)}`;
   await User.create({ phone: `+91${adminPhone}`, role: 'admin', name: 'QA Admin', verifiedAt: new Date() });
   const admin = await signIn(adminPhone, 'admin');
+  assert.equal((await request(reportsPath, 'GET', undefined, admin)).status, 403);
   const adminSearch = await (await request(`${queuePath}?q=${newest.reference}`, 'GET', undefined, admin)).json();
   assert.deepEqual(adminSearch.items.map(({ _id }) => _id), [newest.inquiryId]);
   assert.equal((await request(staffInquiry, 'PATCH', { revision: 0, status: 'quoted' }, admin)).status, 409);
@@ -254,11 +347,13 @@ test('seeded catalogue, OTP sessions, saved items and inquiries', async (t) => {
   assert.deepEqual(audited.staffUpdates.map(({ status }) => status), ['reviewed', 'quoted', 'samples_dispatched']);
   await User.updateOne({ phone: `+918${phone.slice(1)}` }, { role: 'buyer' });
   assert.equal((await request(queuePath, 'GET', undefined, other)).status, 403);
+  assert.equal((await request(reportsPath, 'GET', undefined, staff)).status, 403);
 
   const management = '/manage/catalogue';
   const vendorPhone = `6${phone.slice(1)}`;
   await User.create({ phone: `+91${vendorPhone}`, role: 'vendor', name: 'QA Vendor', verifiedAt: new Date() });
   const vendor = await signIn(vendorPhone, 'vendor');
+  assert.equal((await request(reportsPath, 'GET', undefined, vendor)).status, 403);
   assert.equal((await request(`${management}/brands`, 'GET', undefined, vendor)).status, 403);
   const create = async (path, data, session = admin) => {
     const response = await request(`${management}${path}`, 'POST', data, session);
@@ -297,7 +392,7 @@ test('seeded catalogue, OTP sessions, saved items and inquiries', async (t) => {
   assert.deepEqual(foreignProducts.items, []);
   const vendorProducts = await (await request(`${management}/products`, 'GET', undefined, vendor)).json();
   assert.deepEqual(vendorProducts.items.map((item) => item.id), [ownProduct.id]);
-  const publicProduct = await (await request(`/products/${ownProduct.id}`)).json();
+  const publicProduct = await (await catalogueRequest(`/products/${ownProduct.id}`)).json();
   assert.equal(publicProduct.rate, '1500');
   assert.equal(publicProduct.vendorId, undefined);
   assert.equal((await request('/auth/logout', 'POST', undefined, cookie)).status, 204);

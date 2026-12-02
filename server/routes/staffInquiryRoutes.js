@@ -4,6 +4,7 @@ import Inquiry from '../models/Inquiry.js';
 import { reference } from '../controllers/inquiryController.js';
 import { asyncRoute, HttpError, requiredText } from '../middleware/http.js';
 import { loadSession, requireRoles } from './accountRoutes.js';
+import { parseIndiaDate } from '../services/analyticsWindow.js';
 
 const allowedTransitions = {
   pending: ['reviewed'],
@@ -14,18 +15,6 @@ const allowedTransitions = {
 const fields = 'buyer items status quote revision createdAt updatedAt';
 const serialize = (row) => ({ ...row, revision: row.revision ?? 0, reference: reference(row._id) });
 const router = express.Router();
-
-function parseCalendarDate(value) {
-  if (value === undefined) return null;
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    throw new HttpError(400, 'Use a valid calendar date.');
-  }
-  const utc = new Date(`${value}T00:00:00Z`);
-  if (Number.isNaN(utc.getTime()) || utc.toISOString().slice(0, 10) !== value) {
-    throw new HttpError(400, 'Use a valid calendar date.');
-  }
-  return new Date(`${value}T00:00:00+05:30`);
-}
 
 router.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); }, loadSession, requireRoles('staff', 'admin'));
 
@@ -38,8 +27,8 @@ router.get('/', asyncRoute(async (req, res) => {
   // Staff can inspect their own historical submissions only. All other
   // filters, including exact reference matches, intersect this scope.
   const filter = req.user.role === 'admin' ? {} : { user: req.user._id };
-  const start = parseCalendarDate(from);
-  const end = parseCalendarDate(to);
+  const start = parseIndiaDate(from);
+  const end = parseIndiaDate(to);
   if (start && end && start > end) throw new HttpError(400, 'The end date must be on or after the start date.');
   if (start || end) {
     filter.createdAt = {

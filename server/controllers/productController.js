@@ -74,7 +74,8 @@ export async function getProducts(req, res) {
     throw new HttpError(400, 'Invalid page or limit.');
   }
   const [items, total] = await Promise.all([
-    Product.find(filter).select('-__v').sort(sort).skip((page - 1) * limit).limit(limit).lean(),
+    Product.find(filter).select(req.user ? '-__v' : 'id productId artNo title brand category categoryName img url -_id')
+      .sort(sort).skip((page - 1) * limit).limit(limit).lean(),
     Product.countDocuments(filter),
   ]);
   res.set({ 'X-Total-Count': String(total), 'X-Page': String(page), 'X-Page-Size': String(limit) }).json(items);
