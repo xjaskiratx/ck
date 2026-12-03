@@ -6793,6 +6793,9 @@ body::before {
 /* Buyer Interest Modal */
 .interest-modal {
   max-width: 480px;
+  max-height: min(90vh, 720px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .interest-subtitle {
@@ -6835,6 +6838,7 @@ body::before {
 .interest-subchips {
   max-height: 132px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding-right: 4px;
 }
 

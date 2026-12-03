@@ -265,6 +265,7 @@ export default function InterestModal({ isCataloguePage, activeSection, catalogu
     >
       <div
         className="modal-card auth-modal-card interest-modal"
+        data-lenis-prevent
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -348,7 +349,7 @@ export default function InterestModal({ isCataloguePage, activeSection, catalogu
           {availableSubcategories.length > 0 && (
             <div className="auth-field">
               <span className="auth-label">{t('Sub-categories')}</span>
-              <div className="interest-chip-group interest-subchips" role="group" aria-label={t('Sub-categories')}>
+              <div className="interest-chip-group interest-subchips" data-lenis-prevent role="group" aria-label={t('Sub-categories')}>
                 {availableSubcategories.map((sub) => {
                   const selected = subcategories.includes(sub);
                   return (
