@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 export default function IntroSection({ scrollToSection }) {
   const { t } = useLanguage();
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);

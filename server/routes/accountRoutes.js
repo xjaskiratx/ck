@@ -178,7 +178,7 @@ authRoutes.post('/otp/verify', rateLimit(40, 15 * 60 * 1000), asyncRoute(async (
     throw new HttpError(400, 'The code is invalid or expired.');
   }
   const localRole = isLocalRoleNumber(phone);
-  const roleFilter = localStaffMode() ? {} : role === 'buyer' ? { role: { $in: ['buyer', null] } } : { role };
+  const roleFilter = (localStaffMode() || (localRole && allowsLiveDemo())) ? {} : role === 'buyer' ? { role: { $in: ['buyer', null] } } : { role };
   let result;
   try {
     result = await User.findOneAndUpdate({ phone, ...roleFilter }, {
