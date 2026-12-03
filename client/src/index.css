@@ -7355,6 +7355,14 @@ body::before {
   box-shadow: 0 8px 24px rgba(var(--blue-rgb), 0.34);
 }
 
+.assistant-launcher-logo {
+  width: 68%;
+  height: 68%;
+  object-fit: contain;
+  border-radius: 50%;
+  display: block;
+}
+
 .assistant-launcher-btn:hover {
   background: var(--blue-hover);
   transform: scale(1.06);
@@ -7377,6 +7385,22 @@ body::before {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
+}
+
+@keyframes assistantPanelOut {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+  }
+}
+
+.assistant-panel.is-closing {
+  animation: assistantPanelOut 192ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  pointer-events: none;
 }
 
 .assistant-panel {

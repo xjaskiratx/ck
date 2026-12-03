@@ -51,7 +51,26 @@ export default function AssistantWidget() {
   } = useCart();
 
   const [isOpen, setIsOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const closeTimerRef = useRef(null);
+
+  const openPanel = () => {
+    clearTimeout(closeTimerRef.current);
+    setClosing(false);
+    setIsOpen(true);
+  };
+
+  const closePanel = () => {
+    if (!isOpen || closing) return;
+    setClosing(true);
+    closeTimerRef.current = setTimeout(() => {
+      setIsOpen(false);
+      setClosing(false);
+    }, 192);
+  };
+
+  useEffect(() => () => clearTimeout(closeTimerRef.current), []);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [showMeetingForm, setShowMeetingForm] = useState(false);
@@ -95,7 +114,7 @@ export default function AssistantWidget() {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
     const timer = setTimeout(() => inputRef.current?.focus(), 120);
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') setIsOpen(false);
+      if (e.key === 'Escape') closePanel();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
@@ -205,7 +224,7 @@ export default function AssistantWidget() {
     <aside className="whatsapp-widget-wrap assistant-widget-wrap" aria-label={t('Chaman Knit AI Assistant')}>
       {isOpen && (
         <section
-          className="assistant-panel"
+          className={`assistant-panel${closing ? ' is-closing' : ''}`}
           role="dialog"
           aria-label={t('Chaman Knit AI Assistant')}
         >
@@ -220,7 +239,7 @@ export default function AssistantWidget() {
             <button
               type="button"
               className="assistant-close-btn"
-              onClick={() => setIsOpen(false)}
+              onClick={closePanel}
               aria-label={t('Close')}
             >
               ✕
@@ -269,7 +288,7 @@ export default function AssistantWidget() {
                               onClick={() => {
                                 requestProductView(prod, (item) => {
                                   setSelectedProduct(item);
-                                  setIsOpen(false);
+                                  closePanel();
                                 });
                               }}
                             >
@@ -323,7 +342,7 @@ export default function AssistantWidget() {
                     <a
                       href={msg.exploreUrl}
                       className="assistant-explore-btn"
-                      onClick={() => setIsOpen(false)}
+                      onClick={closePanel}
                     >
                       {msg.exploreLabel || t('Explore more')} →
                     </a>
@@ -445,30 +464,33 @@ export default function AssistantWidget() {
 
       <button
         type="button"
-        className={`whatsapp-widget-btn assistant-launcher-btn${isOpen ? ' is-open' : ''}`}
+        className={`whatsapp-widget-btn assistant-launcher-btn${isOpen && !closing ? ' is-open' : ''}`}
         aria-label={t('Ask AI Assistant')}
-        aria-expanded={isOpen}
+        aria-expanded={isOpen && !closing}
         title={t('Ask AI Assistant')}
-        onClick={() => setIsOpen((v) => !v)}
+        onClick={() => (isOpen && !closing ? closePanel() : openPanel())}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
         <span className="whatsapp-pulse-ring assistant-pulse-ring" aria-hidden="true" />
         <span className="whatsapp-pulse-ring-glow assistant-pulse-ring-glow" aria-hidden="true" />
 
-        {isOpen ? (
+        {isOpen && !closing ? (
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
           </svg>
         ) : (
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" />
-            <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" />
-          </svg>
+          <img
+            src="/chaman_knit_diamond_logo.webp"
+            alt=""
+            className="assistant-launcher-logo"
+            width="44"
+            height="44"
+          />
         )}
 
-        {!isOpen && (
+        {(!isOpen || closing) && (
           <span className={`whatsapp-widget-tooltip assistant-tooltip${isHovered ? ' is-visible' : ''}`}>
             {t('Ask AI Assistant')}
           </span>
