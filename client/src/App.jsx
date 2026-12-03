@@ -13,7 +13,7 @@ import BrandsSection from './components/BrandsSection';
 import CatalogueOverlay from './components/CatalogueOverlay';
 import CataloguePage from './components/CataloguePage';
 import SectionDotsTracker from './components/SectionDotsTracker';
-import WhatsAppWidget from './components/WhatsAppWidget';
+import AssistantWidget from './components/AssistantWidget';
 import GallerySection from './components/GallerySection';
 import VideoTestimonialsSection from './components/VideoTestimonialsSection';
 import LocationSection from './components/LocationSection';
@@ -431,8 +431,8 @@ function MainApp() {
         />
       </Suspense>
 
-      {/* Floating WhatsApp Action Widget (Bottom Right) */}
-      <WhatsAppWidget />
+      {/* Floating AI Assistant Widget (Bottom Right) */}
+      <AssistantWidget />
     </>
   );
 }
@@ -454,7 +454,7 @@ function WholesaleLanding({ page }) {
         <CartDrawer standaloneLinks />
         <AuthModal />
       </Suspense>
-      <WhatsAppWidget />
+      <AssistantWidget />
     </>
   );
 }

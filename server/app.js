@@ -6,6 +6,7 @@ import inquiryRoutes from './routes/inquiryRoutes.js';
 import staffInquiryRoutes from './routes/staffInquiryRoutes.js';
 import catalogueManagementRoutes from './routes/catalogueManagementRoutes.js';
 import analyticsRoutes from './routes/analyticsRoutes.js';
+import assistantRoutes from './routes/assistantRoutes.js';
 import { authRoutes, savedItemRoutes } from './routes/accountRoutes.js';
 import { errorHandler, HttpError } from './middleware/http.js';
 import { isDatabaseReady } from './config/db.js';
@@ -32,6 +33,7 @@ export function createApp() {
   });
   app.use('/api/products', productRoutes);
   app.use('/api/analytics', analyticsRoutes);
+  app.use('/api/assistant', assistantRoutes);
   app.use('/api/inquiries', inquiryRoutes);
   app.use('/api/staff/inquiries', staffInquiryRoutes);
   app.use('/api/manage/catalogue', catalogueManagementRoutes);
