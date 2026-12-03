@@ -87,10 +87,9 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
   const [suggestions, setSuggestions] = useState(null);
   const trimmed = searchQuery.trim();
   const inquiryMode = Boolean(onInquirySearch);
-  const isStaff = user?.role === 'staff';
   const canViewQueue = ['staff', 'admin'].includes(user?.role);
-  const showSearch = inquiryMode || !isStaff;
-  const accountId = inquiryMode ? (canViewQueue ? user.id : null) : showSearch ? user?.id : null;
+  const showSearch = true;
+  const accountId = inquiryMode ? (canViewQueue ? user.id : null) : user?.id || null;
 
   useEffect(() => {
     if (!isSearchActive || !trimmed || !accountId) return;
@@ -397,9 +396,9 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
       {/* All Navlinks + Tools on the RIGHT */}
       <div className="header-right-group">
         <nav className={`nav ${mobileOpen ? 'open' : ''}`} id="nav" aria-label={t("Main")}>
-          {!isStaff && <a href="/catalogue" onClick={openCataloguePage || scrollToSection ? (e) => { e.preventDefault(); openCataloguePage ? openCataloguePage() : handleCatalogueClick(e); } : undefined}>
+          <a href="/catalogue" onClick={openCataloguePage || scrollToSection ? (e) => { e.preventDefault(); openCataloguePage ? openCataloguePage() : handleCatalogueClick(e); } : undefined}>
             {t("Catalogue")}
-          </a>}
+          </a>
           <a href="/#location" onClick={handleContactClick}>
             {t("Contact")}
           </a>
