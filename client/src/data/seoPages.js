@@ -13,22 +13,25 @@ export const business = {
 export const homeHeading = ['Wholesale Knitwear', 'Made in Ludhiana'];
 export const homeDescription = 'Chaman Knit Ware manufactures and supplies wholesale knitwear and winter wear for men, women and kids. Based in Ludhiana since 1985, we serve retailers and distributors across India.';
 export const homePage = {
-  title: 'Chaman Knit Ludhiana | Wholesale Knitwear Manufacturer',
-  description: 'Shop wholesale knitwear in Ludhiana. Chaman Knit Ware supplies men’s, women’s and kids’ winter wear to retailers and distributors across India.',
+  title: 'Chaman Knit Ludhiana – Knitwear Wholesale & Manufacturer',
+  description: 'Chaman Knit Ware: knitwear manufacturer Ludhiana for men, women & kids. Get the wholesale catalogue on WhatsApp. Bulk orders across India.',
+  keywords: 'chaman knit, chaman knit ludhiana, chaman knit wholesale, knitwear manufacturer ludhiana, hosiery manufacturer ludhiana, chaman knit wholesale catalogue, chaman knit wholesale price, chamanknit.in',
   image: '/og-image.jpg',
 };
 export const cataloguePage = {
   title: 'Wholesale Clothing Catalogue | Chaman Knit Ware',
   description: 'Browse wholesale sweaters, cardigans, hoodies, thermals and more for men, women and children from Chaman Knit Ware in Ludhiana.',
+  keywords: 'wholesale clothing catalogue, chaman knit catalogue, chaman knit wholesale catalogue, readymade garments wholesale ludhiana, bulk order garments',
   image: '/og-image.jpg',
 };
 
 export const wholesalePages = {
   '/mens-knitwear-wholesale-ludhiana': {
     link: 'Men’s Knitwear',
-    title: 'Men’s Knitwear Wholesale Ludhiana | Chaman Knit',
+    title: 'Men’s Knitwear Wholesale Ludhiana – Chaman Knit',
     heading: 'Men’s Knitwear Wholesale in Ludhiana',
-    description: 'Source men’s sweaters, cardigans, hoodies, jackets, thermals and T-shirts in bulk from Chaman Knit Ware in Ludhiana.',
+    description: 'Men’s sweaters, hoodies, jackets, thermals, track suits and t-shirts at wholesale rates from a direct men’s knitwear manufacturer in Ludhiana.',
+    keywords: "men's knitwear wholesale ludhiana, men's sweater wholesale ludhiana, men's hoodie wholesale, men's sweatshirt wholesale, men's jacket wholesale ludhiana, men's cardigan wholesale, men's thermal wholesale, men's track suit wholesale ludhiana, men's lower wholesale, men's t-shirt wholesale ludhiana, men's polo t-shirt manufacturer, men's vest wholesale ludhiana, men's hosiery wholesale, men's knitwear manufacturer ludhiana, men's garments bulk supplier",
     sections: [
       ['Winter layers', 'Choose men’s sweaters, cardigans, hoodies, sweatshirts and jackets for your winter clothing range. Ask about the available colours, size runs and bulk quantities.'],
       ['Thermals and hosiery', 'Order men’s thermal sets, vests and hosiery basics alongside seasonal stock.'],
@@ -38,9 +41,10 @@ export const wholesalePages = {
   },
   '/womens-knitwear-wholesale-ludhiana': {
     link: 'Women’s Knitwear',
-    title: 'Women’s Knitwear Wholesale Ludhiana | Chaman Knit',
+    title: 'Women’s Knitwear Wholesale Ludhiana – Chaman Knit',
     heading: 'Women’s Knitwear Wholesale in Ludhiana',
-    description: 'Source ladies’ sweaters, cardigans, shrugs, tops and leggings in bulk for boutiques and garment shops from Chaman Knit Ware in Ludhiana.',
+    description: 'Ladies sweaters, cardigans, shrugs, hoodies, leggings and tops in bulk. Women’s knitwear wholesale from Chaman Knit Ware, Ludhiana.',
+    keywords: "women's knitwear wholesale ludhiana, ladies sweater wholesale ludhiana, ladies cardigan wholesale, ladies pullover wholesale, ladies shrug wholesale, ladies jacket wholesale ludhiana, ladies woolen wear wholesale, ladies hoodie wholesale, ladies sweatshirt wholesale, ladies top wholesale ludhiana, women's t-shirt wholesale, ladies thermal wholesale, ladies legging wholesale ludhiana, women's knitwear manufacturer ludhiana, ladies garments bulk supplier",
     sections: [
       ['Sweaters and woollen wear', 'Browse ladies’ sweaters, cardigans, pullovers, shrugs and winter jackets for your shop’s cold-weather range.'],
       ['Casualwear and basics', 'Request wholesale rates for women’s hoodies, sweatshirts, tops and T-shirts, plus thermal sets and leggings in available sizes and colours.'],
@@ -49,9 +53,10 @@ export const wholesalePages = {
   },
   '/kids-knitwear-wholesale-ludhiana': {
     link: 'Kids’ Knitwear',
-    title: 'Kids’ Knitwear Wholesale Ludhiana | Chaman Knit',
+    title: 'Kids Knitwear Wholesale Ludhiana – Chaman Knit',
     heading: 'Kids’ Knitwear Wholesale in Ludhiana',
-    description: 'Explore children’s winter wear, baby sweaters, hoodies, jackets and thermals in bulk from Chaman Knit Ware in Ludhiana.',
+    description: 'Kids and baby sweaters, hoodies, jackets and thermals in bulk from a kids winter wear manufacturer in Ludhiana.',
+    keywords: 'kids knitwear wholesale ludhiana, kids sweater wholesale ludhiana, kids hoodie wholesale, kids sweatshirt wholesale, kids jacket wholesale ludhiana, kids thermal wholesale, kids track suit wholesale, kids t-shirt wholesale ludhiana, baby woolen wear wholesale, baby sweater wholesale ludhiana, boys sweater wholesale, girls sweater wholesale, kids winter wear manufacturer ludhiana, children garments wholesale, kids cardigan wholesale',
     sections: [
       ['Baby woollens and children’s sweaters', 'Browse baby sweaters and warm woollen sets, boys’ and girls’ sweaters, and kids’ cardigans. Ask for current newborn and children’s size ranges.'],
       ['Casualwear and warm layers', 'Source kids’ hoodies, sweatshirts, jackets, thermals, tracksuits and T-shirts. Our wholesale team can confirm size packs and stock for your order.'],
@@ -60,9 +65,10 @@ export const wholesalePages = {
   },
   '/winter-wear-wholesale-ludhiana': {
     link: 'Winter Wear',
-    title: 'Winter Wear Wholesale Ludhiana | Chaman Knit Ware',
+    title: 'Winter Wear Wholesale Ludhiana – Chaman Knit Ware',
     heading: 'Winter Wear Wholesale in Ludhiana',
-    description: 'Order winter wear in bulk for men, women and kids. Browse sweaters, hoodies, jackets, woollen clothing and thermals from Chaman Knit Ware.',
+    description: 'Woolen clothes, sweaters and thermal wear wholesale for shopkeepers. New winter collection every season from Ludhiana.',
+    keywords: 'winter wear wholesale ludhiana, winter clothes wholesale ludhiana, woolen clothes wholesale ludhiana, woolen garments wholesale, winter wear manufacturer ludhiana, sweater wholesale ludhiana, sweater manufacturer ludhiana, hoodie manufacturer ludhiana, jacket manufacturer ludhiana, thermal wear wholesale ludhiana, winter collection wholesale, winter wear bulk supplier, winter wear for retailers, winter wear wholesale market ludhiana, woolen wear wholesale punjab',
     sections: [
       ['Seasonal stock for retailers', 'Build a winter collection with wholesale sweaters and cardigans, hoodies, jackets and thermal wear. Ask about fits, fabric and stock before placing a bulk order.'],
       ['Visit Ludhiana or order remotely', 'Visit our showroom near Daresi Ground in the Purana Bazar wholesale garment district, or request the winter catalogue on WhatsApp. We supply woollen wear to retailers in Punjab and across India.'],
@@ -71,9 +77,10 @@ export const wholesalePages = {
   },
   '/about-chaman-knit': {
     link: 'About Chaman Knit',
-    title: 'About Chaman Knit | Hosiery Manufacturer Ludhiana',
+    title: 'About Chaman Knit – Hosiery Manufacturer Ludhiana',
     heading: 'Building Trust. Growing Businesses Since 1985.',
     description: 'Know Chaman Knit Ware, a Ludhiana hosiery and knitwear maker supplying dealers in 26 states since 1985.',
+    keywords: 'about chaman knit, chaman knit, chaman knit manufacturer, chaman knit hosiery, chaman knit knitwear, chaman knit dealer, chaman knit distributor, readymade garments wholesale ludhiana, garment manufacturers in ludhiana, clothing wholesaler ludhiana, knitwear wholesale ludhiana, knitwear wholesale punjab, knitwear wholesale haryana, knitwear wholesale delhi, knitwear wholesale himachal, knitwear wholesale jammu',
     sections: [
       ['From Ludhiana since 1985', 'Chaman Knit Ware began as a Ludhiana hosiery wholesaler. Today we manufacture our own knitwear and source readymade garments across more than 500 brands for shops and showrooms.'],
       ['Supplying retailers and distributors', 'We have worked with more than 12,700 wholesale customers across 26 states. Our network includes buyers in Punjab, Haryana, Delhi, Himachal Pradesh and Jammu.'],
@@ -84,6 +91,7 @@ export const wholesalePages = {
     title: 'Bulk Garment Orders | Chaman Knit Ware Ludhiana',
     heading: 'Order Wholesale Knitwear and Garments',
     description: 'Request the Chaman Knit wholesale catalogue and bulk garment prices. Minimum wholesale order value is ₹75,000.',
+    keywords: 'garments wholesale ludhiana, garments distributor ludhiana, wholesale garments supplier, bulk garments supplier, minimum order garments wholesale, wholesale clothing for retailers, wholesale clothes near me, bulk order garments, wholesale catalogue whatsapp',
     sections: [
       ['Request stock and pricing', 'Call or WhatsApp our Ludhiana team for the current wholesale catalogue. Share your styles, sizes and quantities so we can confirm stock, wholesale rates and your dispatch date.'],
       ['Minimum order and dispatch', 'Our minimum wholesale order value is ₹75,000. Confirm dispatch timing with the team when you order, including whether stock can be sent the same day after payment.'],
@@ -92,9 +100,10 @@ export const wholesalePages = {
   },
   '/contact': {
     link: 'Contact & Showroom',
-    title: 'Chaman Knit Contact Number & WhatsApp | Ludhiana',
+    title: 'Chaman Knit Contact Number & WhatsApp – Ludhiana',
     heading: 'Contact Chaman Knit Ware in Ludhiana',
-    description: 'Call or WhatsApp +91 98779 95203 for the wholesale catalogue, prices and dealer enquiries. Visit our showroom near Daresi Ground, Ludhiana.',
+    description: 'Call or WhatsApp Chaman Knit Ware for the wholesale catalogue, rates and dealer enquiries. Visit our Ludhiana showroom.',
+    keywords: 'chaman knit contact number, chaman knit whatsapp, chaman knit ludhiana, wholesale clothes near me, chamanknit.in',
     sections: [
       ['Showroom address', 'Near Daresi Ground, Police Station Division No. 4, Purana Bazar, Ludhiana, Punjab.'],
       ['Visiting hours', 'Monday to Saturday, 9 AM to 8 PM. Sunday, 7 AM to 2 PM.'],

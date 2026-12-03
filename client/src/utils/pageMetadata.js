@@ -26,6 +26,7 @@ export function usePageMetadata({ product, catalogue = false, locked = false, pe
     update('link[rel="canonical"]', 'link', { rel: 'canonical', href: canonical });
     for (const [name, value] of Object.entries({
       description: metadata.description,
+      ...(metadata.keywords ? { keywords: metadata.keywords } : {}),
       robots,
       'twitter:card': 'summary_large_image',
       'twitter:title': metadata.title,
