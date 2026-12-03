@@ -224,7 +224,18 @@ export default function StaffInquiriesPage() {
       <Header inquiryDateParams={dateParams} onInquirySearch={(term) => { chooseStatus('', true); setQuery(term); }} />
       <main className="staff-inquiries" style={headerGap === null ? undefined : { '--staff-header-gap': `${headerGap}px` }}>
         <div className="staff-queue-heading">
-          <a href="/" className="drawer-mini-btn staff-back" aria-label={t("Back to storefront")} title={t("Back to storefront")}>
+          <a
+            href="/"
+            className="drawer-mini-btn staff-back"
+            aria-label={t("Back to storefront")}
+            title={t("Back to storefront")}
+            onClick={(e) => {
+              if (window.opener || window.history.length <= 1) {
+                e.preventDefault();
+                window.close();
+              }
+            }}
+          >
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M19 12H5m7-7-7 7 7 7" />
             </svg>

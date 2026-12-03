@@ -8,7 +8,7 @@ const router = express.Router();
 router.get('/reports', (req, res, next) => {
   res.set('Cache-Control', 'private, no-store');
   next();
-}, loadSession, requireRoles('staff'), asyncRoute(async (req, res) => {
+}, loadSession, requireRoles('staff', 'admin'), asyncRoute(async (req, res) => {
   const { from, to } = req.query;
   res.json(await readAnalyticsReport({ from, to }));
 }));

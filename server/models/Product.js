@@ -10,6 +10,8 @@ const schema = new mongoose.Schema({
   url: { type: String, required: true, unique: true, sparse: true },
   images: [String],
   sizes: [String],
+  colours: [String],
+  priceTiers: [{ _id: false, label: String, value: String }],
   homepageRank: Number,
   trendingRank: Number,
   hotDealRank: Number,

@@ -2,6 +2,7 @@ import { catalogueLabel } from '../i18n/catalogueLanguage';
 import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
 import { api } from '../utils/api';
 import { attachHorizontalWheelLock } from '../utils/carouselWheel';
 import { getProductUrl } from '../utils/productUrl';
@@ -14,6 +15,24 @@ const COLOR_PALETTE = [
   { name: 'Forest Green', hex: '#14532d' },
   { name: 'Camel', hex: '#92400e' }
 ];
+
+const PALETTE_HEX = new Map(COLOR_PALETTE.map((c) => [c.name.toLowerCase(), c.hex]));
+
+function parseColorEntry(entry) {
+  const raw = String(entry || '').trim();
+  const sep = raw.lastIndexOf('|');
+  if (sep > 0) {
+    const name = raw.slice(0, sep).trim();
+    const hex = raw.slice(sep + 1).trim();
+    if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex)) {
+      return { name, hex };
+    }
+  }
+  return {
+    name: raw,
+    hex: PALETTE_HEX.get(raw.toLowerCase()) || (/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw) ? raw : '#4b5563'),
+  };
+}
 
 function formatSentenceCase(str) {
   if (!str) return '';
@@ -149,6 +168,12 @@ function buildPriceRanges(product) {
     });
   }
 
+  if (Array.isArray(product?.priceTiers)) {
+    for (const tier of product.priceTiers) {
+      if (tier?.label && tier?.value) ranges.push({ label: tier.label, value: tier.value });
+    }
+  }
+
   return ranges;
 }
 
@@ -231,7 +256,9 @@ function ProductCarouselRow({ title, products }) {
 
 export default function ProductPage({ product, onBack }) {
   const { t, language } = useLanguage();
-  const { wishlist, toggleWishlist, canUseBuyerTools } = useCart();
+  const { wishlist, toggleWishlist, canUseBuyerTools, updateSelectedProduct } = useCart();
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
 
   const brandName = (product?.brand || 'CHAMAN KNIT').toUpperCase();
   const rawTitle = product?.categoryName || product?.title || 'Product';
@@ -247,7 +274,70 @@ export default function ProductPage({ product, onBack }) {
   }, [product?.sizes, product?.size]);
   const [selectedSize, setSelectedSize] = useState(() => sizes[0] || '');
 
-  const [selectedColor, setSelectedColor] = useState(COLOR_PALETTE[0].name);
+  const colorList = useMemo(() => {
+    if (Array.isArray(product?.colours) && product.colours.length > 0) {
+      return product.colours.map(parseColorEntry);
+    }
+    return COLOR_PALETTE;
+  }, [product?.colours]);
+  const [selectedColor, setSelectedColor] = useState(() => colorList[0]?.name || COLOR_PALETTE[0].name);
+
+  useEffect(() => {
+    setSelectedColor(colorList[0]?.name || COLOR_PALETTE[0].name);
+  }, [colorList]);
+
+  const [editing, setEditing] = useState(false);
+  const [editSaving, setEditSaving] = useState(false);
+  const [editError, setEditError] = useState('');
+  const [draft, setDraft] = useState({});
+  const [newSize, setNewSize] = useState('');
+  const [addingSize, setAddingSize] = useState(false);
+  const [newColor, setNewColor] = useState('');
+  const [newColorHex, setNewColorHex] = useState('#111827');
+  const [addingColor, setAddingColor] = useState(false);
+  const [newImage, setNewImage] = useState('');
+  const [editingPhoto, setEditingPhoto] = useState(false);
+  const [addingPrice, setAddingPrice] = useState(false);
+  const [newPriceLabel, setNewPriceLabel] = useState('');
+  const [newPriceValue, setNewPriceValue] = useState('');
+
+  const startEditing = () => {
+    const imgs = Array.isArray(product?.images) && product.images.length
+      ? [...product.images]
+      : product?.img ? [product.img] : [];
+    const cols = Array.isArray(product?.colours) && product.colours.length
+      ? [...product.colours]
+      : COLOR_PALETTE.map((c) => c.name);
+    const tiers = Array.isArray(product?.priceTiers) ? product.priceTiers.map((tItem) => ({ ...tItem })) : [];
+    setDraft({
+      brand: product?.brand || '',
+      displayTitle: product?.categoryName || product?.title || '',
+      desc: product?.desc || product?.description || '',
+      rate: product?.rate || '',
+      rateMax: product?.rateMax || '',
+      priceTiers: tiers,
+      sizes: [...sizes],
+      colours: cols,
+      images: imgs,
+    });
+    setNewSize('');
+    setAddingSize(false);
+    setNewColor('');
+    setNewColorHex('#111827');
+    setAddingColor(false);
+    setNewImage(imgs[0] || '');
+    setEditingPhoto(false);
+    setAddingPrice(false);
+    setNewPriceLabel('');
+    setNewPriceValue('');
+    setEditError('');
+    setEditing(true);
+  };
+
+  useEffect(() => {
+    setEditing(false);
+    setEditError('');
+  }, [productId]);
 
   const priceRanges = useMemo(() => buildPriceRanges(product), [product]);
   const [selectedPriceRange, setSelectedPriceRange] = useState(
@@ -355,6 +445,64 @@ export default function ProductPage({ product, onBack }) {
     }
   };
 
+  const handleSaveEdit = async (e) => {
+    e.preventDefault();
+    if (editSaving) return;
+    const nextTitle = draft.displayTitle.trim();
+    if (!nextTitle) {
+      setEditError('Product title is required.');
+      return;
+    }
+    setEditSaving(true);
+    setEditError('');
+    try {
+      const rate = draft.rate.trim();
+      const rateMax = draft.rateMax.trim();
+      const payload = {
+        brand: draft.brand.trim(),
+        title: nextTitle,
+        categoryName: nextTitle,
+        desc: draft.desc.trim(),
+        rate,
+        rateMax,
+        priceLabel: rate ? `From ₹${rate}` : '',
+        priceTiers: draft.priceTiers || [],
+        sizes: draft.sizes,
+        size: draft.sizes.join('-'),
+        colours: draft.colours,
+        images: draft.images,
+        img: draft.images[0] || '',
+      };
+      const updated = await api(`/manage/catalogue/products/${encodeURIComponent(product.id)}`, {
+        method: 'PATCH',
+        headers: { 'X-Account-Id': user.id },
+        body: payload,
+      });
+      updateSelectedProduct(updated);
+      setEditing(false);
+    } catch (err) {
+      setEditError(err.message || 'Could not save changes.');
+    } finally {
+      setEditSaving(false);
+    }
+  };
+
+  const handleDeleteProduct = async () => {
+    if (editSaving || !window.confirm(`Delete "${productName}" permanently?`)) return;
+    setEditSaving(true);
+    setEditError('');
+    try {
+      await api(`/manage/catalogue/products/${encodeURIComponent(product.id)}`, {
+        method: 'DELETE',
+        headers: { 'X-Account-Id': user.id },
+      });
+      onBack();
+    } catch (err) {
+      setEditError(err.message || 'Could not delete product.');
+      setEditSaving(false);
+    }
+  };
+
   return (
     <main className="product-page" aria-label={productName}>
       <div className="product-page-topbar">
@@ -380,8 +528,369 @@ export default function ProductPage({ product, onBack }) {
             {product?.artNo ? `${t("Art.")} ${product.artNo}` : `${productName.slice(0, 20).trim()}...`}
           </span>
         </nav>
+
+        {isAdmin && (
+          <button
+            type="button"
+            className={`product-admin-edit-btn${editing ? ' active' : ''}`}
+            onClick={() => (editing ? setEditing(false) : startEditing())}
+            aria-label={editing ? t("Cancel editing") : t("Edit product")}
+            aria-pressed={editing}
+            title={editing ? t("Cancel editing") : t("Edit product")}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+            </svg>
+          </button>
+        )}
       </div>
 
+      {editing ? (
+        <form className="product-admin-editor" onSubmit={handleSaveEdit}>
+          <div className="product-page-layout">
+            <div className="product-page-media">
+              <div className="product-page-img-frame product-admin-img-frame">
+                <img
+                  src={draft.images?.[0] || '/men1.webp'}
+                  alt={draft.displayTitle || productName}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = '/men1.webp';
+                  }}
+                />
+              </div>
+              <div className="product-admin-photo-actions">
+                <button
+                  type="button"
+                  className={`product-admin-photo-btn${editingPhoto ? ' active' : ''}`}
+                  aria-label={t("Change picture")}
+                  title={t("Change picture")}
+                  onClick={() => {
+                    setNewImage(draft.images?.[0] || '');
+                    setEditingPhoto((v) => !v);
+                  }}
+                >
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  className="product-admin-photo-btn is-bin"
+                  aria-label={t("Remove picture")}
+                  title={t("Remove picture")}
+                  disabled={!draft.images?.length}
+                  onClick={() => {
+                    setDraft((prev) => ({ ...prev, images: prev.images.slice(1) }));
+                    setEditingPhoto(false);
+                  }}
+                >
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <polyline points="3 6 5 6 21 6" />
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                    <path d="M10 11v6" />
+                    <path d="M14 11v6" />
+                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                  </svg>
+                </button>
+              </div>
+              {editingPhoto && (
+                <div className="product-admin-inline-add">
+                  <input
+                    type="url"
+                    className="auth-input"
+                    placeholder={t("Paste image link…")}
+                    value={newImage}
+                    onChange={(e) => setNewImage(e.target.value)}
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    className="drawer-mini-btn"
+                    onClick={() => {
+                      const val = newImage.trim();
+                      if (!val) return;
+                      setDraft((prev) => ({ ...prev, images: [val, ...prev.images.slice(1)] }));
+                      setEditingPhoto(false);
+                    }}
+                  >
+                    {t("Update")}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="product-page-details">
+              <div className="product-page-header-group">
+                <input
+                  type="text"
+                  className="product-admin-inline-input product-admin-brand-input"
+                  aria-label={t("Brand")}
+                  value={draft.brand}
+                  onChange={(e) => setDraft((p) => ({ ...p, brand: e.target.value }))}
+                  placeholder={t("Brand")}
+                />
+                <input
+                  type="text"
+                  className="product-admin-inline-input product-admin-title-input"
+                  aria-label={t("Product title")}
+                  value={draft.displayTitle}
+                  onChange={(e) => setDraft((p) => ({ ...p, displayTitle: e.target.value }))}
+                  placeholder={t("Product title")}
+                  required
+                />
+              </div>
+
+              <textarea
+                className="product-admin-inline-input product-admin-desc-input"
+                aria-label={t("Description")}
+                rows={2}
+                value={draft.desc}
+                onChange={(e) => setDraft((p) => ({ ...p, desc: e.target.value }))}
+                placeholder={t("Description")}
+              />
+
+              <div className="product-page-colors">
+                <div className="product-page-section-label">{t("Colour -")}</div>
+                <div className="product-page-color-grid">
+                  {draft.colours.map((col, idx) => {
+                    const parsed = parseColorEntry(col);
+                    return (
+                      <div key={`${col}-${idx}`} className="product-admin-disc-wrap" title={`${parsed.name} (${parsed.hex})`}>
+                        <span className="product-page-color-disc" style={{ backgroundColor: parsed.hex }} />
+                        <button
+                          type="button"
+                          className="product-admin-badge-remove"
+                          aria-label={`Remove ${parsed.name}`}
+                          onClick={() => setDraft((p) => ({ ...p, colours: p.colours.filter((_, i) => i !== idx) }))}
+                        >
+                          &times;
+                        </button>
+                      </div>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    className="product-admin-disc-add"
+                    aria-label={t("Add colour")}
+                    title={t("Add colour")}
+                    onClick={() => setAddingColor((v) => !v)}
+                  >
+                    +
+                  </button>
+                </div>
+                {addingColor && (
+                  <div className="product-admin-inline-add product-admin-color-add-form">
+                    <input
+                      type="color"
+                      className="product-admin-color-picker"
+                      aria-label={t("Pick colour")}
+                      value={/^#[0-9a-f]{6}$/i.test(newColorHex) ? newColorHex : '#111827'}
+                      onChange={(e) => setNewColorHex(e.target.value)}
+                    />
+                    <input
+                      type="text"
+                      className="auth-input product-admin-hex-input"
+                      placeholder="#111827"
+                      maxLength={7}
+                      value={newColorHex}
+                      onChange={(e) => setNewColorHex(e.target.value)}
+                    />
+                    <input
+                      type="text"
+                      className="auth-input"
+                      placeholder={t("Colour name (e.g. Charcoal)")}
+                      value={newColor}
+                      onChange={(e) => setNewColor(e.target.value)}
+                      autoFocus
+                    />
+                    <button
+                      type="button"
+                      className="drawer-mini-btn"
+                      onClick={() => {
+                        const name = newColor.trim();
+                        const hex = newColorHex.trim();
+                        if (!name || !/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex)) return;
+                        const entry = `${name}|${hex.toLowerCase()}`;
+                        if (draft.colours.some((c) => parseColorEntry(c).name.toLowerCase() === name.toLowerCase())) return;
+                        setDraft((p) => ({ ...p, colours: [...p.colours, entry] }));
+                        setNewColor('');
+                        setNewColorHex('#111827');
+                        setAddingColor(false);
+                      }}
+                    >
+                      {t("Add")}
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="product-page-prices">
+                <div className="product-page-section-label">
+                  {t("Price Ranges")}
+                  {(draft.rate || draft.rateMax) && (
+                    <button
+                      type="button"
+                      className="product-admin-clear-link"
+                      onClick={() => setDraft((p) => ({ ...p, rate: '', rateMax: '' }))}
+                    >
+                      {t("Remove prices")}
+                    </button>
+                  )}
+                </div>
+                <div className="product-admin-price-row">
+                  <label className="product-page-price-card product-admin-price-card">
+                    <span className="product-page-price-label">{t("Wholesale Price")} (₹)</span>
+                    <input
+                      type="text"
+                      className="product-admin-price-input"
+                      value={draft.rate}
+                      onChange={(e) => setDraft((p) => ({ ...p, rate: e.target.value }))}
+                      placeholder="e.g. 929"
+                    />
+                  </label>
+                  <label className="product-page-price-card product-admin-price-card">
+                    <span className="product-page-price-label">{t("Maximum price (INR)")}</span>
+                    <input
+                      type="text"
+                      className="product-admin-price-input"
+                      value={draft.rateMax}
+                      onChange={(e) => setDraft((p) => ({ ...p, rateMax: e.target.value }))}
+                      placeholder={t("Optional")}
+                    />
+                  </label>
+                  {(draft.priceTiers || []).map((tier, idx) => (
+                    <div key={`${tier.label}-${idx}`} className="product-page-price-card product-admin-price-card product-admin-tier-card">
+                      <span className="product-page-price-label">{tier.label}</span>
+                      <span className="product-page-price-value">{tier.value}</span>
+                      <button
+                        type="button"
+                        className="product-admin-badge-remove"
+                        aria-label={`Remove ${tier.label}`}
+                        onClick={() => setDraft((p) => ({ ...p, priceTiers: p.priceTiers.filter((_, i) => i !== idx) }))}
+                      >
+                        &times;
+                      </button>
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    className="product-page-price-card product-admin-price-add"
+                    aria-label={t("Add price option")}
+                    title={t("Add price option")}
+                    onClick={() => setAddingPrice((v) => !v)}
+                  >
+                    +
+                  </button>
+                </div>
+                {addingPrice && (
+                  <div className="product-admin-inline-add product-admin-price-add-form">
+                    <input
+                      type="text"
+                      className="auth-input"
+                      placeholder={t("Label (e.g. 50+ Boxes)")}
+                      value={newPriceLabel}
+                      onChange={(e) => setNewPriceLabel(e.target.value)}
+                      autoFocus
+                    />
+                    <input
+                      type="text"
+                      className="auth-input"
+                      placeholder={t("Price (e.g. ₹750 / pc)")}
+                      value={newPriceValue}
+                      onChange={(e) => setNewPriceValue(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="drawer-mini-btn"
+                      onClick={() => {
+                        const label = newPriceLabel.trim();
+                        const value = newPriceValue.trim();
+                        if (!label || !value) return;
+                        setDraft((p) => ({ ...p, priceTiers: [...(p.priceTiers || []), { label, value }] }));
+                        setNewPriceLabel('');
+                        setNewPriceValue('');
+                        setAddingPrice(false);
+                      }}
+                    >
+                      {t("Add")}
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="product-page-sizes">
+                <div className="product-page-section-label">{t("Available Sizes")}</div>
+                <div className="product-page-size-grid">
+                  {draft.sizes.map((sz, idx) => (
+                    <div key={`${sz}-${idx}`} className="product-admin-size-wrap">
+                      <span className="product-page-size-box">{sz}</span>
+                      <button
+                        type="button"
+                        className="product-admin-badge-remove"
+                        aria-label={`Remove ${sz}`}
+                        onClick={() => setDraft((p) => ({ ...p, sizes: p.sizes.filter((_, i) => i !== idx) }))}
+                      >
+                        &times;
+                      </button>
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    className="product-page-size-box product-admin-size-add"
+                    aria-label={t("Add size")}
+                    title={t("Add size")}
+                    onClick={() => setAddingSize((v) => !v)}
+                  >
+                    +
+                  </button>
+                </div>
+                {addingSize && (
+                  <div className="product-admin-inline-add">
+                    <input
+                      type="text"
+                      className="auth-input"
+                      placeholder={t("Size (e.g. XXL)")}
+                      value={newSize}
+                      onChange={(e) => setNewSize(e.target.value)}
+                      autoFocus
+                    />
+                    <button
+                      type="button"
+                      className="drawer-mini-btn"
+                      onClick={() => {
+                        const val = newSize.trim();
+                        if (!val || draft.sizes.includes(val)) return;
+                        setDraft((p) => ({ ...p, sizes: [...p.sizes, val] }));
+                        setNewSize('');
+                        setAddingSize(false);
+                      }}
+                    >
+                      {t("Add")}
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {editError && <p className="auth-error" role="alert">{editError}</p>}
+
+              <div className="product-admin-actions">
+                <button type="submit" className="product-admin-pill-btn product-admin-save-btn" disabled={editSaving}>
+                  {editSaving ? t("Saving…") : t("Save changes")}
+                </button>
+                <button type="button" className="product-admin-pill-btn product-admin-cancel-btn" onClick={() => setEditing(false)} disabled={editSaving}>
+                  {t("Cancel")}
+                </button>
+                <button type="button" className="product-admin-pill-btn product-admin-delete-btn" onClick={handleDeleteProduct} disabled={editSaving}>
+                  {t("Delete product")}
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      ) : (
       <div className="product-page-layout">
         {/* 1. Left hand side: ~35vw, 9:16 ratio */}
         <div className="product-page-media">
@@ -421,7 +930,7 @@ export default function ProductPage({ product, onBack }) {
               {t("Colour -")} {catalogueLabel(selectedColor, language)}
             </div>
             <div className="product-page-color-grid">
-              {COLOR_PALETTE.map((c) => (
+              {colorList.map((c) => (
                 <button
                   key={c.name}
                   type="button"
@@ -552,6 +1061,7 @@ export default function ProductPage({ product, onBack }) {
           </div>
         </div>
       </div>
+      )}
 
       <ProductCarouselRow title={t("Recommended Products")} products={recommended} />
 

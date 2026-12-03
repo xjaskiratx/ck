@@ -71,6 +71,11 @@ router.post('/vendors', adminOnly, asyncRoute(async (req, res) => {
   res.status(201).json(await Vendor.create({ name, key: keyOf(name), description: description(req.body) }));
 }));
 router.patch('/vendors/:id', adminOnly, metadataPatch(Vendor, () => ({}), 'Vendor'));
+router.delete('/vendors/:id', adminOnly, asyncRoute(async (req, res) => {
+  const deleted = await Vendor.findOneAndDelete({ _id: objectId(req.params.id, 'Vendor') }).lean();
+  if (!deleted) throw new HttpError(404, 'Vendor not found.');
+  res.status(204).end();
+}));
 router.put('/vendors/:id/account', adminOnly, asyncRoute(async (req, res) => {
   const vendor = await findRecord(Vendor, req.params.id, {}, 'Vendor');
   const phone = requiredText(req.body?.phone, 'Phone number', 13);
@@ -88,6 +93,11 @@ router.post('/brands', asyncRoute(async (req, res) => {
   res.status(201).json(await Brand.create({ vendorId: vendor._id, name, key: keyOf(name), description: description(req.body) }));
 }));
 router.patch('/brands/:id', metadataPatch(Brand, owned, 'Brand'));
+router.delete('/brands/:id', adminOnly, asyncRoute(async (req, res) => {
+  const deleted = await Brand.findOneAndDelete({ _id: objectId(req.params.id, 'Brand') }).lean();
+  if (!deleted) throw new HttpError(404, 'Brand not found.');
+  res.status(204).end();
+}));
 
 function categoryScope(req) {
   const filter = owned(req);
@@ -111,10 +121,16 @@ router.post('/categories', asyncRoute(async (req, res) => {
   res.status(201).json(category);
 }));
 router.patch('/categories/:id', metadataPatch(CatalogueCategory, owned, 'Category'));
+router.delete('/categories/:id', adminOnly, asyncRoute(async (req, res) => {
+  const deleted = await CatalogueCategory.findOneAndDelete({ _id: objectId(req.params.id, 'Category') }).lean();
+  if (!deleted) throw new HttpError(404, 'Category not found.');
+  res.status(204).end();
+}));
 
 const textLimits = {
   title: 200, artNo: 100, desc: 2000, img: 1000, comp: 200, gauge: 200, moq: 120,
   lead: 120, size: 120, pcsInSet: 80, colour: 200, fabric: 120, season: 80, weather: 80,
+  priceLabel: 120, remarks: 1000, gender: 40,
 };
 
 function productData(req) {
@@ -124,17 +140,34 @@ function productData(req) {
     if (body[field] === undefined) continue;
     data[field] = field === 'title' ? requiredText(body[field], field, limit) : optionalText(body[field], field, limit);
   }
+  if (req.user.role === 'admin') {
+    for (const field of ['brand', 'category', 'categoryName', 'rawCategory']) {
+      if (body[field] === undefined) continue;
+      data[field] = optionalText(body[field], field, 120);
+    }
+  }
   for (const field of ['rate', 'rateMax']) {
     if (body[field] === undefined) continue;
+    if (body[field] === '') {
+      data[field] = '';
+      continue;
+    }
     if (typeof body[field] !== 'string' || !/^\d{1,9}(\.\d{1,2})?$/.test(body[field])) {
       throw new HttpError(400, `${field} must be a non-negative INR amount.`);
     }
     data[field] = body[field];
   }
-  for (const field of ['sizes', 'images']) {
+  for (const field of ['sizes', 'images', 'colours']) {
     if (body[field] === undefined) continue;
     if (!Array.isArray(body[field]) || body[field].length > 30) throw new HttpError(400, `Invalid ${field}.`);
-    data[field] = body[field].map((value) => requiredText(value, field, field === 'images' ? 1000 : 40));
+    data[field] = body[field].map((value) => requiredText(value, field, field === 'images' ? 1000 : 80));
+  }
+  if (body.priceTiers !== undefined) {
+    if (!Array.isArray(body.priceTiers) || body.priceTiers.length > 10) throw new HttpError(400, 'Invalid priceTiers.');
+    data.priceTiers = body.priceTiers.map((tier) => ({
+      label: requiredText(tier?.label, 'Price label', 60),
+      value: requiredText(tier?.value, 'Price value', 60),
+    }));
   }
   if (req.user.role === 'admin') {
     for (const field of ['homepageRank', 'trendingRank', 'hotDealRank', 'cutoutPrice']) {
@@ -185,6 +218,12 @@ router.patch('/products/:id', asyncRoute(async (req, res) => {
   ).select(ownProductFields).lean();
   if (!product) throw new HttpError(404, 'Product not found.');
   res.json(product);
+}));
+router.delete('/products/:id', adminOnly, asyncRoute(async (req, res) => {
+  const id = requiredText(req.params.id, 'Product ID', 120);
+  const deleted = await Product.findOneAndDelete({ id }).lean();
+  if (!deleted) throw new HttpError(404, 'Product not found.');
+  res.status(204).end();
 }));
 
 router.use((error, req, res, next) => {

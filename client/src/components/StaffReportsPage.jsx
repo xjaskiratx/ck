@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../i18n/LanguageProvider.js';
 import { api } from '../utils/api';
@@ -121,17 +121,38 @@ function ReportContent({ report, data }) {
   );
 }
 
-function StaffReport({ accountId, report }) {
+function StaffReport({ accountId, report, onSelectReport }) {
   const { t, language } = useLanguage();
   const [result, setResult] = useState({});
   const [attempt, setAttempt] = useState(0);
   const [dateQuery, setDateQuery] = useState(() => window.location.search.slice(1));
   const [dateLimits, setDateLimits] = useState({});
+  const [selectedReport, setSelectedReport] = useState(report);
+  const [fading, setFading] = useState(false);
+  const fadeTimer = useRef(null);
   const params = new URLSearchParams(dateQuery);
   const search = dateQuery ? `?${dateQuery}` : '';
   const dateFormatter = new Intl.DateTimeFormat(language === 'hi' ? 'hi-IN' : 'en-IN', {
     dateStyle: 'medium', timeZone: 'Asia/Kolkata',
   });
+
+  useEffect(() => () => clearTimeout(fadeTimer.current), []);
+
+  function chooseReport(path) {
+    clearTimeout(fadeTimer.current);
+    setSelectedReport(path);
+    replacePageUrl(window.history.state, `/staff/reports/${path}${search}`);
+    if (path === report || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onSelectReport(path);
+      setFading(false);
+      return;
+    }
+    setFading(true);
+    fadeTimer.current = setTimeout(() => {
+      onSelectReport(path);
+      setFading(false);
+    }, 160);
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -161,30 +182,39 @@ function StaffReport({ accountId, report }) {
     <div className="staff-queue-layout">
       <nav className="staff-status-filter staff-report-nav" aria-label={t('Reports')}>
         {Object.entries(reportLinks).map(([path, label]) => (
-          <a key={path} href={`/staff/reports/${path}${search}`} aria-current={path === report ? 'page' : undefined}>{t(label)}</a>
+          <button
+            key={path}
+            type="button"
+            aria-pressed={selectedReport === path}
+            onClick={() => chooseReport(path)}
+          >
+            {t(label)}
+          </button>
         ))}
       </nav>
       <div className="staff-results staff-report-content">
         <StaffDateFilter label="Filter by report date" onApply={applyDates}
           from={params.get('from') || ''} to={params.get('to') || ''} {...dateLimits} />
-        {result.data ? (
-          <>
-            <p className="staff-queue-notice">
-              {dateFormatter.formatRange(new Date(`${result.data.from}T00:00:00+05:30`), new Date(`${result.data.to}T00:00:00+05:30`))}
-            </p>
-            <ReportContent report={report} data={result.data} />
-          </>
-        ) : result.error ? (
-          <div className="staff-queue-empty">
-            <p role="alert">{t(result.error)}</p>
-            {result.retryable && (
-              <button className="drawer-mini-btn" type="button" onClick={() => {
-                setResult({});
-                setAttempt((current) => current + 1);
-              }}>{t('Retry')}</button>
-            )}
-          </div>
-        ) : <p role="status">{t('Loading report…')}</p>}
+        <div className={`staff-queue-transition${fading ? ' is-fading' : ''}`}>
+          {result.data ? (
+            <>
+              <p className="staff-queue-notice">
+                {dateFormatter.formatRange(new Date(`${result.data.from}T00:00:00+05:30`), new Date(`${result.data.to}T00:00:00+05:30`))}
+              </p>
+              <ReportContent report={report} data={result.data} />
+            </>
+          ) : result.error ? (
+            <div className="staff-queue-empty">
+              <p role="alert">{t(result.error)}</p>
+              {result.retryable && (
+                <button className="drawer-mini-btn" type="button" onClick={() => {
+                  setResult({});
+                  setAttempt((current) => current + 1);
+                }}>{t('Retry')}</button>
+              )}
+            </div>
+          ) : <p role="status">{t('Loading report…')}</p>}
+        </div>
       </div>
     </div>
   );
@@ -193,23 +223,33 @@ function StaffReport({ accountId, report }) {
 export default function StaffReportsPage({ report = 'traffic-attribution' }) {
   const { t } = useLanguage();
   const { user, sessionLoading, openAuthModal } = useAuth();
+  const [activeReport, setActiveReport] = useState(report);
 
   return (
     <>
       <Header workspace />
       <main className="staff-inquiries staff-reports">
         <div className="staff-queue-heading">
-          <a href={user?.role === 'staff' ? '/staff/inquiries' : '/'} className="drawer-mini-btn staff-back"
-            aria-label={t(user?.role === 'staff' ? 'Back to staff queue' : 'Back to storefront')}>
+          <a
+            href={['staff', 'admin'].includes(user?.role) ? '/staff/inquiries' : '/'}
+            className="drawer-mini-btn staff-back"
+            aria-label={t(['staff', 'admin'].includes(user?.role) ? 'Back to staff queue' : 'Back to storefront')}
+            onClick={(e) => {
+              if (window.opener || window.history.length <= 1) {
+                e.preventDefault();
+                window.close();
+              }
+            }}
+          >
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
               stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M19 12H5m7-7-7 7 7 7" />
             </svg>
           </a>
-          <h1>{t(reportLinks[report])}</h1>
+          <h1>{t(reportLinks[activeReport])}</h1>
         </div>
-        {sessionLoading ? <p role="status">{t('Checking your session…')}</p> : user?.role === 'staff' ? (
-          <StaffReport key={user.id} accountId={user.id} report={report} />
+        {sessionLoading ? <p role="status">{t('Checking your session…')}</p> : ['staff', 'admin'].includes(user?.role) ? (
+          <StaffReport key={user.id} accountId={user.id} report={activeReport} onSelectReport={setActiveReport} />
         ) : (
           <div className="staff-queue-empty">
             <p>{t('Staff access required.')}</p>

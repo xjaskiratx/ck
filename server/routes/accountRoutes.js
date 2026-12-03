@@ -11,6 +11,7 @@ import { analyticsExpiry } from '../services/analyticsWindow.js';
 const COOKIE = 'ck_session';
 const DEMO_COOKIE = 'ck_demo_otp';
 const LOCAL_STAFF_NUMBER = '+911234567890';
+const LOCAL_ADMIN_NUMBER = '+919876543210';
 const DEMO_NUMBER = '+910000000000';
 const SESSION_MS = 7 * 24 * 60 * 60 * 1000;
 const DEMO_SESSION_MS = 24 * 60 * 60 * 1000;
@@ -27,8 +28,13 @@ const localStaffMode = () => process.env.NODE_ENV === 'development' && showsLoca
 const loopbackHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
 const isLocalStaffRequest = (req) => localStaffMode() && loopbackHosts.has(req.hostname)
   && /^(?:127\.0\.0\.1|::1|::ffff:127\.0\.0\.1)$/.test(req.socket.remoteAddress || '');
+const isLocalRoleNumber = (phone) => phone === LOCAL_STAFF_NUMBER || phone === LOCAL_ADMIN_NUMBER;
 const accountRole = (account) => {
-  if (localStaffMode()) return account?.phone === LOCAL_STAFF_NUMBER ? 'staff' : 'buyer';
+  if (localStaffMode()) {
+    if (account?.phone === LOCAL_STAFF_NUMBER) return 'staff';
+    if (account?.phone === LOCAL_ADMIN_NUMBER) return 'admin';
+    return 'buyer';
+  }
   return account?.role || 'buyer';
 };
 
@@ -45,7 +51,7 @@ export const loadSession = asyncRoute(async (req, res, next) => {
   if (token) {
     req.session = await Session.findOne({ tokenHash: hash(token), expiresAt: { $gt: new Date() } }).populate('user');
     const account = req.session?.user;
-    if (account?.phone !== LOCAL_STAFF_NUMBER || isLocalStaffRequest(req)) req.user = account;
+    if (!isLocalRoleNumber(account?.phone) || isLocalStaffRequest(req)) req.user = account;
   }
   next();
 });
@@ -69,6 +75,7 @@ function phoneFrom(req) {
   const digits = requiredText(req.body?.phone, 'Phone', 24).replace(/[\s()-]/g, '');
   if ((showsLocalTestCode() || process.env.OTP_ALLOW_LIVE_DEMO === 'true') && /^(?:\+91)?0{10}$/.test(digits)) return DEMO_NUMBER;
   if (isLocalStaffRequest(req) && /^(?:\+91)?1234567890$/.test(digits)) return LOCAL_STAFF_NUMBER;
+  if (isLocalStaffRequest(req) && /^(?:\+91)?9876543210$/.test(digits)) return LOCAL_ADMIN_NUMBER;
   if (!/^(?:\+91)?[6-9]\d{9}$/.test(digits)) throw new HttpError(400, 'Enter a valid Indian mobile number.');
   return `+91${digits.slice(-10)}`;
 }
@@ -82,8 +89,8 @@ function digest(phone, role, code) {
 const roleMismatch = () => new HttpError(403, 'The account could not be verified. Request a new code.');
 
 async function resolveLoginRole(phone, demo, requestedRole) {
-  const account = demo || phone === LOCAL_STAFF_NUMBER ? null : await User.findOne({ phone }).select('phone role').lean();
-  const role = phone === LOCAL_STAFF_NUMBER ? 'staff' : accountRole(account);
+  const account = demo || isLocalRoleNumber(phone) ? null : await User.findOne({ phone }).select('phone role').lean();
+  const role = phone === LOCAL_STAFF_NUMBER ? 'staff' : phone === LOCAL_ADMIN_NUMBER ? 'admin' : accountRole(account);
   // Older clients may still send a role. Treat it as an assertion, never an assignment.
   if (requestedRole !== undefined && (requestedRole === 'guest' ? 'buyer' : requestedRole) !== role) {
     throw roleMismatch();
@@ -168,13 +175,13 @@ authRoutes.post('/otp/verify', rateLimit(40, 15 * 60 * 1000), asyncRoute(async (
     await OtpChallenge.updateOne({ ...match, digest: { $ne: candidate } }, { $inc: { attempts: -1 } });
     throw new HttpError(400, 'The code is invalid or expired.');
   }
-  const localStaff = phone === LOCAL_STAFF_NUMBER;
+  const localRole = isLocalRoleNumber(phone);
   const roleFilter = localStaffMode() ? {} : role === 'buyer' ? { role: { $in: ['buyer', null] } } : { role };
   let result;
   try {
     result = await User.findOneAndUpdate({ phone, ...roleFilter }, {
-      $set: { name, verifiedAt: now, ...(localStaff && { role }), ...(demo ? { demoExpiresAt: expiresAt } : {}) },
-    }, { upsert: role === 'buyer' || localStaff, new: true, includeResultMetadata: true });
+      $set: { name, verifiedAt: now, ...(localRole && { role }), ...(demo ? { demoExpiresAt: expiresAt } : {}) },
+    }, { upsert: role === 'buyer' || localRole, new: true, includeResultMetadata: true });
   } catch (error) {
     if (error.code === 11000) throw roleMismatch();
     throw error;
@@ -252,7 +259,7 @@ export function savedItemRoutes(kind) {
   router.use((req, res, next) => {
     res.set('Cache-Control', 'no-store');
     next();
-  }, loadSession, requireRoles('buyer'));
+  }, loadSession, requireRoles('buyer', 'admin'));
   router.get('/', asyncRoute(async (req, res) => {
     const items = await Model.find({ user: req.user._id }).select('productId quantity -_id').sort('-createdAt').lean();
     if (req.query.include !== 'product') return res.json(items);

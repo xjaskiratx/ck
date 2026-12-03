@@ -17,7 +17,7 @@ const CartContext = createContext();
 export function CartProvider({ children, resolveProductRoute = true }) {
   const { user, sessionLoading } = useAuth();
   const accountId = user?.id;
-  const canUseBuyerTools = !user || !user.role || user.role === 'buyer';
+  const canUseBuyerTools = !user || !user.role || ['buyer', 'admin'].includes(user.role);
   const buyerId = canUseBuyerTools ? user?.id : undefined;
   const savedCart = useSavedItems('cart', 'ck_guest_cart', buyerId);
   const savedWishlist = useSavedItems('wishlist', WISHLIST_STORAGE_KEY, buyerId);
@@ -185,6 +185,7 @@ export function CartProvider({ children, resolveProductRoute = true }) {
         openCartDrawer,
         selectedProduct,
         setSelectedProduct,
+        updateSelectedProduct: setSelectedProductState,
         productStatus,
         retryProduct: () => loadProduct(getProductIdFromLocation(), true),
       }}

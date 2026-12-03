@@ -183,6 +183,20 @@ function ManagementList({ user, type, options, refreshOptions }) {
     }
   }
 
+  async function remove(item) {
+    const key = type === 'products' ? item?.id : item?._id;
+    if (!key || !window.confirm(`Delete "${item.title || item.name}"?`)) return;
+    setError('');
+    try {
+      await api(`${BASE}/${type}/${encodeURIComponent(key)}`, { method: 'DELETE', headers });
+      setRows((previous) => previous.filter((row) => row._id !== item._id));
+      setNotice('Record deleted.');
+      if (type !== 'products') refreshOptions();
+    } catch (failure) {
+      setError(failure.message);
+    }
+  }
+
   const admin = user.role === 'admin';
   return (
     <section className="staff-queue" aria-label={TABS[type]} aria-busy={loading}>
@@ -211,6 +225,16 @@ function ManagementList({ user, type, options, refreshOptions }) {
         <details key={item._id} className="staff-inquiry-card management-card">
           <summary>{item.title || item.name}{item.brand && <small>{item.brand} · {item.artNo || item.id}</small>}</summary>
           <EntityForm key={item.updatedAt} type={type} item={item} admin={admin} options={options} save={(data) => save(data, item)} />
+          {admin && (
+            <button
+              type="button"
+              className="drawer-mini-btn"
+              style={{ marginTop: 8, color: '#a32020', borderColor: 'rgba(163, 32, 32, 0.35)' }}
+              onClick={() => remove(item)}
+            >
+              {t("Delete")}
+            </button>
+          )}
         </details>
       ))}
       {!loading && nextCursor && <button className="drawer-mini-btn" onClick={() => { setLoading(true); setCursor(nextCursor); }}>{t("Load more")}</button>}
