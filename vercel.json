@@ -6,17 +6,17 @@
   "framework": "vite",
   "headers": [
     {
-      "source": "/catalogue",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, follow" }]
-    },
-    {
-      "source": "/product/:id",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, follow" }]
-    },
-    {
-      "source": "/:brand/:category(men|women|kids)/:article",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, follow" }]
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
     }
+  ],
+  "redirects": [
+    { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/:path*.html", "destination": "/:path*", "permanent": true }
   ],
   "rewrites": [
     {

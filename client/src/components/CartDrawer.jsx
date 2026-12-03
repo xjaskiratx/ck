@@ -225,7 +225,7 @@ export default function CartDrawer({ standaloneLinks = false }) {
       >
         <div className="drawer-header">
           <div className="drawer-title-lockup">
-            <img src="/logo-mark.webp" alt="CK Logo" className="drawer-logo-img" />
+            <img src="/logo-mark.webp" alt="CK Logo" className="drawer-logo-img" width="36" height="36" decoding="async" />
             <h3 id="wholesale-drawer-title">{t("Wholesale Cart")}</h3>
           </div>
           <button className="drawer-close" onClick={() => setIsCartOpen(false)}>✕</button>
@@ -283,6 +283,10 @@ export default function CartDrawer({ standaloneLinks = false }) {
                           src={item.img || '/men1.webp'}
                           alt={displayTitle}
                           className="drawer-item-img"
+                          width="64"
+                          height="80"
+                          loading="lazy"
+                          decoding="async"
                           onError={(e) => {
                             e.currentTarget.onerror = null;
                             e.currentTarget.src = '/men1.webp';
@@ -346,7 +350,7 @@ export default function CartDrawer({ standaloneLinks = false }) {
                     const displayTitle = item.brand ? `${item.brand} — ${itemTitle}` : itemTitle;
                     return (
                       <div key={item.id} className={`drawer-item ${isRemoving ? 'is-removing' : ''}`}>
-                        <img src={item.img} alt={displayTitle} className="drawer-item-img" />
+                        <img src={item.img} alt={displayTitle} className="drawer-item-img" width="64" height="80" loading="lazy" decoding="async" />
                         <div className="drawer-item-info">
                           <h5>{displayTitle}</h5>
                           <span className="drawer-item-meta">

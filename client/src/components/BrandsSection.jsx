@@ -200,7 +200,10 @@ function BrandCategoryRow({ cat }) {
                 src={brand.logo}
                 alt={brand.name}
                 className="brand-deal-logo"
+                width="140"
+                height="70"
                 loading="lazy"
+                decoding="async"
                 draggable="false"
               />
             </div>

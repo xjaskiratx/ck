@@ -2,16 +2,16 @@ import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 
 const GALLERY_IMAGES = [
-  ['High-Resolution Clothing Showroom Interior.png', 'Clothing showroom'],
-  ['Bright Garment Wholesale Warehouse.png', 'Garment wholesale warehouse'],
-  ['Bright Textile Showroom Warehouse.png', 'Textile showroom and warehouse'],
-  ['Bright Ladieswear Wholesale Showroom.png', 'Ladieswear wholesale showroom'],
-  ['Busy Kids’ Textile Store Interior.png', 'Kidswear store interior'],
-  ['Bright Garment Warehouse Aisle.png', 'Garment warehouse aisle'],
-  ['Bright Knitwear Warehouse Showroom Collage-2.png', 'Knitwear warehouse and showroom'],
-  ['Busy Textile Shop Packing Scene.png', 'Textile shop packing area'],
-  ['Bright Modern Open-Plan Office Workspace.png', 'Open-plan office'],
-  ['Bright, Busy Office Workspace.png', 'Office workspace'],
+  ['High-Resolution Clothing Showroom Interior.webp', 'Clothing showroom'],
+  ['Bright Garment Wholesale Warehouse.webp', 'Garment wholesale warehouse'],
+  ['Bright Textile Showroom Warehouse.webp', 'Textile showroom and warehouse'],
+  ['Bright Ladieswear Wholesale Showroom.webp', 'Ladieswear wholesale showroom'],
+  ['Busy Kids’ Textile Store Interior.webp', 'Kidswear store interior'],
+  ['Bright Garment Warehouse Aisle.webp', 'Garment warehouse aisle'],
+  ['Bright Knitwear Warehouse Showroom Collage-2.webp', 'Knitwear warehouse and showroom'],
+  ['Busy Textile Shop Packing Scene.webp', 'Textile shop packing area'],
+  ['Bright Modern Open-Plan Office Workspace.webp', 'Open-plan office'],
+  ['Bright, Busy Office Workspace.webp', 'Office workspace'],
 ].map(([filename, title]) => ({ id: filename, src: `/facility_photos/${encodeURIComponent(filename)}`, title }));
 
 // Tripled array for seamless infinite looping
@@ -207,8 +207,8 @@ export default function GallerySection({ gallerySectionRef }) {
                       <img
                         src={slide.src}
                         alt={slide.title}
-                        width="1600"
-                        height="893"
+                        width="1200"
+                        height="670"
                         loading="lazy"
                         decoding="async"
                         draggable="false"

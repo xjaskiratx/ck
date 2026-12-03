@@ -240,7 +240,7 @@ export default function VideoTestimonialsSection() {
                   >
                     <img
                       src={item.poster}
-                      alt=""
+                      alt={t(item.title)}
                       width="720"
                       height="1280"
                       loading="lazy"

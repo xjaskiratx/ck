@@ -29,7 +29,8 @@ function ProductCard({
   priceLabel,
   cutoutPrice,
   discount,
-  isCategoryCard = false
+  isCategoryCard = false,
+  headingTag: Heading = 'h4'
 }) {
   const { t, language } = useLanguage();
   const { setSelectedProduct, wishlist, toggleWishlist, canUseBuyerTools } = useCart();
@@ -134,7 +135,7 @@ function ProductCard({
           <span className="card-brand-name">{brandName}</span>
 
           {/* Product name in a lighter font weight */}
-          <h4 className="card-product-name">
+          <Heading className="card-product-name">
             <a
               href={productPath}
               className="card-product-link"
@@ -142,7 +143,7 @@ function ProductCard({
             >
               {productName}
             </a>
-          </h4>
+          </Heading>
         </div>
 
         {/* Line gap before price, then price in bold with discount beside it and wishlist heart on bottom right */}

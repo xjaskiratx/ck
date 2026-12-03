@@ -52,7 +52,7 @@ function CatalogueResults({ filters, reset }) {
     <section className="catalogue-page-results" aria-label={t("Catalogue products")} aria-busy={loading}>
       {products.length > 0 && (
         <div className="catalogue-product-grid">
-          {products.map((product) => <ProductCard key={product.id} product={product} isCategoryCard />)}
+          {products.map((product) => <ProductCard key={product.id} product={product} isCategoryCard headingTag="h2" />)}
         </div>
       )}
       {loading && page === 1 && <div className="catalogue-loading"><span /><span /><span /><span /></div>}

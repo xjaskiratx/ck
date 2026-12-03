@@ -27,6 +27,11 @@ export default function WholesalePage({ page }) {
       page.contact
         ? h('a', { className: 'btn', href: business.directions }, t('Get directions'))
         : h('a', { className: 'btn', href: '/contact' }, t('Contact the wholesale team')),
+      h('a', { className: 'btn', href: '/' }, t('Home')),
+    ),
+    h('section', { className: 'wholesale-related' },
+      h('h2', null, t('Wholesale guides')),
+      h(WholesaleLinks),
     ),
   );
 }

@@ -15,10 +15,12 @@ export const homeDescription = 'Chaman Knit Ware manufactures and supplies whole
 export const homePage = {
   title: 'Chaman Knit Ludhiana | Wholesale Knitwear Manufacturer',
   description: 'Shop wholesale knitwear in Ludhiana. Chaman Knit Ware supplies men’s, women’s and kids’ winter wear to retailers and distributors across India.',
+  image: '/og-image.jpg',
 };
 export const cataloguePage = {
   title: 'Wholesale Clothing Catalogue | Chaman Knit Ware',
   description: 'Browse wholesale sweaters, cardigans, hoodies, thermals and more for men, women and children from Chaman Knit Ware in Ludhiana.',
+  image: '/og-image.jpg',
 };
 
 export const wholesalePages = {
@@ -150,7 +152,7 @@ export function businessSchema(origin = siteOrigin) {
     name: business.name,
     url: origin + '/',
     logo: origin + '/logo-mark.webp',
-    image: origin + '/alt_hero.jpg',
+    image: origin + '/og-image.jpg',
     telephone: business.phone,
     address: {
       '@type': 'PostalAddress',
@@ -161,5 +163,42 @@ export function businessSchema(origin = siteOrigin) {
     },
     openingHours: ['Mo-Sa 09:00-20:00', 'Su 07:00-14:00'],
     areaServed: 'India',
+  };
+}
+
+export function websiteSchema(origin = siteOrigin) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: business.name,
+    url: origin + '/',
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${origin}/catalogue?q={search_term_string}`,
+      'query-input': 'required name=search_term_string',
+    },
+  };
+}
+
+export function faqSchema() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: wholesaleFaqs.map(([question, answer]) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
+  };
+}
+
+export function breadcrumbSchema(path, page, origin = siteOrigin) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: origin + '/' },
+      { '@type': 'ListItem', position: 2, name: page.link || page.heading || page.title, item: new URL(path, origin).href },
+    ],
   };
 }

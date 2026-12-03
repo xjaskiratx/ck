@@ -16,8 +16,8 @@ export default function HeroSection({ scrollToSection, scrollToCategory, openCat
           src="/alt_hero.jpg"
           alt={t("Chaman Knitwear Wholesale Collection")}
           className="hero-bg-img"
-          width="2752"
-          height="1536"
+          width="1920"
+          height="1071"
           fetchpriority="high"
           decoding="async"
         />

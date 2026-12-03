@@ -26,7 +26,7 @@ export default function Footer({ scrollToSection, scrollToCategory }) {
         <div className="footer-grid">
           {/* Column 1: Overall Collections */}
           <div className="footer-col">
-            <h4 className="footer-col-title">{t("COLLECTIONS")}</h4>
+            <h3 className="footer-col-title">{t("COLLECTIONS")}</h3>
             <ul className="footer-links-list">
               <li>
                 <a href="/#catalogue" onClick={(e) => handleNav(e, 'catalogue')}>
@@ -52,7 +52,7 @@ export default function Footer({ scrollToSection, scrollToCategory }) {
 
           {/* Column 2: Men */}
           <div className="footer-col">
-            <h4 className="footer-col-title">{t("MEN")}</h4>
+            <h3 className="footer-col-title">{t("MEN")}</h3>
             <ul className="footer-links-list">
               <li>
                 <a href="/#cat-men" onClick={(e) => handleCat(e, 'men')}>
@@ -74,7 +74,7 @@ export default function Footer({ scrollToSection, scrollToCategory }) {
 
           {/* Column 3: Women */}
           <div className="footer-col">
-            <h4 className="footer-col-title">{t("WOMEN")}</h4>
+            <h3 className="footer-col-title">{t("WOMEN")}</h3>
             <ul className="footer-links-list">
               <li>
                 <a href="/#cat-women" onClick={(e) => handleCat(e, 'women')}>
@@ -96,7 +96,7 @@ export default function Footer({ scrollToSection, scrollToCategory }) {
 
           {/* Column 4: Kids */}
           <div className="footer-col">
-            <h4 className="footer-col-title">{t("KIDS")}</h4>
+            <h3 className="footer-col-title">{t("KIDS")}</h3>
             <ul className="footer-links-list">
               <li>
                 <a href="/#cat-kids" onClick={(e) => handleCat(e, 'kids')}>
@@ -118,7 +118,7 @@ export default function Footer({ scrollToSection, scrollToCategory }) {
 
           {/* Column 5: Hot */}
           <div className="footer-col">
-            <h4 className="footer-col-title">{t("HOT")}</h4>
+            <h3 className="footer-col-title">{t("HOT")}</h3>
             <ul className="footer-links-list">
               <li>
                 <a href="/#deals" onClick={(e) => handleNav(e, 'deals')}>
@@ -134,7 +134,7 @@ export default function Footer({ scrollToSection, scrollToCategory }) {
           </div>
 
           <div className="footer-col">
-            <h4 className="footer-col-title">{t("WHOLESALE GUIDES")}</h4>
+            <h3 className="footer-col-title">{t("WHOLESALE GUIDES")}</h3>
             <WholesaleLinks />
           </div>
         </div>
@@ -148,6 +148,10 @@ export default function Footer({ scrollToSection, scrollToCategory }) {
                 src="/logo-mark.webp"
                 alt={t("Chaman Knit Logo")}
                 className="footer-logo-img"
+                width="36"
+                height="36"
+                loading="lazy"
+                decoding="async"
               />
               <div className="footer-brand-meta">
                 <span className="footer-business-name">{t("Chaman Knitwear Ltd.")}</span>

@@ -6,33 +6,45 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { loadEnv } from 'vite';
 import WholesalePage, { WholesaleLinks } from '../src/components/WholesalePage.js';
 import {
-  businessSchema, cataloguePage, homeDescription, homeHeading, homePage, siteOrigin, wholesalePages,
+  breadcrumbSchema, business, businessSchema, cataloguePage, faqSchema, homeDescription,
+  homeHeading, homePage, siteOrigin, websiteSchema, wholesaleFaqs, wholesalePages,
 } from '../src/data/seoPages.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const output = join(root, 'dist');
-const origin = new URL(loadEnv('production', root, 'VITE_').VITE_SITE_URL || siteOrigin).origin;
+const origin = new URL(loadEnv('production', root, 'VITE_').VITE_SITE_URL || siteOrigin).origin.replace(/^http:\/\//i, 'https://');
 const template = await readFile(join(output, 'index.html'), 'utf8');
 const sitemap = [];
+const today = new Date().toISOString().slice(0, 10);
 
 const absolute = (path) => new URL(path, origin).href;
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 const structuredData = (value) => `<script type="application/ld+json" data-storefront-schema>${JSON.stringify(value).replaceAll('<', '\\u003c')}</script>`;
 
-async function writePage(path, page, { body, schema, noindex = false, standalone = false } = {}) {
+async function writePage(path, page, { body, schemas = [], noindex = false, standalone = false, priority = '0.8' } = {}) {
   const url = absolute(path);
-  const image = absolute(page.image || '/alt_hero.jpg');
+  const image = absolute(page.image || '/og-image.jpg');
   const tags = [
     `<link rel="canonical" href="${escape(url)}">`,
     ...Object.entries({
       description: page.description,
-      robots: noindex ? 'noindex, follow' : 'index, follow',
+      robots: noindex ? 'noindex, nofollow' : 'index, follow',
       'twitter:card': 'summary_large_image',
+      'twitter:title': page.title,
+      'twitter:description': page.description,
+      'twitter:image': image,
     }).map(([key, value]) => `<meta name="${key}" content="${escape(value)}">`),
     ...Object.entries({
-      title: page.title, description: page.description, image, url, type: page.type || 'website', site_name: 'Chaman Knit Ware',
+      title: page.title,
+      description: page.description,
+      image,
+      'image:width': '1200',
+      'image:height': '630',
+      url,
+      type: page.type || 'website',
+      site_name: 'Chaman Knit Ware',
     }).map(([key, value]) => `<meta property="og:${key}" content="${escape(value)}">`),
-    ...(schema ? [structuredData(schema)] : []),
+    ...schemas.filter(Boolean).map(structuredData),
   ];
   const source = path === '/' ? template : template.replace(/\s*<link rel="preload" as="image" href="\/alt_hero\.jpg"[^>]*>/, '');
   const html = source
@@ -42,7 +54,7 @@ async function writePage(path, page, { body, schema, noindex = false, standalone
   const file = join(output, path === '/' ? 'index.html' : path.slice(1) + '.html');
   await mkdir(dirname(file), { recursive: true });
   await writeFile(file, standalone ? html.replace(/<script type="module"[^>]*><\/script>/g, '') : html);
-  if (!noindex) sitemap.push(url);
+  if (!noindex) sitemap.push({ url, priority });
 }
 
 await writePage('/', homePage, {
@@ -52,20 +64,27 @@ await writePage('/', homePage, {
     h('a', { href: '/catalogue' }, 'Browse the wholesale catalogue'),
     h(WholesaleLinks),
   ),
-  schema: businessSchema(origin),
+  schemas: [businessSchema(origin), websiteSchema(origin), faqSchema()],
+  priority: '1.0',
 });
 await writePage('/catalogue', cataloguePage, {
   body: h('main', { className: 'wholesale-page' },
-    h('h1', null, 'Sign in to view the catalogue'),
+    h('h1', null, 'Wholesale Clothing Catalogue'),
+    h('p', null, cataloguePage.description),
     h(WholesaleLinks),
   ),
-  noindex: true,
+  schemas: [breadcrumbSchema('/catalogue', { link: 'Catalogue' }, origin)],
+  priority: '0.9',
 });
 
 for (const [path, page] of Object.entries(wholesalePages)) {
   await writePage(path, page, {
     body: h(WholesalePage, { page }),
-    schema: page.contact ? businessSchema(origin) : undefined,
+    schemas: [
+      breadcrumbSchema(path, page, origin),
+      ...(page.contact ? [businessSchema(origin)] : []),
+    ],
+    priority: '0.8',
   });
 }
 
@@ -92,7 +111,39 @@ await writePage('/404', { title: 'Page unavailable | Chaman Knit Ware', descript
 
 await writeFile(join(output, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  sitemap.map((url) => `  <url><loc>${escape(url)}</loc></url>`).join('\n') + '\n</urlset>\n');
-await writeFile(join(output, 'robots.txt'), `User-agent: *\nDisallow: /api/\nSitemap: ${origin}/sitemap.xml\n`);
+  sitemap.map(({ url, priority }) => `  <url><loc>${escape(url)}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>${priority}</priority></url>`).join('\n') +
+  '\n</urlset>\n');
+await writeFile(join(output, 'robots.txt'), [
+  'User-agent: *',
+  'Allow: /',
+  'Disallow: /api/',
+  'Disallow: /staff/',
+  'Disallow: /manage/',
+  'Disallow: /admin/',
+  `Sitemap: ${origin}/sitemap.xml`,
+  '',
+].join('\n'));
+await writeFile(join(output, 'llms.txt'), [
+  `# ${business.name}`,
+  '',
+  `> ${homeDescription}`,
+  '',
+  `- Location: ${business.street}, ${business.city}, ${business.region}, India`,
+  `- Phone / WhatsApp: ${business.displayPhone}`,
+  '- Minimum wholesale order value: ₹75,000',
+  '- Hours: Monday–Saturday 9:00 AM – 8:00 PM, Sunday 7:00 AM – 2:00 PM',
+  '',
+  '## Public Pages',
+  `- [Home](${origin}/): ${homePage.description}`,
+  `- [Wholesale Catalogue](${origin}/catalogue): ${cataloguePage.description}`,
+  ...Object.entries(wholesalePages).map(([path, page]) => `- [${page.heading}](${origin}${path}): ${page.description}`),
+  '',
+  '## Frequently Asked Questions',
+  ...wholesaleFaqs.map(([q, a]) => `- **${q}** ${a}`),
+  '',
+  `## Sitemap`,
+  `- ${origin}/sitemap.xml`,
+  '',
+].join('\n'));
 await rm(join(output, 'keywords'), { recursive: true, force: true });
-console.log(`Generated crawlable HTML and a sitemap for ${sitemap.length} public pages.`);
+console.log(`Generated crawlable HTML, llms.txt, robots.txt and sitemap for ${sitemap.length} public pages.`);
