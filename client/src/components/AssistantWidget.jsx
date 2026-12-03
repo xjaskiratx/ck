@@ -157,6 +157,18 @@ export default function AssistantWidget() {
     if (!text || sending) return;
     if (!textOverride) setInput('');
 
+    if (/^(?:please\s+)?(?:clear|reset|empty|wipe|clean)(?:\s+(?:the|this|my))?(?:\s+(?:chat|history|messages|conversation))?$/i.test(text)
+      || /चैट\s*(?:साफ|हटा|मिटा)/i.test(text)) {
+      setMessages([WELCOME_MESSAGE]);
+      setShowMeetingForm(false);
+      try {
+        sessionStorage.removeItem(CHAT_STORAGE_KEY);
+      } catch {
+        // Ignore storage errors
+      }
+      return;
+    }
+
     const userMsg = { id: `u-${Date.now()}`, role: 'user', text };
     setMessages((prev) => [...prev, userMsg]);
     setSending(true);
