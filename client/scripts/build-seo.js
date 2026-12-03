@@ -29,6 +29,7 @@ async function writePage(path, page, { body, schemas = [], noindex = false, stan
     `<link rel="canonical" href="${escape(url)}">`,
     ...Object.entries({
       description: page.description,
+      ...(page.keywords ? { keywords: page.keywords } : {}),
       robots: noindex ? 'noindex, nofollow' : 'index, follow',
       'twitter:card': 'summary_large_image',
       'twitter:title': page.title,
