@@ -5,6 +5,23 @@ import { useLanguage } from '../i18n/LanguageProvider.js';
 import { api } from '../utils/api';
 
 const TIME_SLOTS = ['10:00 AM', '11:30 AM', '01:00 PM', '03:00 PM', '05:00 PM', '06:30 PM'];
+const CHAT_STORAGE_KEY = 'ck_assistant_chat';
+const WELCOME_MESSAGE = {
+  id: 'welcome',
+  role: 'bot',
+  text: 'Welcome to Chaman Knit! Ask me about any product, ask me to add or remove items from your wishlist or inquiry bag, or book a meeting with our team.',
+  products: [],
+};
+
+function readStoredMessages() {
+  try {
+    const parsed = JSON.parse(sessionStorage.getItem(CHAT_STORAGE_KEY));
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+  } catch {
+    // Ignore storage errors
+  }
+  return [WELCOME_MESSAGE];
+}
 
 const QUICK_PROMPTS = [
   { id: 'men', label: 'Men’s pullovers', query: 'Show men pullovers' },
@@ -50,14 +67,15 @@ export default function AssistantWidget() {
     notes: '',
   });
 
-  const [messages, setMessages] = useState(() => [
-    {
-      id: 'welcome',
-      role: 'bot',
-      text: 'Welcome to Chaman Knit! Ask me about any product, ask me to add or remove items from your wishlist or inquiry bag, or book a meeting with our team.',
-      products: [],
-    },
-  ]);
+  const [messages, setMessages] = useState(readStoredMessages);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(messages.slice(-50)));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [messages]);
 
   const scrollRef = useRef(null);
   const inputRef = useRef(null);
