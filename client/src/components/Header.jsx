@@ -79,7 +79,8 @@ const TypewriterText = React.memo(function TypewriterText() {
 
 export default function Header({ scrollToCategory, scrollToSection, openCataloguePage, onInquirySearch, inquiryDateParams = '', workspace = false }) {
   const { t, language, setLanguage } = useLanguage();
-  const { cartCount, openCartDrawer, canUseBuyerTools } = useCart();
+  const { wishlistItems, openCartDrawer, canUseBuyerTools } = useCart();
+  const wishlistCount = wishlistItems?.length || 0;
   const { user, openAuthModal } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isSearchActive, setIsSearchActive] = useState(false);
@@ -449,13 +450,11 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
           </button>
 
           {canUseBuyerTools && (
-            <button type="button" className="icon-btn" id="cartBtn" aria-label={t("Cart")} title={t("Cart")} onClick={() => openCartDrawer()}>
+            <button type="button" className="icon-btn" id="cartBtn" aria-label={t("Wishlist")} title={t("Wishlist")} onClick={() => openCartDrawer()}>
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M2 3h3l3 12h11l3-9H6" />
-                <circle cx="9" cy="20" r="1" />
-                <circle cx="18" cy="20" r="1" />
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
               </svg>
-              {cartCount > 0 && <span key={cartCount} className="cart-badge pop" aria-hidden="true">{cartCount}</span>}
+              {wishlistCount > 0 && <span key={wishlistCount} className="cart-badge pop" aria-hidden="true">{wishlistCount}</span>}
             </button>
           )}
 
