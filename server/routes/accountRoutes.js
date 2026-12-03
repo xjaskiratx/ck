@@ -24,16 +24,18 @@ const cookieOptions = () => ({
 });
 const hash = (token) => createHash('sha256').update(token).digest('hex');
 const showsLocalTestCode = () => process.env.NODE_ENV !== 'production' && process.env.OTP_ALLOW_TEST_CODE === 'true';
+const allowsLiveDemo = () => process.env.OTP_ALLOW_LIVE_DEMO === 'true';
 const localStaffMode = () => process.env.NODE_ENV === 'development' && showsLocalTestCode();
 const loopbackHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
 const isLocalStaffRequest = (req) => localStaffMode() && loopbackHosts.has(req.hostname)
   && /^(?:127\.0\.0\.1|::1|::ffff:127\.0\.0\.1)$/.test(req.socket.remoteAddress || '');
+const canUseDemoRoles = (req) => isLocalStaffRequest(req) || allowsLiveDemo();
 const isLocalRoleNumber = (phone) => phone === LOCAL_STAFF_NUMBER || phone === LOCAL_ADMIN_NUMBER;
 const accountRole = (account) => {
-  if (localStaffMode()) {
+  if (localStaffMode() || allowsLiveDemo()) {
     if (account?.phone === LOCAL_STAFF_NUMBER) return 'staff';
     if (account?.phone === LOCAL_ADMIN_NUMBER) return 'admin';
-    return 'buyer';
+    if (localStaffMode()) return 'buyer';
   }
   return account?.role || 'buyer';
 };
@@ -51,7 +53,7 @@ export const loadSession = asyncRoute(async (req, res, next) => {
   if (token) {
     req.session = await Session.findOne({ tokenHash: hash(token), expiresAt: { $gt: new Date() } }).populate('user');
     const account = req.session?.user;
-    if (!isLocalRoleNumber(account?.phone) || isLocalStaffRequest(req)) req.user = account;
+    if (!isLocalRoleNumber(account?.phone) || canUseDemoRoles(req)) req.user = account;
   }
   next();
 });
@@ -73,9 +75,9 @@ export function requireRoles(...roles) {
 
 function phoneFrom(req) {
   const digits = requiredText(req.body?.phone, 'Phone', 24).replace(/[\s()-]/g, '');
-  if ((showsLocalTestCode() || process.env.OTP_ALLOW_LIVE_DEMO === 'true') && /^(?:\+91)?0{10}$/.test(digits)) return DEMO_NUMBER;
-  if (isLocalStaffRequest(req) && /^(?:\+91)?1234567890$/.test(digits)) return LOCAL_STAFF_NUMBER;
-  if (isLocalStaffRequest(req) && /^(?:\+91)?9876543210$/.test(digits)) return LOCAL_ADMIN_NUMBER;
+  if ((showsLocalTestCode() || allowsLiveDemo()) && /^(?:\+91)?0{10}$/.test(digits)) return DEMO_NUMBER;
+  if (canUseDemoRoles(req) && /^(?:\+91)?1234567890$/.test(digits)) return LOCAL_STAFF_NUMBER;
+  if (canUseDemoRoles(req) && /^(?:\+91)?9876543210$/.test(digits)) return LOCAL_ADMIN_NUMBER;
   if (!/^(?:\+91)?[6-9]\d{9}$/.test(digits)) throw new HttpError(400, 'Enter a valid Indian mobile number.');
   return `+91${digits.slice(-10)}`;
 }
@@ -115,7 +117,7 @@ authRoutes.post('/otp/request', rateLimit(12, 15 * 60 * 1000), asyncRoute(async 
   const phone = demo ? `demo:${hash(demoToken)}` : number;
   const role = await resolveLoginRole(phone, demo, req.body?.role);
   const webhook = process.env.OTP_WEBHOOK_URL;
-  const showCode = demo || showsLocalTestCode();
+  const showCode = demo || showsLocalTestCode() || (allowsLiveDemo() && isLocalRoleNumber(number));
   if (!showCode && (!webhook || !process.env.OTP_WEBHOOK_TOKEN)) throw new HttpError(503, 'SMS delivery is unavailable.');
   const code = String(randomInt(100000, 1000000));
   const now = Date.now();
