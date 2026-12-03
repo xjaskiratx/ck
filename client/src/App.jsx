@@ -72,6 +72,7 @@ function MainApp() {
   const [activeSection, setActiveSection] = useState('introduction');
   const [isCataloguePage, setIsCataloguePage] = useState(isCataloguePath);
   const [catalogueSearch, setCatalogueSearch] = useState(() => window.location.search);
+  const [catalogueFilter, setCatalogueFilter] = useState({ category: '', subcategory: '' });
   useEffect(() => {
     const url = window.location.pathname;
     trackPage(isCataloguePath() ? 'catalogue' : url === '/' && !productStatus && !selectedProduct ? 'home' : 'product');
@@ -370,7 +371,13 @@ function MainApp() {
         </main>
       ) : isCataloguePage ? (
         <>
-          <CataloguePage key={catalogueSearch} initialQuery={catalogueQuery} initialCategory={catalogueParams.get('category')} initialWeather={catalogueParams.get('weather')} />
+          <CataloguePage
+            key={catalogueSearch}
+            initialQuery={catalogueQuery}
+            initialCategory={catalogueParams.get('category')}
+            initialWeather={catalogueParams.get('weather')}
+            onFilterChange={setCatalogueFilter}
+          />
           <Footer scrollToSection={scrollToSection} scrollToCategory={scrollToCategory} />
         </>
       ) : (
@@ -418,8 +425,9 @@ function MainApp() {
         <AuthModal />
         <InterestModal
           isCataloguePage={isCataloguePage}
-          catalogueCategory={catalogueParams.get('category') || ''}
-          catalogueSubcategory={catalogueParams.get('subcategory') || ''}
+          activeSection={activeSection}
+          catalogueCategory={catalogueFilter.category || catalogueParams.get('category') || ''}
+          catalogueSubcategory={catalogueFilter.subcategory || catalogueParams.get('subcategory') || ''}
         />
       </Suspense>
 

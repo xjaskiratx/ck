@@ -77,10 +77,17 @@ function CatalogueResults({ filters, reset }) {
   );
 }
 
-export default function CataloguePage({ initialQuery = '', initialCategory, initialWeather }) {
+export default function CataloguePage({ initialQuery = '', initialCategory, initialWeather, onFilterChange }) {
   const { t, language } = useLanguage();
   const [category, setCategory] = useState(() => CATEGORIES.some(({ id }) => id === initialCategory) ? initialCategory : 'all');
   const [subcategory, setSubcategory] = useState('all');
+
+  useEffect(() => {
+    onFilterChange?.({
+      category: category === 'all' ? '' : category,
+      subcategory: subcategory === 'all' ? '' : subcategory,
+    });
+  }, [category, subcategory, onFilterChange]);
   const [query, setQuery] = useState(initialQuery);
   const [facets, setFacets] = useState(null);
   const [facetsError, setFacetsError] = useState(false);

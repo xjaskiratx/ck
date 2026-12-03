@@ -17,11 +17,7 @@ const CATEGORY_OPTIONS = [
   { id: 'men', label: 'Men' },
   { id: 'women', label: 'Women' },
   { id: 'kids', label: 'Kids' },
-  { id: 'sweaters-pullovers', label: 'Sweaters & Pullovers' },
-  { id: 'hoodies-sweatshirts', label: 'Hoodies & Sweatshirts' },
-  { id: 'cardigans-kurtis', label: 'Cardigans & Kurtis' },
-  { id: 'jackets-coats', label: 'Jackets & Coats' },
-  { id: 'tracksuits-coords', label: 'Tracksuits & Co-ords' },
+  { id: 'all', label: 'All' },
 ];
 
 const BUDGET_OPTIONS = [
@@ -41,7 +37,7 @@ function defaultCategories(product, catalogueCategory) {
   return CATEGORY_OPTIONS.some((item) => item.id === active) ? [active] : [];
 }
 
-export default function InterestModal({ isCataloguePage, catalogueCategory, catalogueSubcategory }) {
+export default function InterestModal({ isCataloguePage, activeSection, catalogueCategory, catalogueSubcategory }) {
   const { t } = useLanguage();
   const { user, isAuthModalOpen, updateUser } = useAuth();
   const { selectedProduct, isCartOpen } = useCart();
@@ -58,9 +54,24 @@ export default function InterestModal({ isCataloguePage, catalogueCategory, cata
   const [name, setName] = useState('');
   const [businessType, setBusinessType] = useState('');
   const [categories, setCategories] = useState([]);
+  const [subcategories, setSubcategories] = useState([]);
+  const [subcategoryMap, setSubcategoryMap] = useState({});
   const [budgetRange, setBudgetRange] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!isOpen || Object.keys(subcategoryMap).length > 0) return;
+    const controller = new AbortController();
+    api('/products/facets', { signal: controller.signal })
+      .then((data) => {
+        if (!controller.signal.aborted && data?.subcategories) {
+          setSubcategoryMap(data.subcategories);
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [isOpen, subcategoryMap]);
 
   // Check if this buyer already submitted their interest profile
   useEffect(() => {
@@ -106,9 +117,13 @@ export default function InterestModal({ isCataloguePage, catalogueCategory, cata
   const activeCategory = selectedProduct?.category || catalogueCategory || '';
   const focusKey = selectedProduct
     ? `kind:${selectedProduct.category || selectedProduct.categoryName || selectedProduct.id}`
-    : isCataloguePage && (catalogueCategory || catalogueSubcategory)
-      ? `catalogue:${catalogueCategory || ''}:${catalogueSubcategory || ''}`
-      : null;
+    : isCataloguePage
+      ? `catalogue:${catalogueCategory || 'all'}:${catalogueSubcategory || 'all'}`
+      : activeSection === 'catalogue' || activeSection === 'deals'
+        ? `home:${activeSection}`
+        : null;
+  const latestContextRef = useRef({ selectedProduct, catalogueCategory, userName: user?.name || '' });
+  latestContextRef.current = { selectedProduct, catalogueCategory, userName: user?.name || '' };
 
   // 10s dwell timer (or 60s retry after dismissal)
   useEffect(() => {
@@ -123,8 +138,9 @@ export default function InterestModal({ isCataloguePage, catalogueCategory, cata
         ? Math.max(0, DISMISS_RETRY_MS - (Date.now() - dismissedAtRef.current))
         : DWELL_MS;
       timerId = setTimeout(() => {
-        setName(user?.name || '');
-        setCategories((prev) => (prev.length ? prev : defaultCategories(selectedProduct, catalogueCategory)));
+        const ctx = latestContextRef.current;
+        setName(ctx.userName);
+        setCategories((prev) => (prev.length ? prev : defaultCategories(ctx.selectedProduct, ctx.catalogueCategory)));
         setError('');
         setIsOpen(true);
       }, delay);
@@ -137,7 +153,6 @@ export default function InterestModal({ isCataloguePage, catalogueCategory, cata
     };
   }, [
     userId,
-    user?.name,
     statusLoaded,
     submitted,
     isOpen,
@@ -145,8 +160,6 @@ export default function InterestModal({ isCataloguePage, catalogueCategory, cata
     isCartOpen,
     focusKey,
     dismissCount,
-    selectedProduct,
-    catalogueCategory,
   ]);
 
   const handleDismiss = () => {
@@ -166,8 +179,30 @@ export default function InterestModal({ isCataloguePage, catalogueCategory, cata
 
   if (!isOpen) return null;
 
+  const activeCatsForSubs = categories.includes('all') ? ['men', 'women', 'kids'] : categories;
+  const availableSubcategories = [...new Set(
+    activeCatsForSubs.flatMap((catId) => subcategoryMap[catId] || [])
+  )].sort();
+
   const toggleCategory = (id) => {
-    setCategories((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+    setCategories((prev) => {
+      let next;
+      if (id === 'all') {
+        next = prev.includes('all') ? [] : ['all'];
+      } else {
+        const base = prev.filter((item) => item !== 'all');
+        next = base.includes(id) ? base.filter((item) => item !== id) : [...base, id];
+      }
+      const allowedCats = next.includes('all') ? ['men', 'women', 'kids'] : next;
+      const allowedSubs = new Set(allowedCats.flatMap((catId) => subcategoryMap[catId] || []));
+      setSubcategories((subs) => subs.filter((s) => allowedSubs.has(s)));
+      return next;
+    });
+    setError('');
+  };
+
+  const toggleSubcategory = (name) => {
+    setSubcategories((prev) => (prev.includes(name) ? prev.filter((item) => item !== name) : [...prev, name]));
     setError('');
   };
 
@@ -195,12 +230,13 @@ export default function InterestModal({ isCataloguePage, catalogueCategory, cata
     setSaving(true);
     setError('');
     try {
+      const combined = [...new Set([...categories, ...subcategories])].slice(0, 20);
       const result = await api('/auth/buyer-profile', {
         method: 'PUT',
         body: {
           name: trimmedName,
           businessType,
-          interestedCategories: categories,
+          interestedCategories: combined,
           budgetRange,
         },
       });
@@ -221,16 +257,15 @@ export default function InterestModal({ isCataloguePage, catalogueCategory, cata
 
   return (
     <div
-      className="modal-overlay active"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) handleDismiss();
-      }}
+      className="modal-backdrop open auth-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="interestModalTitle"
+      onClick={handleDismiss}
     >
       <div
-        className="modal-content auth-modal interest-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="interestModalTitle"
+        className="modal-card auth-modal-card interest-modal"
+        onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
@@ -238,7 +273,7 @@ export default function InterestModal({ isCataloguePage, catalogueCategory, cata
           onClick={handleDismiss}
           aria-label={t('Close')}
         >
-          &times;
+          ✕
         </button>
 
         <form className="auth-form auth-step-fade" onSubmit={handleSubmit} noValidate>
@@ -309,6 +344,28 @@ export default function InterestModal({ isCataloguePage, catalogueCategory, cata
               })}
             </div>
           </div>
+
+          {availableSubcategories.length > 0 && (
+            <div className="auth-field">
+              <span className="auth-label">{t('Sub-categories')}</span>
+              <div className="interest-chip-group interest-subchips" role="group" aria-label={t('Sub-categories')}>
+                {availableSubcategories.map((sub) => {
+                  const selected = subcategories.includes(sub);
+                  return (
+                    <button
+                      key={sub}
+                      type="button"
+                      aria-pressed={selected}
+                      className={`interest-chip${selected ? ' active' : ''}`}
+                      onClick={() => toggleSubcategory(sub)}
+                    >
+                      {sub}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           <div className="auth-field">
             <label htmlFor="interest-budget" className="auth-label">
