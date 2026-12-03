@@ -5207,6 +5207,27 @@ body::before {
   transition: opacity 160ms linear;
 }
 
+.intro-sound-prompt {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 6;
+  transform: translate(-50%, -50%);
+  padding: 13px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  background: rgba(8, 24, 52, 0.9);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.intro-sound-prompt:hover {
+  background: rgba(29, 78, 216, 0.95);
+}
+
 .intro-video-vignette {
   position: absolute;
   inset: 0;

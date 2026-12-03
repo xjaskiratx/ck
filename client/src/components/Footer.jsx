@@ -1,7 +1,6 @@
 import { useLanguage } from '../i18n/LanguageProvider.js';
 import React from 'react';
 import { useCart } from '../context/CartContext';
-import { WholesaleLinks } from './WholesalePage';
 
 export default function Footer({ scrollToSection, scrollToCategory }) {
   const { t } = useLanguage();
@@ -133,10 +132,6 @@ export default function Footer({ scrollToSection, scrollToCategory }) {
             </ul>
           </div>
 
-          <div className="footer-col">
-            <h3 className="footer-col-title">{t("WHOLESALE GUIDES")}</h3>
-            <WholesaleLinks />
-          </div>
         </div>
 
         {/* Separate Bottom Row: Left Business Name | Center Social Icons | Right Developer Name */}

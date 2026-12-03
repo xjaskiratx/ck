@@ -9,6 +9,7 @@ export default function IntroSection({ scrollToSection }) {
   const [duration, setDuration] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showControls, setShowControls] = useState(true);
+  const [showSoundPrompt, setShowSoundPrompt] = useState(false);
 
   const videoRef = useRef(null);
   const theaterRef = useRef(null);
@@ -26,7 +27,25 @@ export default function IntroSection({ scrollToSection }) {
   };
 
   useEffect(() => {
-    // Zero-overhead scroll volume fading and auto-pause when offscreen using IntersectionObserver
+    // Start muted so the browser permits autoplay, then enable full-volume
+    // sound as soon as playback begins. This avoids the audible-autoplay block.
+    const video = videoRef.current;
+    if (video) {
+      video.volume = 1;
+      video.muted = true;
+      video.play()
+        .then(() => {
+          video.muted = false;
+          video.volume = 1;
+          setIsMuted(false);
+          window.setTimeout(() => {
+            if (video.muted) setShowSoundPrompt(true);
+          }, 150);
+        })
+        .catch(() => {});
+    }
+
+    // Keep playback reliable while the video is visible and pause it offscreen.
     const theater = theaterRef.current;
     let observer = null;
     if (theater) {
@@ -51,8 +70,7 @@ export default function IntroSection({ scrollToSection }) {
               setIsPlaying(false);
             }
           }
-          const targetVol = 0.15 + ratio * 0.85;
-          v.volume = Math.max(0.15, Math.min(1.0, targetVol));
+          v.volume = 1.0;
         },
         {
           root: null,
@@ -103,6 +121,30 @@ export default function IntroSection({ scrollToSection }) {
         setShowControls(false);
       }
     }, 2800);
+  };
+
+  const handleVideoInteraction = () => {
+    const vid = videoRef.current;
+    if (vid?.muted) {
+      vid.muted = false;
+      vid.volume = 1;
+      setIsMuted(false);
+      setShowSoundPrompt(false);
+      vid.play().catch(() => {});
+      return;
+    }
+    togglePlay();
+  };
+
+  const enableSound = (e) => {
+    e.stopPropagation();
+    const vid = videoRef.current;
+    if (!vid) return;
+    vid.muted = false;
+    vid.volume = 1;
+    setIsMuted(false);
+    setShowSoundPrompt(false);
+    vid.play().catch(() => {});
   };
 
   const togglePlay = () => {
@@ -182,12 +224,13 @@ export default function IntroSection({ scrollToSection }) {
           <div className="intro-theater-glow" aria-hidden="true" />
 
           {/* Video Container */}
-          <div className="intro-video-box" onClick={togglePlay}>
+          <div className="intro-video-box" onClick={handleVideoInteraction}>
             <video
               ref={videoRef}
               className="intro-video-el"
               src="/hd_introVideo.mp4"
-              muted={isMuted}
+              defaultMuted
+              autoPlay
               loop
               playsInline
               preload="metadata"
@@ -208,6 +251,12 @@ export default function IntroSection({ scrollToSection }) {
             >
               {t("Your browser does not support video playback.")}
             </video>
+
+            {showSoundPrompt && (
+              <button type="button" className="intro-sound-prompt" onClick={enableSound}>
+                Enable sound
+              </button>
+            )}
 
             {/* Dark Vignette Overlay for Depth */}
             <div className="intro-video-vignette" />
