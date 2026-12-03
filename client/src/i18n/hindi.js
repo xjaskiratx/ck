@@ -535,5 +535,21 @@ export default {
   "ask about products, bag, wishlist, or meetings…": "उत्पाद, टोकरी, पसंदीदा या मीटिंग के बारे में पूछें…",
   "send": "भेजें",
   "could not schedule meeting. check your details.": "मीटिंग बुक नहीं हो सकी। कृपया विवरण जाँचें।",
-  "something went wrong. please try again.": "कुछ त्रुटि हुई। कृपया पुनः प्रयास करें।"
+  "something went wrong. please try again.": "कुछ त्रुटि हुई। कृपया पुनः प्रयास करें।",
+  "about": "हमारे बारे में",
+  "about chaman knit": "चमन निट के बारे में",
+  "about chaman knit ware": "चमन निट वेयर के बारे में",
+  "building trust. growing businesses since 1985.": "1985 से विश्वास का निर्माण और व्यापार की प्रगति।",
+  "chaman knit – your trusted wholesale partner since 1985.": "चमन निट – 1985 से आपका विश्वसनीय थोक सहयोगी।",
+  "browse collections on home": "मुख्य पृष्ठ पर संग्रह देखें",
+  "visit ludhiana showroom": "लुधियाना शोरूम आएँ",
+  "company history & milestones": "संस्था का इतिहास और उपलब्धियाँ",
+  "manufacturing & wholesale advantage": "विनिर्माण और थोक व्यापार की विशेषताएँ",
+  "chaman knit at a glance": "एक नज़र में चमन निट",
+  "explore home sections": "मुख्य पृष्ठ के अनुभाग देखें",
+  "wholesale guides": "थोक मार्गदर्शन पृष्ठ",
+  "established in ludhiana": "लुधियाना में स्थापना",
+  "trending partner brands": "प्रचलित सहयोगी व्यापार-चिह्न",
+  "wholesale customers": "थोक ग्राहक",
+  "pan-india supply network": "पूरे भारत में आपूर्ति नेटवर्क"
 };

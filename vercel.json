@@ -15,6 +15,8 @@
     }
   ],
   "redirects": [
+    { "source": "/about", "destination": "/about-chaman-knit", "permanent": true },
+    { "source": "/about.html", "destination": "/about-chaman-knit", "permanent": true },
     { "source": "/index.html", "destination": "/", "permanent": true },
     { "source": "/:path*.html", "destination": "/:path*", "permanent": true }
   ],

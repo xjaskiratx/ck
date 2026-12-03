@@ -20,6 +20,7 @@ import LocationSection from './components/LocationSection';
 import FaqSection from './components/FaqSection';
 import Footer from './components/Footer';
 import WholesalePage from './components/WholesalePage';
+import AboutPage from './components/AboutPage';
 import { wholesalePages } from './data/seoPages';
 import { usePageMetadata } from './utils/pageMetadata';
 import { trackEvent, trackPage } from './utils/visitAnalytics';
@@ -219,7 +220,12 @@ function MainApp() {
     if (!home) return;
 
     const interactionEvents = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
-    const scrollToAnchor = () => document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+    const scrollToAnchor = () => {
+      const target = document.getElementById(window.location.hash.slice(1));
+      if (!target) return;
+      if (lenisRef.current) lenisRef.current.scrollTo(target, { offset: -120, immediate: true });
+      else target.scrollIntoView();
+    };
     const observer = new ResizeObserver(scrollToAnchor);
     const stopTracking = () => {
       observer.disconnect();
@@ -437,8 +443,8 @@ function MainApp() {
   );
 }
 
-function WholesaleLanding({ page }) {
-  usePageMetadata({ page });
+function WholesaleLanding({ page, isAbout = false }) {
+  usePageMetadata({ page, isAbout });
   useEffect(() => { trackPage(page.contact ? 'contact' : 'wholesale_guide'); }, [page]);
   const openCataloguePage = (query = '') => {
     const search = query.trim();
@@ -448,7 +454,7 @@ function WholesaleLanding({ page }) {
   return (
     <>
       <Header openCataloguePage={openCataloguePage} />
-      <WholesalePage page={page} />
+      {isAbout ? <AboutPage page={page} /> : <WholesalePage page={page} />}
       <Footer />
       <Suspense fallback={null}>
         <CartDrawer standaloneLinks />
@@ -467,8 +473,17 @@ function LegacyWorkspaceLink({ role }) {
   return <a href={destination}>Continue</a>;
 }
 
+function AboutRedirect() {
+  useEffect(() => {
+    navigateTo('/about-chaman-knit', { replace: true });
+  }, []);
+  return <a href="/about-chaman-knit">About Chaman Knit</a>;
+}
+
 export default function App() {
   const path = window.location.pathname.replace(/\/$/, '');
+  if (path === '/about') return <AboutRedirect />;
+  const isAbout = path === '/about-chaman-knit';
   const landingPage = wholesalePages[path];
   const isStaffPage = path === '/staff/inquiries';
   const reportRoute = reportsRoute.exec(path);
@@ -489,7 +504,7 @@ export default function App() {
             <AuthModal />
           </Suspense>
         </CartProvider>
-      ) : <CartProvider>{landingPage ? <WholesaleLanding page={landingPage} /> : <MainApp />}</CartProvider>}
+      ) : <CartProvider>{landingPage ? <WholesaleLanding page={landingPage} isAbout={isAbout} /> : <MainApp />}</CartProvider>}
     </AuthProvider>
   );
 }

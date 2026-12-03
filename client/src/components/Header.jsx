@@ -400,6 +400,9 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
           <a href="/catalogue" onClick={openCataloguePage || scrollToSection ? (e) => { e.preventDefault(); openCataloguePage ? openCataloguePage() : handleCatalogueClick(e); } : undefined}>
             {t("Catalogue")}
           </a>
+          <a href="/about-chaman-knit">
+            {t("About")}
+          </a>
           <a href="/#location" onClick={handleContactClick}>
             {t("Contact")}
           </a>

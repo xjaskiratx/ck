@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 import {
-  breadcrumbSchema, businessSchema, cataloguePage, faqSchema, homePage,
+  aboutPageSchema, breadcrumbSchema, businessSchema, cataloguePage, faqSchema, homePage,
   productMetadata, productSchema, siteOrigin, websiteSchema,
 } from '../data/seoPages.js';
 
-export function usePageMetadata({ product, catalogue = false, locked = false, pending = false, missing = false, page }) {
+export function usePageMetadata({ product, catalogue = false, locked = false, pending = false, missing = false, page, isAbout = false }) {
   useEffect(() => {
     if (pending) return;
     const metadata = product ? productMetadata(product) : page || (catalogue || locked ? cataloguePage : homePage);
@@ -50,7 +50,7 @@ export function usePageMetadata({ product, catalogue = false, locked = false, pe
       : missing || locked
         ? []
         : page
-          ? [breadcrumbSchema(path, page), ...(page.contact ? [businessSchema()] : [])]
+          ? [breadcrumbSchema(path, page), ...(isAbout ? [aboutPageSchema(), businessSchema()] : page.contact ? [businessSchema()] : [])]
           : catalogue
             ? [breadcrumbSchema('/catalogue', { link: 'Catalogue' })]
             : [businessSchema(), websiteSchema(), faqSchema()];

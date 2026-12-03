@@ -72,8 +72,8 @@ export const wholesalePages = {
   '/about-chaman-knit': {
     link: 'About Chaman Knit',
     title: 'About Chaman Knit | Hosiery Manufacturer Ludhiana',
-    heading: 'About Chaman Knit Ware',
-    description: 'Established in Ludhiana in 1985, Chaman Knit Ware manufactures knitwear and hosiery and supplies readymade garments to wholesale buyers across India.',
+    heading: 'Building Trust. Growing Businesses Since 1985.',
+    description: 'Know Chaman Knit Ware, a Ludhiana hosiery and knitwear maker supplying dealers in 26 states since 1985.',
     sections: [
       ['From Ludhiana since 1985', 'Chaman Knit Ware began as a Ludhiana hosiery wholesaler. Today we manufacture our own knitwear and source readymade garments across more than 500 brands for shops and showrooms.'],
       ['Supplying retailers and distributors', 'We have worked with more than 12,700 wholesale customers across 26 states. Our network includes buyers in Punjab, Haryana, Delhi, Himachal Pradesh and Jammu.'],
@@ -189,6 +189,75 @@ export function faqSchema() {
       name: question,
       acceptedAnswer: { '@type': 'Answer', text: answer },
     })),
+  };
+}
+
+export const aboutContent = {
+  tagline: 'Chaman Knit – Your Trusted Wholesale Partner Since 1985.',
+  stats: [
+    ['1985', 'Established in Ludhiana'],
+    ['500+', 'Trending Partner Brands'],
+    ['12,700+', 'Wholesale Customers'],
+    ['26 States', 'Pan-India Supply Network'],
+  ],
+  storyParagraphs: [
+    'Chaman Knit is a trusted readymade garments manufacturer and wholesale supplier based in Ludhiana, Punjab, India, and a leading name in readymade garments wholesale ludhiana. Established in 1985, we have served the garment industry for over 40 years as one of the established garment manufacturers in Ludhiana, with a strong commitment to quality, variety and long-term business relationships.',
+    'We specialise in men’s, women’s and kids’ wear. Our men’s knitwear wholesale ludhiana, women’s knitwear wholesale ludhiana and kids knitwear wholesale ludhiana ranges offer fashionable, market-relevant garments to wholesalers, retailers and showroom owners across India. As a clothing wholesaler ludhiana buyers rely on, we welcome every chaman knit dealer and chaman knit distributor who wants to grow with us.',
+    'With a diverse collection of 500+ trending brands, Chaman Knit brings together quality, variety and a competitive chaman knit wholesale price. This helps every shop owner looking for wholesale clothing for retailers meet changing customer needs and build a profitable business.',
+    'Over the years, 12,700+ customers have joined hands with Chaman Knit, making us a trusted chaman knit wholesale partner for retailers and wholesalers. Our network extends across 26 states of India, from knitwear wholesale punjab buyers to partners nationwide.',
+    'Our focus is not just on supplying garments. As a wholesale garments supplier and a complete chaman knit hosiery and chaman knit knitwear house, we understand our partners’ needs and help them grow with the right products, variety and dependable service.',
+    'Today, Chaman Knit continues to strengthen its position as a reliable knitwear wholesale ludhiana partner for businesses looking for quality garments, diverse collections and long-term growth.',
+  ],
+  historyParagraphs: [
+    'Chaman Knit was established in 1985 in Ludhiana, Punjab. What began as a hosiery wholesale ludhiana business has grown over 40 years into a trusted chaman knit manufacturer and wholesale house with 500+ trending brands.',
+    'Over four decades, we moved from local supply to serving 12,700+ customers in 26 states of India. Along with knitwear wholesale punjab, we supply regular orders for knitwear wholesale haryana, knitwear wholesale delhi, knitwear wholesale himachal and knitwear wholesale jammu, and to partners across the country.',
+  ],
+  milestones: [
+    ['1985', 'Chaman Knit established in Ludhiana'],
+    ['Today', '40+ years, 500+ brands, 12,700+ customers in 26 states'],
+  ],
+  manufacturingText: 'Along with wholesale supply of 500+ trending brands, Chaman Knit is also a knitwear manufacturer ludhiana with its own range of garments. Being both a manufacturer and a wholesaler lets us offer the right mix of quality, variety and competitive rates to our business partners.',
+  whyChoose: [
+    ['Manufacturer + wholesaler', 'A true wholesale garments supplier that also makes its own range, so you get variety and competitive rates.'],
+    ['One stop for all', 'Men’s, women’s and kids’ readymade garments wholesale ludhiana under one roof.'],
+    ['Bulk ready', 'A bulk garments supplier that can handle large seasonal orders on time.'],
+    ['Easy start', 'Minimum order value of ₹75,000, clear and simple, for minimum order garments wholesale buyers.'],
+    ['Fast catalogue', 'Latest wholesale clothing catalogue sent in minutes through our wholesale catalogue whatsapp service.'],
+  ],
+  atAGlance: [
+    ['Established', '1985, Ludhiana – 40+ years as a chaman knit manufacturer'],
+    ['Business type', 'Readymade garments manufacturer and chaman knit wholesale supplier'],
+    ['Brands', '500+ trending brands – full chaman knit knitwear and garments line'],
+    ['Customers', '12,700+ – wholesale clothing for retailers and wholesalers'],
+    ['Network', '26 states of India, incl. knitwear wholesale punjab, Haryana, Delhi, Himachal and Jammu'],
+    ['Categories', 'Men, women, kids and baby – garments wholesale ludhiana under one roof'],
+    ['Ordering', 'Wholesale catalogue whatsapp + phone (+91 98779 95203); ₹75,000 minimum order value for minimum order garments wholesale'],
+    ['Dispatch', 'Same-day dispatch after payment, by transport to your city'],
+    ['GSTIN', '03AAOFC1105C1ZA'],
+    ['Website', 'chamanknit.in'],
+  ],
+  homeSections: [
+    ['/#introduction', 'Factory Introduction', 'Watch our Ludhiana knitting bay and yarn dyeing tour'],
+    ['/#brands', '500+ Partner Brands', 'Explore leading labels across men’s, women’s and kids’ lines'],
+    ['/#deals', 'Hot Deals & Trending', 'View featured seasonal offers and trending wholesale styles'],
+    ['/#cat-men', 'Men’s Showcase', 'Jump directly to men’s sweaters, hoodies, jackets and thermals'],
+    ['/#cat-women', 'Women’s Showcase', 'Jump directly to ladies cardigans, pullovers, shrugs and sets'],
+    ['/#cat-kids', 'Kids’ Showcase', 'Jump directly to baby sets, kids sweaters, hoodies and jackets'],
+    ['/#gallery', 'Showroom & Facility', 'Browse photos of our Ludhiana showroom and wholesale warehouse'],
+    ['/#testimonials', 'Buyer Testimonials', 'Hear from shopkeepers and dealers across India'],
+    ['/#location', 'Location & Hours', 'Visit our Purana Bazar showroom near Daresi Ground, Ludhiana'],
+    ['/#faqs', 'Wholesale FAQs', 'Read answers on bulk orders, dispatch and dealership'],
+  ],
+};
+
+export function aboutPageSchema(origin = siteOrigin) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: 'About Chaman Knit Ware',
+    description: wholesalePages['/about-chaman-knit'].description,
+    url: origin + '/about-chaman-knit',
+    mainEntity: { '@id': origin + '/#business' },
   };
 }
 

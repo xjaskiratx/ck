@@ -5,8 +5,9 @@ import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadEnv } from 'vite';
 import WholesalePage, { WholesaleLinks } from '../src/components/WholesalePage.js';
+import AboutPage from '../src/components/AboutPage.js';
 import {
-  breadcrumbSchema, business, businessSchema, cataloguePage, faqSchema, homeDescription,
+  aboutPageSchema, breadcrumbSchema, business, businessSchema, cataloguePage, faqSchema, homeDescription,
   homeHeading, homePage, siteOrigin, websiteSchema, wholesaleFaqs, wholesalePages,
 } from '../src/data/seoPages.js';
 
@@ -78,13 +79,14 @@ await writePage('/catalogue', cataloguePage, {
 });
 
 for (const [path, page] of Object.entries(wholesalePages)) {
+  const isAbout = path === '/about-chaman-knit';
   await writePage(path, page, {
-    body: h(WholesalePage, { page }),
+    body: isAbout ? h(AboutPage, { page }) : h(WholesalePage, { page }),
     schemas: [
       breadcrumbSchema(path, page, origin),
-      ...(page.contact ? [businessSchema(origin)] : []),
+      ...(isAbout ? [aboutPageSchema(origin), businessSchema(origin)] : page.contact ? [businessSchema(origin)] : []),
     ],
-    priority: '0.8',
+    priority: isAbout ? '0.9' : '0.8',
   });
 }
 

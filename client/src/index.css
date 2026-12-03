@@ -1304,6 +1304,156 @@ main {
 .wholesale-actions a { padding: 10px 16px; border: 1px solid var(--blue-border); border-radius: 999px; font-weight: 650; }
 .wholesale-actions .btn-primary { background: #fcb800; border-color: #fcb800; }
 
+/* About Page */
+.about-page {
+  width: min(100% - 40px, 920px);
+}
+
+.about-breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--blue-muted);
+  margin-bottom: 14px;
+}
+
+.about-breadcrumbs a {
+  color: var(--blue-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.about-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin: 28px 0 0;
+}
+
+.about-stat-card {
+  background: #fff;
+  border: 1px solid var(--blue-border);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+.about-stat-card dt {
+  font: 700 clamp(22px, 3vw, 28px)/1.1 var(--font-lora);
+  color: var(--blue-deep);
+}
+
+.about-stat-card dd {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--blue-muted);
+}
+
+.about-para + .about-para {
+  margin-top: 12px;
+}
+
+.about-inline-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.about-inline-links a {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--blue-rgb), 0.25);
+  background: #fff;
+  color: var(--blue-deep);
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.about-inline-links a:hover {
+  background: var(--blue-deep);
+  border-color: var(--blue-deep);
+  color: #fff;
+}
+
+.about-table-wrap {
+  margin-top: 16px;
+  overflow-x: auto;
+  border: 1px solid var(--blue-border);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.about-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.about-table th,
+.about-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--blue-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.about-table tr:last-child th,
+.about-table tr:last-child td {
+  border-bottom: none;
+}
+
+.about-table th {
+  color: var(--blue-deep);
+  font-weight: 700;
+  width: 160px;
+}
+
+.about-reasons-list {
+  margin: 14px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  line-height: 1.6;
+}
+
+.about-jump-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.about-jump-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--blue-border);
+  background: #fff;
+  color: var(--blue-deep);
+  transition: border-color 0.16s ease, transform 0.16s ease, background-color 0.16s ease;
+}
+
+.about-jump-card:hover {
+  border-color: var(--blue-deep);
+  background: var(--blue-light);
+  transform: translateY(-1px);
+}
+
+.about-jump-card strong {
+  font-size: 0.94rem;
+}
+
+.about-jump-card span {
+  font-size: 0.8rem;
+  color: var(--blue-muted);
+  line-height: 1.4;
+}
+
 /* Clip overflow without creating a scroll container above the sticky sidebar. */
 body:has(#catalogue-page) { overflow-x: clip; }
 #catalogue-page { overflow: clip; }
