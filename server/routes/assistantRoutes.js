@@ -299,10 +299,13 @@ router.post('/chat', rateLimit(60, 60_000), asyncRoute(async (req, res) => {
 
   // 3. Hot deals / trending shortcut
   let products = [];
+  let matchedCollection = null;
   if (/\b(hot\s*deals?|trending|best\s*sellers?|deals|प्रचलित|डील)\b/i.test(rawMessage)) {
-    const sortField = /trending|प्रचलित/i.test(rawMessage) ? 'trendingRank' : 'hotDealRank';
+    matchedCollection = /trending|प्रचलित/i.test(rawMessage) ? 'trending' : 'hot-deals';
+    const sortField = matchedCollection === 'trending' ? 'trendingRank' : 'hotDealRank';
     const select = isAuth ? PRODUCT_SELECT_AUTH : PRODUCT_SELECT_PUBLIC;
-    products = await Product.find({ [sortField]: { $gt: 0 } }).select(select).sort({ [sortField]: 1 }).limit(5).lean();
+    const colFilter = { [sortField]: { $gt: 0 }, ...(categoryHint ? { category: categoryHint } : {}) };
+    products = await Product.find(colFilter).select(select).sort({ [sortField]: 1 }).limit(5).lean();
   } else {
     products = await findMatchingProducts(rawMessage, { categoryHint, limit: 5, isAuthenticated: isAuth });
   }
@@ -378,12 +381,43 @@ router.post('/chat', rateLimit(60, 60_000), asyncRoute(async (req, res) => {
   let exploreLabel = '';
 
   if (products.length > 0) {
-    const inferredCategory = categoryHint || products[0]?.category;
-    const catName = inferredCategory ? inferredCategory.charAt(0).toUpperCase() + inferredCategory.slice(1) : '';
-    exploreUrl = inferredCategory ? `/catalogue?category=${encodeURIComponent(inferredCategory)}` : '/catalogue';
-    exploreLabel = isHi
-      ? `${catName ? catName + ' ' : ''}श्रेणी में और देखें`
-      : catName ? `Explore more in ${catName}` : 'Explore more in Catalogue';
+    const searchTokens = rawMessage
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s/-]/gu, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length >= 2 && !STOP_WORDS.has(w) && !['men', 'mens', 'women', 'womens', 'kids', 'kid'].includes(w))
+      .map((w) => (w.length > 4 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w));
+
+    const uniqueBrands = [...new Set(products.map((p) => p.brand).filter(Boolean))];
+    const uniqueCats = [...new Set(products.map((p) => p.category).filter(Boolean))];
+
+    if (matchedCollection) {
+      const params = new URLSearchParams({ collection: matchedCollection });
+      if (categoryHint) params.set('category', categoryHint);
+      exploreUrl = `/catalogue?${params}`;
+      exploreLabel = matchedCollection === 'trending'
+        ? (isHi ? 'प्रचलित वस्त्र देखें' : 'Explore Trending Now')
+        : (isHi ? 'विशेष दाम देखें' : 'Explore Hot Deals');
+    } else if (uniqueBrands.length === 1 && rawMessage.toLowerCase().includes(uniqueBrands[0].toLowerCase())) {
+      exploreUrl = `/catalogue?${new URLSearchParams({ brand: uniqueBrands[0] })}`;
+      exploreLabel = isHi ? `${uniqueBrands[0]} के सभी उत्पाद देखें` : `Explore ${uniqueBrands[0]}`;
+    } else if (searchTokens.length > 0 && !/^\d+$/.test(searchTokens[0])) {
+      const params = new URLSearchParams({ q: searchTokens.join(' ') });
+      if (categoryHint) params.set('category', categoryHint);
+      exploreUrl = `/catalogue?${params}`;
+      const catPrefix = categoryHint ? `${categoryHint.charAt(0).toUpperCase() + categoryHint.slice(1)} ` : '';
+      exploreLabel = isHi
+        ? 'मिलते-जुलते उत्पाद देखें'
+        : `Explore more ${catPrefix}${searchTokens[0]}`.trim();
+    } else if (categoryHint || uniqueCats.length === 1) {
+      const cat = categoryHint || uniqueCats[0];
+      const catName = cat.charAt(0).toUpperCase() + cat.slice(1);
+      exploreUrl = `/catalogue?${new URLSearchParams({ category: cat })}`;
+      exploreLabel = isHi ? `${catName} श्रेणी में और देखें` : `Explore ${catName}’s Catalogue`;
+    } else {
+      exploreUrl = '/catalogue';
+      exploreLabel = isHi ? 'पूरी वस्त्र सूची देखें' : 'Explore Full Catalogue';
+    }
   } else if (/\b(moq|minimum|order|address|location|hours|timing|ludhiana|contact|phone|whatsapp|न्यूनतम|पता|समय)\b/i.test(rawMessage)) {
     reply = isHi
       ? 'चमन निट वेयर (लुधियाना, 1985 से): न्यूनतम थोक ऑर्डर ₹75,000 है। पता: दरेसी ग्राउंड के पास, पुराना बाज़ार, लुधियाना। समय: सोम–शनि 9 AM – 8 PM, रवि 7 AM – 2 PM। क्या आप मीटिंग बुक करना चाहेंगे?'

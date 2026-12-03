@@ -77,7 +77,7 @@ function CatalogueResults({ filters, reset }) {
   );
 }
 
-export default function CataloguePage({ initialQuery = '', initialCategory, initialWeather, onFilterChange }) {
+export default function CataloguePage({ initialQuery = '', initialCategory, initialWeather, initialCollection, initialBrand, onFilterChange }) {
   const { t, language } = useLanguage();
   const [category, setCategory] = useState(() => CATEGORIES.some(({ id }) => id === initialCategory) ? initialCategory : 'all');
   const [subcategory, setSubcategory] = useState('all');
@@ -93,9 +93,9 @@ export default function CataloguePage({ initialQuery = '', initialCategory, init
   const [facetsError, setFacetsError] = useState(false);
   const [facetsRetry, setFacetsRetry] = useState(0);
   const [openCategory, setOpenCategory] = useState('all');
-  const [brandFilter, setBrandFilter] = useState('all');
+  const [brandFilter, setBrandFilter] = useState(() => initialBrand || 'all');
   const [weatherFilter, setWeatherFilter] = useState(initialWeather === 'Winter' ? 'Winter' : 'all');
-  const [collection, setCollection] = useState('all');
+  const [collection, setCollection] = useState(() => ['trending', 'hot-deals'].includes(initialCollection) ? initialCollection : 'all');
 
   useEffect(() => {
     const controller = new AbortController();

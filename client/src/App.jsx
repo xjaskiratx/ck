@@ -382,6 +382,8 @@ function MainApp() {
             initialQuery={catalogueQuery}
             initialCategory={catalogueParams.get('category')}
             initialWeather={catalogueParams.get('weather')}
+            initialCollection={catalogueParams.get('collection')}
+            initialBrand={catalogueParams.get('brand')}
             onFilterChange={setCatalogueFilter}
           />
           <Footer scrollToSection={scrollToSection} scrollToCategory={scrollToCategory} />
