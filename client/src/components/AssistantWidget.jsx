@@ -158,8 +158,10 @@ export default function AssistantWidget() {
         {
           id: `b-${Date.now()}`,
           role: 'bot',
-          text: data.reply,
+          text: data.reply || '',
           products: data.products || [],
+          exploreUrl: data.exploreUrl || '',
+          exploreLabel: data.exploreLabel || '',
         },
       ]);
     } catch (err) {
@@ -249,9 +251,11 @@ export default function AssistantWidget() {
             {messages.map((msg) => (
               <div key={msg.id} className={`assistant-msg is-${msg.role}`}>
                 <div className="assistant-bubble">
-                  <p className="assistant-msg-text">
-                    {msg.id === 'welcome' ? t(msg.text) : msg.text}
-                  </p>
+                  {msg.text && (
+                    <p className="assistant-msg-text">
+                      {msg.id === 'welcome' ? t(msg.text) : msg.text}
+                    </p>
+                  )}
                   {msg.products?.length > 0 && (
                     <div className="assistant-products">
                       {msg.products.map((prod) => {
@@ -314,6 +318,15 @@ export default function AssistantWidget() {
                         );
                       })}
                     </div>
+                  )}
+                  {msg.exploreUrl && (
+                    <a
+                      href={msg.exploreUrl}
+                      className="assistant-explore-btn"
+                      onClick={() => setIsOpen(false)}
+                    >
+                      {msg.exploreLabel || t('Explore more')} →
+                    </a>
                   )}
                 </div>
               </div>

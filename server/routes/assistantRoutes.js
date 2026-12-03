@@ -229,7 +229,52 @@ router.post('/chat', rateLimit(60, 60_000), asyncRoute(async (req, res) => {
     });
   }
 
-  // 2. View live inquiry bag / wishlist intent
+  // 2a. Category / subcategory list intent (clean list only, zero fluff)
+  if (/\b(categor(?:y|ies)|subcategor(?:y|ies)|types\s+of|sections?|श्रेण|वर्ग)\b/i.test(rawMessage)
+    && !/\b(add|remove|delete|book|meeting|wishlist|bag|cart|जोड़|हटा)\b/i.test(rawMessage)) {
+    const matchFilter = categoryHint ? { category: categoryHint } : {};
+    const rows = await Product.aggregate([
+      { $match: matchFilter },
+      {
+        $project: {
+          sub: {
+            $ifNull: ['$categoryName', '$rawCategory', {
+              $trim: {
+                input: {
+                  $let: {
+                    vars: {
+                      label: {
+                        $cond: [
+                          { $eq: [{ $indexOfCP: [{ $toLower: { $ifNull: ['$title', ''] } }, { $toLower: { $ifNull: ['$brand', ''] } }] }, 0] },
+                          { $substrCP: [{ $ifNull: ['$title', ''] }, { $strLenCP: { $ifNull: ['$brand', ''] } }, { $strLenCP: { $ifNull: ['$title', ''] } }] },
+                          { $ifNull: ['$title', ''] },
+                        ],
+                      },
+                    },
+                    in: {
+                      $let: {
+                        vars: { suffix: { $regexFind: { input: '$$label', regex: /\s*\(Art\./i } } },
+                        in: { $cond: ['$$suffix', { $substrCP: ['$$label', 0, '$$suffix.idx'] }, '$$label'] },
+                      },
+                    },
+                  },
+                },
+              },
+            }],
+          },
+        },
+      },
+      { $group: { _id: '$sub' } },
+    ]);
+    const names = rows.map((r) => String(r._id || '').trim()).filter(Boolean).sort((a, b) => a.localeCompare(b));
+    return res.json({
+      reply: names.length ? names.join('\n') : (isHi ? 'कोई श्रेणी नहीं मिली।' : 'No categories found.'),
+      products: [],
+      actions: [],
+    });
+  }
+
+  // 2b. View live inquiry bag / wishlist intent
   const asksToViewBag = /\b(what'?s|what\s+is|show|view|check|open|list)\b.*\b(bag|cart|inquiry|टोकरी|बैग)\b/i.test(rawMessage)
     || /^(bag|cart|inquiry bag|टोकरी)$/i.test(rawMessage.trim());
   if (asksToViewBag && !/\b(add|remove|delete|drop|जोड़|हटा)\b/i.test(rawMessage)) {
@@ -328,13 +373,17 @@ router.post('/chat', rateLimit(60, 60_000), asyncRoute(async (req, res) => {
     });
   }
 
-  let reply;
+  let reply = '';
+  let exploreUrl = '';
+  let exploreLabel = '';
+
   if (products.length > 0) {
-    const lines = products.map((p) => formatProductLine(p, isAuth, isHi)).join('\n');
-    const authNote = !isAuth
-      ? (isHi ? '\n\nथोक दाम और न्यूनतम ऑर्डर देखने के लिए कृपया साइन इन करें।' : '\n\nSign in to view full wholesale prices, MOQ, and specs.')
-      : '';
-    reply = (isHi ? `ये उत्पाद मिले हैं:\n${lines}` : `Here is what I found in our catalogue:\n${lines}`) + authNote;
+    const inferredCategory = categoryHint || products[0]?.category;
+    const catName = inferredCategory ? inferredCategory.charAt(0).toUpperCase() + inferredCategory.slice(1) : '';
+    exploreUrl = inferredCategory ? `/catalogue?category=${encodeURIComponent(inferredCategory)}` : '/catalogue';
+    exploreLabel = isHi
+      ? `${catName ? catName + ' ' : ''}श्रेणी में और देखें`
+      : catName ? `Explore more in ${catName}` : 'Explore more in Catalogue';
   } else if (/\b(moq|minimum|order|address|location|hours|timing|ludhiana|contact|phone|whatsapp|न्यूनतम|पता|समय)\b/i.test(rawMessage)) {
     reply = isHi
       ? 'चमन निट वेयर (लुधियाना, 1985 से): न्यूनतम थोक ऑर्डर ₹75,000 है। पता: दरेसी ग्राउंड के पास, पुराना बाज़ार, लुधियाना। समय: सोम–शनि 9 AM – 8 PM, रवि 7 AM – 2 PM। क्या आप मीटिंग बुक करना चाहेंगे?'
@@ -350,6 +399,7 @@ router.post('/chat', rateLimit(60, 60_000), asyncRoute(async (req, res) => {
     reply,
     products: products.map((p) => serializeProduct(p, isAuth)),
     actions,
+    ...(exploreUrl ? { exploreUrl, exploreLabel } : {}),
   });
 }));
 
