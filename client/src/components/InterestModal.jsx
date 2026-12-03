@@ -4,7 +4,7 @@ import { useCart } from '../context/CartContext';
 import { useLanguage } from '../i18n/LanguageProvider.js';
 import { api } from '../utils/api';
 
-const DWELL_MS = 10_000;
+const DWELL_MS = 7_000;
 const DISMISS_RETRY_MS = 60_000;
 
 const BUSINESS_TYPES = [
@@ -114,14 +114,10 @@ export default function InterestModal({ isCataloguePage, activeSection, catalogu
     return () => controller.abort();
   }, [userId]);
 
-  const activeCategory = selectedProduct?.category || catalogueCategory || '';
+  const activeCategory = selectedProduct?.category || '';
   const focusKey = selectedProduct
-    ? `kind:${selectedProduct.category || selectedProduct.categoryName || selectedProduct.id}`
-    : isCataloguePage
-      ? `catalogue:${catalogueCategory || 'all'}:${catalogueSubcategory || 'all'}`
-      : activeSection === 'catalogue' || activeSection === 'deals'
-        ? `home:${activeSection}`
-        : null;
+    ? `product:${selectedProduct.id || selectedProduct.artNo || selectedProduct.title}`
+    : null;
   const latestContextRef = useRef({ selectedProduct, catalogueCategory, userName: user?.name || '' });
   latestContextRef.current = { selectedProduct, catalogueCategory, userName: user?.name || '' };
 
