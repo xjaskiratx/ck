@@ -265,7 +265,6 @@ export default function InterestModal({ isCataloguePage, activeSection, catalogu
     >
       <div
         className="modal-card auth-modal-card interest-modal"
-        data-lenis-prevent
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -277,125 +276,129 @@ export default function InterestModal({ isCataloguePage, activeSection, catalogu
           ✕
         </button>
 
-        <form className="auth-form auth-step-fade" onSubmit={handleSubmit} noValidate>
-          <h3 className="modal-title" id="interestModalTitle">
-            {t('Are you interested?')}
-          </h3>
-          <p className="interest-subtitle">
-            {activeCategory
-              ? t('Tell us a little about your requirement so we can share the best wholesale options.')
-              : t('Share your buying preferences for faster wholesale quotes.')}
-          </p>
-
-          <div className="auth-field">
-            <label htmlFor="interest-name" className="auth-label">
-              {t('Full Name')}
-            </label>
-            <input
-              id="interest-name"
-              type="text"
-              className="auth-input"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                setError('');
-              }}
-              maxLength={120}
-              required
-            />
+        <form className="auth-form auth-step-fade interest-form" onSubmit={handleSubmit} noValidate>
+          <div className="interest-header">
+            <h3 className="modal-title" id="interestModalTitle">
+              {t('Are you interested?')}
+            </h3>
+            <p className="interest-subtitle">
+              {activeCategory
+                ? t('Tell us a little about your requirement so we can share the best wholesale options.')
+                : t('Share your buying preferences for faster wholesale quotes.')}
+            </p>
           </div>
 
-          <div className="auth-field">
-            <span className="auth-label">{t('I am a')}</span>
-            <div className="interest-chip-group" role="radiogroup" aria-label={t('I am a')}>
-              {BUSINESS_TYPES.map((type) => (
-                <button
-                  key={type.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={businessType === type.id}
-                  className={`interest-chip${businessType === type.id ? ' active' : ''}`}
-                  onClick={() => {
-                    setBusinessType(type.id);
-                    setError('');
-                  }}
-                >
-                  {t(type.label)}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="auth-field">
-            <span className="auth-label">{t('Categories most interested in')}</span>
-            <div className="interest-chip-group" role="group" aria-label={t('Categories most interested in')}>
-              {CATEGORY_OPTIONS.map((cat) => {
-                const selected = categories.includes(cat.id);
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    aria-pressed={selected}
-                    className={`interest-chip${selected ? ' active' : ''}`}
-                    onClick={() => toggleCategory(cat.id)}
-                  >
-                    {t(cat.label)}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {availableSubcategories.length > 0 && (
+          <div className="interest-scroll-body" data-lenis-prevent>
             <div className="auth-field">
-              <span className="auth-label">{t('Sub-categories')}</span>
-              <div className="interest-chip-group interest-subchips" data-lenis-prevent role="group" aria-label={t('Sub-categories')}>
-                {availableSubcategories.map((sub) => {
-                  const selected = subcategories.includes(sub);
+              <label htmlFor="interest-name" className="auth-label">
+                {t('Full Name')}
+              </label>
+              <input
+                id="interest-name"
+                type="text"
+                className="auth-input"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setError('');
+                }}
+                maxLength={120}
+                required
+              />
+            </div>
+
+            <div className="auth-field">
+              <span className="auth-label">{t('I am a')}</span>
+              <div className="interest-chip-group" role="radiogroup" aria-label={t('I am a')}>
+                {BUSINESS_TYPES.map((type) => (
+                  <button
+                    key={type.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={businessType === type.id}
+                    className={`interest-chip${businessType === type.id ? ' active' : ''}`}
+                    onClick={() => {
+                      setBusinessType(type.id);
+                      setError('');
+                    }}
+                  >
+                    {t(type.label)}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="auth-field">
+              <span className="auth-label">{t('Categories most interested in')}</span>
+              <div className="interest-chip-group" role="group" aria-label={t('Categories most interested in')}>
+                {CATEGORY_OPTIONS.map((cat) => {
+                  const selected = categories.includes(cat.id);
                   return (
                     <button
-                      key={sub}
+                      key={cat.id}
                       type="button"
                       aria-pressed={selected}
                       className={`interest-chip${selected ? ' active' : ''}`}
-                      onClick={() => toggleSubcategory(sub)}
+                      onClick={() => toggleCategory(cat.id)}
                     >
-                      {sub}
+                      {t(cat.label)}
                     </button>
                   );
                 })}
               </div>
             </div>
-          )}
 
-          <div className="auth-field">
-            <label htmlFor="interest-budget" className="auth-label">
-              {t('Budget range')}
-            </label>
-            <select
-              id="interest-budget"
-              className="auth-input interest-select"
-              value={budgetRange}
-              onChange={(e) => {
-                setBudgetRange(e.target.value);
-                setError('');
-              }}
-              required
-            >
-              <option value="">{t('Select budget range')}</option>
-              {BUDGET_OPTIONS.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {t(opt.label)}
-                </option>
-              ))}
-            </select>
+            {availableSubcategories.length > 0 && (
+              <div className="auth-field">
+                <span className="auth-label">{t('Sub-categories')}</span>
+                <div className="interest-chip-group" role="group" aria-label={t('Sub-categories')}>
+                  {availableSubcategories.map((sub) => {
+                    const selected = subcategories.includes(sub);
+                    return (
+                      <button
+                        key={sub}
+                        type="button"
+                        aria-pressed={selected}
+                        className={`interest-chip${selected ? ' active' : ''}`}
+                        onClick={() => toggleSubcategory(sub)}
+                      >
+                        {sub}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="auth-field">
+              <label htmlFor="interest-budget" className="auth-label">
+                {t('Budget range')}
+              </label>
+              <select
+                id="interest-budget"
+                className="auth-input interest-select"
+                value={budgetRange}
+                onChange={(e) => {
+                  setBudgetRange(e.target.value);
+                  setError('');
+                }}
+                required
+              >
+                <option value="">{t('Select budget range')}</option>
+                {BUDGET_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {t(opt.label)}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {error && (
+              <p className="auth-error" role="alert">
+                {t(error)}
+              </p>
+            )}
           </div>
-
-          {error && (
-            <p className="auth-error" role="alert">
-              {t(error)}
-            </p>
-          )}
 
           <div className="interest-actions">
             <button
