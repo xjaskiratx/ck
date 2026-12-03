@@ -257,7 +257,7 @@ export default function InterestModal({ isCataloguePage, activeSection, catalogu
 
   return (
     <div
-      className="modal-backdrop open auth-modal-backdrop"
+      className="modal-backdrop open auth-modal-backdrop interest-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="interestModalTitle"
