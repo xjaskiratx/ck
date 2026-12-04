@@ -263,7 +263,6 @@ export default function IntroSection({ scrollToSection }) {
             <video
               ref={videoRef}
               className="intro-video-el"
-              src="/hd_introVideo.mp4"
               defaultMuted
               autoPlay
               loop
@@ -283,6 +282,8 @@ export default function IntroSection({ scrollToSection }) {
                 e.currentTarget.play().catch(() => {});
               }}
             >
+              <source src="/hd_introVideo.webm" type="video/webm" />
+              <source src="/hd_introVideo.mp4" type="video/mp4" />
               {t("Your browser does not support video playback.")}
             </video>
 
