@@ -16,13 +16,6 @@ export default function AboutPage({ page = wholesalePages['/about-chaman-knit'] 
     h('h1', null, t(page.heading)),
     h('p', { className: 'wholesale-lede' }, t(aboutContent.tagline)),
 
-    h('div', { className: 'wholesale-actions' },
-      h('a', { className: 'btn btn-primary', href: '/#catalogue' }, t('Browse Collections on Home')),
-      h('a', { className: 'btn', href: collectionUrl(page) }, t('Browse catalogue')),
-      h('a', { className: 'btn', href: '/#location' }, t('Visit Ludhiana Showroom')),
-      h('a', { className: 'btn', href: `tel:${business.phone}` }, `${t('Call')} ${business.displayPhone}`),
-    ),
-
     h('dl', { className: 'about-stats-grid' },
       aboutContent.stats.map(([num, label]) => h('div', { key: num, className: 'about-stat-card' },
         h('dt', null, num),

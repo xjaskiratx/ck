@@ -270,11 +270,10 @@ export default function IntroSection({ scrollToSection }) {
               playsInline
               preload="metadata"
               onTimeUpdate={(e) => {
+                if (isDraggingRef.current) return;
                 const t = e.currentTarget.currentTime;
-                if (Math.abs(t - lastTimeRef.current) >= 0.5) {
-                  lastTimeRef.current = t;
-                  setCurrentTime(t);
-                }
+                lastTimeRef.current = t;
+                setCurrentTime(t);
               }}
               onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
               onPlay={() => setIsPlaying(true)}
