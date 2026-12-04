@@ -13,13 +13,13 @@ export default function HeroSection({ scrollToSection, scrollToCategory, openCat
       {/* Background Hero Imagery with Gradient Overlays */}
       <div className="hero-bg-wrapper" aria-hidden="true">
         <img
-          src="/alt_hero.jpg"
+          src="/alt_hero.webp"
           alt={t("Chaman Knitwear Wholesale Collection")}
           className="hero-bg-img"
           width="1920"
           height="1071"
-          fetchpriority="high"
-          decoding="async"
+          fetchPriority="high"
+          decoding="sync"
         />
         <div className="hero-overlay-gradient" />
       </div>

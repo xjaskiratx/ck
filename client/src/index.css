@@ -7806,3 +7806,10 @@ body::before {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+#location,
+#faqs,
+#footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}

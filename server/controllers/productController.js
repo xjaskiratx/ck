@@ -91,7 +91,19 @@ export async function getSuggestions(req, res) {
   res.json({ products, brands: brands.sort().slice(0, 4) });
 }
 
+let facetsCache = null;
+let facetsCacheExpiresAt = 0;
+
+export function invalidateFacetsCache() {
+  facetsCache = null;
+  facetsCacheExpiresAt = 0;
+}
+
 export async function getFacets(req, res) {
+  const now = Date.now();
+  if (facetsCache && now < facetsCacheExpiresAt) {
+    return res.json(facetsCache);
+  }
   const fields = ['category', 'brand', 'season', 'categoryName'];
   const [values, groups] = await Promise.all([
     Promise.all(fields.map((field) => Product.distinct(field))),
@@ -103,11 +115,13 @@ export async function getFacets(req, res) {
       },
     }]),
   ]);
-  res.json({
+  facetsCache = {
     ...Object.fromEntries(fields.map((field, index) => [field, values[index].filter(Boolean).sort()])),
     subcategories: Object.fromEntries(groups.map((group) => [group._id, group.subcategories.filter(Boolean).sort()])),
     weather: [...new Set(groups.flatMap((group) => group.weather).filter(Boolean))].sort(),
-  });
+  };
+  facetsCacheExpiresAt = now + 60_000;
+  res.json(facetsCache);
 }
 
 export async function getProductById(req, res) {

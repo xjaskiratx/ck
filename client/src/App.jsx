@@ -5,22 +5,12 @@ import { CartProvider, useCart } from './context/CartContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Header from './components/Header';
 import HeroSection from './components/HeroSection';
-import PromotionalBanner from './components/PromotionalBanner';
 import HeroStatsCounter from './components/HeroStatsCounter';
 import HotDealsTrendingSection from './components/HotDealsTrendingSection';
 import IntroSection from './components/IntroSection';
 import BrandsSection from './components/BrandsSection';
 import CatalogueOverlay from './components/CatalogueOverlay';
-import CataloguePage from './components/CataloguePage';
 import SectionDotsTracker from './components/SectionDotsTracker';
-import AssistantWidget from './components/AssistantWidget';
-import GallerySection from './components/GallerySection';
-import VideoTestimonialsSection from './components/VideoTestimonialsSection';
-import LocationSection from './components/LocationSection';
-import FaqSection from './components/FaqSection';
-import Footer from './components/Footer';
-import WholesalePage from './components/WholesalePage';
-import AboutPage from './components/AboutPage';
 import { wholesalePages } from './data/seoPages';
 import { usePageMetadata } from './utils/pageMetadata';
 import { trackEvent, trackPage } from './utils/visitAnalytics';
@@ -28,7 +18,16 @@ import { useLanguage } from './i18n/LanguageProvider.js';
 import { fadePageChange, navigateTo, pageHistoryEvent } from './utils/pageNavigation.js';
 import { reportsRoute, staffDestination } from './utils/staffAccess.js';
 
-// Code-split interaction-only overlays
+// Code-split routes, below-the-fold sections, and interaction-only overlays
+const CataloguePage = lazy(() => import('./components/CataloguePage'));
+const WholesalePage = lazy(() => import('./components/WholesalePage'));
+const AboutPage = lazy(() => import('./components/AboutPage'));
+const GallerySection = lazy(() => import('./components/GallerySection'));
+const VideoTestimonialsSection = lazy(() => import('./components/VideoTestimonialsSection'));
+const LocationSection = lazy(() => import('./components/LocationSection'));
+const FaqSection = lazy(() => import('./components/FaqSection'));
+const Footer = lazy(() => import('./components/Footer'));
+const AssistantWidget = lazy(() => import('./components/AssistantWidget'));
 const ProductPage = lazy(() => import('./components/ProductPage'));
 const CartDrawer = lazy(() => import('./components/CartDrawer'));
 const AuthModal = lazy(() => import('./components/AuthModal'));
@@ -171,6 +170,7 @@ function MainApp() {
       }
     };
 
+    let lastSectionCheck = 0;
     const handleScroll = ({ scroll }) => {
       const heroHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
       const start = heroHeight * 0.12;
@@ -185,7 +185,11 @@ function MainApp() {
         }
       }
 
-      updateActiveSection(scroll);
+      const now = performance.now();
+      if (now - lastSectionCheck >= 80) {
+        lastSectionCheck = now;
+        updateActiveSection(scroll);
+      }
     };
 
     lenis.on('scroll', handleScroll);
@@ -376,7 +380,7 @@ function MainApp() {
           </div>
         </main>
       ) : isCataloguePage ? (
-        <>
+        <Suspense fallback={null}>
           <CataloguePage
             key={catalogueSearch}
             initialQuery={catalogueQuery}
@@ -387,7 +391,7 @@ function MainApp() {
             onFilterChange={setCatalogueFilter}
           />
           <Footer scrollToSection={scrollToSection} scrollToCategory={scrollToCategory} />
-        </>
+        </Suspense>
       ) : (
         <div className="page-scroll-wrapper" id="pageScrollWrapper">
         {/* Hero Section (Before Introduction Video) */}
@@ -416,14 +420,16 @@ function MainApp() {
         <CatalogueOverlay />
 
         {/* Below-The-Fold Sections */}
-        <GallerySection />
-        <VideoTestimonialsSection />
-        <LocationSection />
-        <FaqSection />
-        <Footer
-          scrollToSection={scrollToSection}
-          scrollToCategory={scrollToCategory}
-        />
+        <Suspense fallback={null}>
+          <GallerySection />
+          <VideoTestimonialsSection />
+          <LocationSection />
+          <FaqSection />
+          <Footer
+            scrollToSection={scrollToSection}
+            scrollToCategory={scrollToCategory}
+          />
+        </Suspense>
       </div>
       )}
 
@@ -437,10 +443,8 @@ function MainApp() {
           catalogueCategory={catalogueFilter.category || catalogueParams.get('category') || ''}
           catalogueSubcategory={catalogueFilter.subcategory || catalogueParams.get('subcategory') || ''}
         />
+        <AssistantWidget />
       </Suspense>
-
-      {/* Floating AI Assistant Widget (Bottom Right) */}
-      <AssistantWidget />
     </>
   );
 }
@@ -456,13 +460,13 @@ function WholesaleLanding({ page, isAbout = false }) {
   return (
     <>
       <Header openCataloguePage={openCataloguePage} />
-      {isAbout ? <AboutPage page={page} /> : <WholesalePage page={page} />}
-      <Footer />
       <Suspense fallback={null}>
+        {isAbout ? <AboutPage page={page} /> : <WholesalePage page={page} />}
+        <Footer />
         <CartDrawer standaloneLinks />
         <AuthModal />
+        <AssistantWidget />
       </Suspense>
-      <AssistantWidget />
     </>
   );
 }

@@ -47,16 +47,23 @@ function BrandCategoryRow({ cat }) {
 
   // Pendulum auto-scroll: glides from left end to right flush end, pauses, then glides back
   useEffect(() => {
+    const vp = viewportRef.current;
+    if (!vp) return;
+    let isVisible = false;
+
     const animate = (timestamp) => {
+      if (!isVisible || document.hidden) {
+        rafIdRef.current = null;
+        return;
+      }
       if (lastTimeRef.current === null) {
         lastTimeRef.current = timestamp;
       }
       const dt = Math.min((timestamp - lastTimeRef.current) / 1000, 0.1);
       lastTimeRef.current = timestamp;
 
-      if (!isDraggingRef.current && !isHoveredRef.current && trackRef.current && viewportRef.current) {
-        const maxScroll = Math.max(0, trackRef.current.scrollWidth - viewportRef.current.clientWidth);
-        maxScrollRef.current = maxScroll;
+      if (!isDraggingRef.current && !isHoveredRef.current && trackRef.current) {
+        const maxScroll = maxScrollRef.current;
 
         if (maxScroll > 0) {
           if (pauseTimerRef.current > 0) {
@@ -85,14 +92,46 @@ function BrandCategoryRow({ cat }) {
       rafIdRef.current = requestAnimationFrame(animate);
     };
 
-    rafIdRef.current = requestAnimationFrame(animate);
-
-    return () => {
-      if (rafIdRef.current) {
-        cancelAnimationFrame(rafIdRef.current);
+    const startLoop = () => {
+      if (rafIdRef.current === null && isVisible && !document.hidden) {
+        lastTimeRef.current = null;
+        rafIdRef.current = requestAnimationFrame(animate);
       }
     };
-  }, []);
+
+    const stopLoop = () => {
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) {
+          updateMaxScroll();
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      },
+      { rootMargin: '100px 0px' }
+    );
+    io.observe(vp);
+
+    const onVisChange = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener('visibilitychange', onVisChange);
+
+    return () => {
+      io.disconnect();
+      document.removeEventListener('visibilitychange', onVisChange);
+      stopLoop();
+    };
+  }, [updateMaxScroll]);
 
   // Directional wheel listener:
   useEffect(() => {

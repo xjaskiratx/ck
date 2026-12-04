@@ -1,10 +1,24 @@
 import { createContext, createElement, useContext, useEffect, useState } from 'react';
-import hindi from './hindi.js';
 
 const STORAGE_KEY = 'ck_language';
+let hindiDict = null;
+let hindiPromise = null;
 
-export function translate(message, language) {
-  return language === 'hi' && typeof message === 'string' ? hindi[message.toLowerCase()] || message : message;
+function loadHindiDict() {
+  if (hindiDict) return Promise.resolve(hindiDict);
+  if (!hindiPromise) {
+    hindiPromise = import('./hindi.js').then((mod) => {
+      hindiDict = mod.default || mod;
+      return hindiDict;
+    });
+  }
+  return hindiPromise;
+}
+
+export function translate(message, language, dict = hindiDict) {
+  return language === 'hi' && dict && typeof message === 'string'
+    ? dict[message.toLowerCase()] || message
+    : message;
 }
 
 const LanguageContext = createContext({ language: 'en', t: (message) => message });
@@ -17,6 +31,7 @@ export function LanguageProvider({ children }) {
       return 'en';
     }
   });
+  const [dict, setDict] = useState(() => hindiDict);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -25,10 +40,17 @@ export function LanguageProvider({ children }) {
     } catch {
       // The current language still works when local storage is disabled.
     }
-  }, [language]);
+    if (language === 'hi' && !dict) {
+      let active = true;
+      loadHindiDict().then((loaded) => {
+        if (active) setDict(loaded);
+      });
+      return () => { active = false; };
+    }
+  }, [language, dict]);
 
   return createElement(LanguageContext.Provider, {
-    value: { language, setLanguage, t: (message) => translate(message, language) },
+    value: { language, setLanguage, t: (message) => translate(message, language, dict) },
   }, children);
 }
 

@@ -44,11 +44,11 @@ async function writePage(path, page, { body, schemas = [], noindex = false, stan
       'image:height': '630',
       url,
       type: page.type || 'website',
-      site_name: 'Chaman Knit Ware',
+      site_name: 'Chaman Knit Wear',
     }).map(([key, value]) => `<meta property="og:${key}" content="${escape(value)}">`),
     ...schemas.filter(Boolean).map(structuredData),
   ];
-  const source = path === '/' ? template : template.replace(/\s*<link rel="preload" as="image" href="\/alt_hero\.jpg"[^>]*>/, '');
+  const source = path === '/' ? template : template.replace(/\s*<link rel="preload" as="image" href="\/alt_hero\.webp"[^>]*>/, '');
   const html = source
     .replace(/<title>[^<]*<\/title>/, () => `<title>${escape(page.title)}</title>`)
     .replace('</head>', () => tags.join('\n    ') + '\n  </head>')
@@ -101,9 +101,9 @@ for (const [path, title] of [
   ['/staff/reports/buyer-demographics', 'Buyer Demographics'],
   ['/manage/catalogue', 'Manage Catalogue'],
 ]) {
-  await writePage(path, { title: title + ' | Chaman Knit Ware', description: title }, { noindex: true });
+  await writePage(path, { title: title + ' | Chaman Knit Wear', description: title }, { noindex: true });
 }
-await writePage('/404', { title: 'Page unavailable | Chaman Knit Ware', description: 'This page could not be found.' }, {
+await writePage('/404', { title: 'Page unavailable | Chaman Knit Wear', description: 'This page could not be found.' }, {
   body: h('main', { className: 'wholesale-page' },
     h('h1', null, 'This page could not be found'),
     h('a', { href: '/catalogue' }, 'Browse the wholesale catalogue'),

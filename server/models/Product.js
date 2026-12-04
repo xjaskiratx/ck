@@ -22,6 +22,12 @@ const schema = new mongoose.Schema({
 }, { id: false, timestamps: true });
 
 schema.index({ category: 1, brand: 1, id: 1 });
+schema.index({ categoryName: 1, id: 1 });
 schema.index({ season: 1, id: 1 });
+schema.index({ homepageRank: 1 }, { sparse: true });
+schema.index({ trendingRank: 1 }, { sparse: true });
+schema.index({ hotDealRank: 1 }, { sparse: true });
+schema.index({ productId: 1 }, { sparse: true });
+schema.index({ artNo: 1 }, { sparse: true });
 
 export default mongoose.model('Product', schema);

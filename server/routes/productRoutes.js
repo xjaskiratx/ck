@@ -8,7 +8,10 @@ const previewCollections = new Set(['homepage', 'trending', 'hot-deals']);
 
 router.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); }, loadSession);
 router.get('/', (req, res, next) => {
-  if (previewCollections.has(req.query.collection)) return next();
+  if (previewCollections.has(req.query.collection)) {
+    if (!req.user) res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    return next();
+  }
   requireUser(req, res, next);
 }, asyncRoute(getProducts));
 router.get('/facets', requireUser, asyncRoute(getFacets));

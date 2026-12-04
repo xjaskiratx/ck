@@ -29,10 +29,13 @@ export default function IntroSection({ scrollToSection }) {
   };
 
   useEffect(() => {
-    // Start muted so the browser permits autoplay, then enable full-volume
-    // sound as soon as playback begins. This avoids the audible-autoplay block.
-    const video = videoRef.current;
-    if (video) {
+    const theater = theaterRef.current;
+    let observer = null;
+    let hasAttemptedAutoplay = false;
+
+    const startMutedAutoplay = (video) => {
+      if (!video || hasAttemptedAutoplay) return;
+      hasAttemptedAutoplay = true;
       video.volume = 1;
       video.muted = true;
       video.play()
@@ -45,11 +48,10 @@ export default function IntroSection({ scrollToSection }) {
           }, 150);
         })
         .catch(() => {});
-    }
+    };
 
-    // Keep playback reliable while the video is visible and pause it offscreen.
-    const theater = theaterRef.current;
-    let observer = null;
+    // Keep playback reliable while the video is visible and defer initial play
+    // until near the viewport so it does not compete with above-the-fold LCP.
     if (theater) {
       observer = new IntersectionObserver(
         ([entry]) => {
@@ -63,7 +65,9 @@ export default function IntroSection({ scrollToSection }) {
           isInView.current = ratio >= 0.05;
           if (document.hidden) return;
           if (isInView.current) {
-            if (wasPlayingRef.current && v.paused) {
+            if (!hasAttemptedAutoplay) {
+              startMutedAutoplay(v);
+            } else if (wasPlayingRef.current && v.paused) {
               v.play().catch(() => {});
             }
           } else {
@@ -76,6 +80,7 @@ export default function IntroSection({ scrollToSection }) {
         },
         {
           root: null,
+          rootMargin: '200px 0px',
           threshold: [0, 0.05, 0.1, 0.3, 0.6, 0.9, 1.0],
         }
       );
@@ -264,10 +269,9 @@ export default function IntroSection({ scrollToSection }) {
               ref={videoRef}
               className="intro-video-el"
               defaultMuted
-              autoPlay
               loop
               playsInline
-              preload="metadata"
+              preload="none"
               onTimeUpdate={(e) => {
                 if (isDraggingRef.current) return;
                 const t = e.currentTarget.currentTime;
