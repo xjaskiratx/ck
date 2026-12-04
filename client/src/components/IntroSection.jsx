@@ -13,6 +13,8 @@ export default function IntroSection({ scrollToSection }) {
 
   const videoRef = useRef(null);
   const theaterRef = useRef(null);
+  const timelineRef = useRef(null);
+  const isDraggingRef = useRef(false);
   const controlsTimeoutRef = useRef(null);
   const wasPlayingRef = useRef(true);
   const lastTimeRef = useRef(0);
@@ -185,13 +187,46 @@ export default function IntroSection({ scrollToSection }) {
     }
   };
 
-  const handleSeek = (e) => {
+  const seekToClientX = (clientX) => {
     const vid = videoRef.current;
-    if (!vid || !duration) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const clickX = e.clientX - rect.left;
-    const percent = Math.max(0, Math.min(1, clickX / rect.width));
-    vid.currentTime = percent * duration;
+    const timeline = timelineRef.current;
+    if (!vid || !timeline || !duration) return;
+    const rect = timeline.getBoundingClientRect();
+    const percent = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const nextTime = percent * duration;
+    vid.currentTime = nextTime;
+    lastTimeRef.current = nextTime;
+    setCurrentTime(nextTime);
+  };
+
+  const handleTimelinePointerDown = (e) => {
+    e.preventDefault();
+    isDraggingRef.current = true;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    seekToClientX(e.clientX);
+  };
+
+  const handleTimelinePointerMove = (e) => {
+    if (!isDraggingRef.current) return;
+    seekToClientX(e.clientX);
+  };
+
+  const handleTimelinePointerUp = (e) => {
+    if (!isDraggingRef.current) return;
+    isDraggingRef.current = false;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
+
+  const skipBy = (delta) => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    const maxTime = duration || vid.duration || 0;
+    const nextTime = Math.max(0, Math.min(maxTime, vid.currentTime + delta));
+    vid.currentTime = nextTime;
+    lastTimeRef.current = nextTime;
+    setCurrentTime(nextTime);
   };
 
   const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
@@ -295,8 +330,12 @@ export default function IntroSection({ scrollToSection }) {
           <div className="intro-player-controls" onClick={(e) => e.stopPropagation()}>
             {/* Interactive Timeline Scrubber */}
             <div
+              ref={timelineRef}
               className="intro-timeline"
-              onClick={handleSeek}
+              onPointerDown={handleTimelinePointerDown}
+              onPointerMove={handleTimelinePointerMove}
+              onPointerUp={handleTimelinePointerUp}
+              onPointerCancel={handleTimelinePointerUp}
               role="slider"
               aria-label={t("Video scrubber")}
               aria-valuemin="0"
@@ -334,6 +373,32 @@ export default function IntroSection({ scrollToSection }) {
                       <polygon points="5 3 19 12 5 21 5 3" />
                     </svg>
                   )}
+                </button>
+
+                <button
+                  type="button"
+                  className="intro-btn-action"
+                  onClick={() => skipBy(-5)}
+                  aria-label={t("Rewind 5 seconds")}
+                  title={t("Rewind 5 seconds")}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M11 17l-5-5 5-5" />
+                    <path d="M18 17l-5-5 5-5" />
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  className="intro-btn-action"
+                  onClick={() => skipBy(5)}
+                  aria-label={t("Forward 5 seconds")}
+                  title={t("Forward 5 seconds")}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M13 17l5-5-5-5" />
+                    <path d="M6 17l5-5-5-5" />
+                  </svg>
                 </button>
 
                 <div className="intro-time-display">

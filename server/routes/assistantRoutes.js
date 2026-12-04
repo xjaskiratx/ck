@@ -168,7 +168,7 @@ async function maybeGeminiReply({ message, language, products, cart, wishlist, i
   if (!apiKey) return null;
   try {
     const prompt = [
-      `You are Chaman Knit Ware's helpful wholesale assistant (Ludhiana, since 1985, minimum wholesale order ₹75,000).`,
+      `You are Chaman Knit Wear's helpful wholesale assistant (Ludhiana, since 1985, minimum wholesale order ₹75,000).`,
       `Respond concisely in ${language === 'hi' ? 'Hindi' : 'English'} (2-4 short sentences).`,
       `Never invent product specs or prices—only use the provided products.`,
       userName ? `User: ${userName}` : 'User: Guest (not signed in; wholesale prices/MOQs require sign-in).',
@@ -421,7 +421,7 @@ router.post('/chat', rateLimit(60, 60_000), asyncRoute(async (req, res) => {
   } else if (/\b(moq|minimum|order|address|location|hours|timing|ludhiana|contact|phone|whatsapp|न्यूनतम|पता|समय)\b/i.test(rawMessage)) {
     reply = isHi
       ? 'चमन निट वेयर (लुधियाना, 1985 से): न्यूनतम थोक ऑर्डर ₹75,000 है। पता: दरेसी ग्राउंड के पास, पुराना बाज़ार, लुधियाना। समय: सोम–शनि 9 AM – 8 PM, रवि 7 AM – 2 PM। क्या आप मीटिंग बुक करना चाहेंगे?'
-      : 'Chaman Knit Ware (Ludhiana, est. 1985): Minimum wholesale order is ₹75,000. Showroom: Near Daresi Ground, Purana Bazar, Ludhiana (Mon–Sat 9 AM–8 PM, Sun 7 AM–2 PM). Would you like to book a meeting or search a product?';
+      : 'Chaman Knit Wear (Ludhiana, est. 1985): Minimum wholesale order is ₹75,000. Showroom: Near Daresi Ground, Purana Bazar, Ludhiana (Mon–Sat 9 AM–8 PM, Sun 7 AM–2 PM). Would you like to book a meeting or search a product?';
   } else {
     const totalCount = await Product.countDocuments();
     reply = isHi

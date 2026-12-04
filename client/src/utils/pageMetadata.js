@@ -12,7 +12,7 @@ export function usePageMetadata({ product, catalogue = false, locked = false, pe
     const canonical = new URL(path, siteOrigin).href;
     const image = new URL(metadata.image || '/og-image.jpg', siteOrigin).href;
     const robots = missing ? 'noindex, nofollow' : 'index, follow';
-    document.title = missing ? 'Product unavailable | Chaman Knit Ware' : metadata.title;
+    document.title = missing ? 'Product unavailable | Chaman Knit Wear' : metadata.title;
 
     function update(selector, tagName, attributes) {
       let tag = document.head.querySelector(selector);

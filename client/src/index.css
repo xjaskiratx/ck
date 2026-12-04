@@ -1448,13 +1448,11 @@ main {
   border: 1px solid var(--blue-border);
   background: #fff;
   color: var(--blue-deep);
-  transition: border-color 0.16s ease, transform 0.16s ease, background-color 0.16s ease;
+  transition: transform 0.16s ease;
 }
 
 .about-jump-card:hover {
-  border-color: var(--blue-deep);
-  background: var(--blue-light);
-  transform: translateY(-1px);
+  transform: scale(1.03);
 }
 
 .about-jump-card strong {

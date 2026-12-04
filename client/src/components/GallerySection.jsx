@@ -174,7 +174,7 @@ export default function GallerySection({ gallerySectionRef }) {
       <div className="gallery-container">
         {/* Centered Title row with no line */}
         <div className="category-title-row gallery-title-row">
-          <h2 className="category-heading">{t("FACILITY & PRODUCTION")}</h2>
+          <h2 className="category-heading">{t("GALLERY")}</h2>
         </div>
 
         {/* Endless looping wide carousel in the centre */}
