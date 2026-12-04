@@ -224,12 +224,6 @@ export default function Footer({ scrollToSection, scrollToCategory }) {
               </svg>
             </a>
           </div>
-
-          {/* Right: Developer Name */}
-          <div className="footer-bottom-right">
-            <span className="footer-dev-label">{t("Designed & Developed by")}</span>
-            <span className="footer-dev-name">JSX Studios</span>
-          </div>
         </div>
       </div>
     </footer>

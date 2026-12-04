@@ -418,6 +418,30 @@ router.post('/chat', rateLimit(60, 60_000), asyncRoute(async (req, res) => {
       exploreUrl = '/catalogue';
       exploreLabel = isHi ? 'पूरी वस्त्र सूची देखें' : 'Explore Full Catalogue';
     }
+  } else if (/^\s*(hi+|hello+|hey+|namaste|namaskar|good\s*(morning|afternoon|evening)|नमस्ते|नमस्कार)\b/i.test(rawMessage)) {
+    reply = isHi
+      ? 'नमस्ते! चमन निट वेयर में आपका स्वागत है। मैं उत्पाद खोजने, थोक जानकारी देने, टोकरी/पसंदीदा प्रबंधित करने और मीटिंग बुक करने में आपकी मदद कर सकता हूँ। आज आप क्या देख रहे हैं?'
+      : 'Hello! Welcome to Chaman Knit Wear. I can help you search wholesale styles, check MOQ or showroom details, manage your wishlist or inquiry bag, or book a showroom meeting. What are you looking for today?';
+  } else if (/\b(how are you|how r u|what'?s up|wassup|kya haal|kaise ho)\b/i.test(rawMessage)) {
+    reply = isHi
+      ? 'मैं बिल्कुल ठीक हूँ, पूछने के लिए धन्यवाद! बताइए, आज मैं आपकी थोक खरीदारी में कैसे मदद कर सकता हूँ?'
+      : 'I’m doing great, thanks for asking! How can I help you with your wholesale sourcing today?';
+  } else if (/\b(who are you|what are you|your name|what can you do|help me|help)\b/i.test(rawMessage)) {
+    reply = isHi
+      ? 'मैं चमन निट वेयर का थोक सहायक हूँ। आप मुझसे आर्टिकल नंबर (जैसे Art. 6300), ब्रांड या श्रेणी के अनुसार उत्पाद खोजने, थोक ऑर्डर/पते की जानकारी लेने या मीटिंग बुक करने के लिए कह सकते हैं।'
+      : 'I’m Chaman Knit Wear’s wholesale assistant. You can ask me to find products by style, brand, or article number (e.g. "Art. 6300"), add items to your wishlist or inquiry bag, share showroom & MOQ details, or book a meeting.';
+  } else if (/\b(thank(s| you)?|thx|ty|appreciate|shukriya|dhanyavaad)\b/i.test(rawMessage)) {
+    reply = isHi
+      ? 'आपका स्वागत है! अगर आपको कोई और उत्पाद देखना हो या मीटिंग बुक करनी हो तो ज़रूर बताइए।'
+      : 'You’re very welcome! Let me know if you’d like to explore more styles or book a showroom visit.';
+  } else if (/\b(bye|goodbye|see you|take care|alvida)\b/i.test(rawMessage)) {
+    reply = isHi
+      ? 'अलविदा! चमन निट वेयर से जुड़ने के लिए धन्यवाद। आपका दिन शुभ हो!'
+      : 'Goodbye! Thanks for visiting Chaman Knit Wear. Have a great day!';
+  } else if (/^\s*(ok|okay|cool|great|nice|got it|sounds good|fine|alright|ठीक है|अच्छा)\s*[!.]*$/i.test(rawMessage)) {
+    reply = isHi
+      ? 'जी! अगर आपको किसी उत्पाद की जानकारी चाहिए या मीटिंग बुक करनी हो तो बताइए।'
+      : 'Sounds good! Feel free to ask whenever you want to search a product, check wholesale details, or book a meeting.';
   } else if (/\b(moq|minimum|order|address|location|hours|timing|ludhiana|contact|phone|whatsapp|न्यूनतम|पता|समय)\b/i.test(rawMessage)) {
     reply = isHi
       ? 'चमन निट वेयर (लुधियाना, 1985 से): न्यूनतम थोक ऑर्डर ₹75,000 है। पता: दरेसी ग्राउंड के पास, पुराना बाज़ार, लुधियाना। समय: सोम–शनि 9 AM – 8 PM, रवि 7 AM – 2 PM। क्या आप मीटिंग बुक करना चाहेंगे?'
