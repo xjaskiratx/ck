@@ -3818,13 +3818,60 @@ a.location-clean-val:hover {
 }
 
 /* ---------- Responsive Breakpoints ---------- */
-@media (max-width: 900px) {
+@media (max-width: 768px) {
+  :root {
+    --mobile-content-gutter: 16px;
+  }
+
+  main,
+  .page-scroll-wrapper {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  .brands-deal-container,
+  .deals-trending-container,
+  .catalogue-scroll-container,
+  .gallery-container,
+  .testimonials-container,
+  .location-container,
+  .faq-container,
+  .hero-stats-banner,
+  .wholesale-page,
+  .catalogue-page-shell {
+    width: calc(100% - (2 * var(--mobile-content-gutter)));
+    max-width: none;
+    margin-inline: auto;
+    padding-left: 0;
+    padding-right: 0;
+    box-sizing: border-box;
+  }
+
+  .intro-section {
+    padding-left: var(--mobile-content-gutter);
+    padding-right: var(--mobile-content-gutter);
+    box-sizing: border-box;
+  }
+
+  .testimonials-stage,
+  .product-page-recommended-row {
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
   .header {
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
     padding: 0 12px;
     gap: 10px;
+  }
+  .header .navbar-search-container,
+  .header .header-right-group {
+    display: none !important;
   }
   .burger {
     display: inline-flex;
@@ -3853,6 +3900,7 @@ a.location-clean-val:hover {
   .logo {
     flex: 0 0 auto;
     text-align: center;
+    margin-inline: auto;
   }
   .tools {
     flex: 0 0 auto;
@@ -3896,8 +3944,8 @@ a.location-clean-val:hover {
     padding-bottom: 24px;
   }
   .deals-trending-container {
-    width: 94vw;
-    max-width: 94vw;
+    width: calc(100% - 32px);
+    max-width: none;
     gap: 20px;
   }
   .deals-section-header {
@@ -3911,8 +3959,8 @@ a.location-clean-val:hover {
     font-size: clamp(18px, 4.4vw, 22px);
   }
   .catalogue-scroll-container {
-    width: 94vw;
-    max-width: 94vw;
+    width: calc(100% - 32px);
+    max-width: none;
     padding-top: 26px;
   }
   .catalogue-section-header {
@@ -3926,14 +3974,11 @@ a.location-clean-val:hover {
     margin-bottom: 10px;
   }
   .category-cards-grid {
-    display: grid;
-    grid-auto-flow: column;
-    grid-template-rows: repeat(2, auto);
-    grid-auto-columns: calc((100% - var(--category-card-gap)) / 2.18);
+    display: flex;
     gap: var(--category-card-gap);
-    width: calc(100% + 24px);
-    padding: 10px 12px 14px;
-    margin: -10px -12px -14px;
+    width: 100%;
+    padding: 10px 0 14px;
+    margin: 0;
     scroll-snap-type: x proximity;
   }
   .category-cards-grid::after {
@@ -3942,10 +3987,10 @@ a.location-clean-val:hover {
   }
   .category-cards-grid .product-card,
   .deals-trending-section .category-cards-grid .product-card {
-    flex: initial;
-    width: 100%;
-    min-width: 0;
-    max-width: none;
+    flex: 0 0 calc((100% - var(--category-card-gap)) / 2.18);
+    width: calc((100% - var(--category-card-gap)) / 2.18);
+    min-width: calc((100% - var(--category-card-gap)) / 2.18);
+    max-width: calc((100% - var(--category-card-gap)) / 2.18);
     scroll-snap-align: start;
   }
   .product-card {
@@ -5398,9 +5443,9 @@ body::before {
 
 @media (max-width: 600px) {
   .hero-stats-banner {
-    width: 100%;
+    width: calc(100% - (2 * var(--mobile-content-gutter)));
     margin-top: 0;
-    padding: clamp(16px, 2vh, 24px) 16px clamp(10px, 1.5vh, 16px) 16px;
+    padding: clamp(16px, 2vh, 24px) 0 clamp(10px, 1.5vh, 16px);
   }
   .hero-stats-grid {
     display: grid;
@@ -8198,4 +8243,25 @@ body::before {
 #footer {
   content-visibility: auto;
   contain-intrinsic-size: auto 640px;
+}
+
+/* Descriptive copy under section headings uses a clean, even text edge. */
+.hero-subtitle,
+.intro-subtitle,
+.brands-deal-subtitle,
+.location-sub,
+.faq-sub,
+.faq-answer-text,
+.wholesale-page .wholesale-lede,
+.wholesale-page section p,
+.catalogue-lede,
+.about-para,
+.product-page-desc,
+.card-desc {
+  text-align: justify;
+  text-justify: inter-word;
+}
+
+.faq-sub {
+  white-space: normal;
 }

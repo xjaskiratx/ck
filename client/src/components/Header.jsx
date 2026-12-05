@@ -122,7 +122,7 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileClosing, setMobileClosing] = useState(false);
   const [langSubmenuOpen, setLangSubmenuOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.matchMedia('(max-width: 900px)').matches : false));
+  const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.matchMedia('(max-width: 768px)').matches : false));
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [suggestions, setSuggestions] = useState(null);
@@ -177,7 +177,7 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
   };
 
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 900px)');
+    const mq = window.matchMedia('(max-width: 768px)');
     const onChange = (e) => {
       setIsMobile(e.matches);
       if (!e.matches && drawerRef.current?.open) {
