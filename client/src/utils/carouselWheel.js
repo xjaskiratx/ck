@@ -213,3 +213,64 @@ export function attachHorizontalWheelLock(el, { enableMouseDrag = false } = {}) 
     spring.destroy();
   };
 }
+
+/**
+ * Attaches a gentle, continuous auto-scroll loop to a horizontal carousel.
+ * Accumulates fractional pixel deltas so sub-pixel speeds still advance
+ * smoothly on browsers that round `scrollLeft`.
+ */
+export function attachAutoScroll(el, { speed = 0.012 } = {}) {
+  if (!el || prefersReducedMotion()) return () => {};
+
+  let paused = false;
+  let previousTime = performance.now();
+  let scrollPos = el.scrollLeft;
+  let frameId;
+
+  const pause = () => {
+    paused = true;
+  };
+  const resume = () => {
+    paused = false;
+    previousTime = performance.now();
+    scrollPos = el.scrollLeft;
+  };
+
+  const tick = (now) => {
+    const elapsed = Math.min(now - previousTime, 50);
+    previousTime = now;
+
+    if (!paused && el.scrollWidth > el.clientWidth) {
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      // Sync if the user scrolled manually (e.g. via wheel or touch)
+      if (Math.abs(el.scrollLeft - scrollPos) > 1.5) {
+        scrollPos = el.scrollLeft;
+      }
+      scrollPos += elapsed * speed;
+      if (scrollPos >= maxScroll) {
+        scrollPos = 0;
+      }
+      el.scrollLeft = scrollPos;
+    }
+
+    frameId = requestAnimationFrame(tick);
+  };
+
+  el.addEventListener('pointerenter', pause);
+  el.addEventListener('pointerleave', resume);
+  el.addEventListener('pointerdown', pause);
+  el.addEventListener('pointerup', resume);
+  el.addEventListener('focusin', pause);
+  el.addEventListener('focusout', resume);
+  frameId = requestAnimationFrame(tick);
+
+  return () => {
+    cancelAnimationFrame(frameId);
+    el.removeEventListener('pointerenter', pause);
+    el.removeEventListener('pointerleave', resume);
+    el.removeEventListener('pointerdown', pause);
+    el.removeEventListener('pointerup', resume);
+    el.removeEventListener('focusin', pause);
+    el.removeEventListener('focusout', resume);
+  };
+}
