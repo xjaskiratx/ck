@@ -371,7 +371,7 @@ export default function AssistantWidget() {
                       })}
                     </div>
                   )}
-                  {msg.exploreUrl && (
+                  {typeof msg.exploreUrl === 'string' && msg.exploreUrl.startsWith('/') && !msg.exploreUrl.startsWith('//') && (
                     <a
                       href={msg.exploreUrl}
                       className="assistant-explore-btn"
@@ -380,7 +380,7 @@ export default function AssistantWidget() {
                       {msg.exploreLabel || t('Explore more')} →
                     </a>
                   )}
-                  {msg.whatsappUrl && (
+                  {typeof msg.whatsappUrl === 'string' && msg.whatsappUrl.startsWith('https://wa.me/') && (
                     <a
                       href={msg.whatsappUrl}
                       target="_blank"

@@ -1,5 +1,5 @@
 import express from 'express';
-import { createHash, createHmac, randomBytes, randomInt } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { User, Session, OtpChallenge, WishlistItem, CartItem } from '../models/Account.js';
 import BuyerAnalytics from '../models/BuyerAnalytics.js';
 import Product from '../models/Product.js';
@@ -29,13 +29,13 @@ const localStaffMode = () => process.env.NODE_ENV === 'development' && showsLoca
 const loopbackHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
 const isLocalStaffRequest = (req) => localStaffMode() && loopbackHosts.has(req.hostname)
   && /^(?:127\.0\.0\.1|::1|::ffff:127\.0\.0\.1)$/.test(req.socket.remoteAddress || '');
-const canUseDemoRoles = (req) => isLocalStaffRequest(req) || allowsLiveDemo();
+const canUseDemoRoles = (req) => isLocalStaffRequest(req);
 const isLocalRoleNumber = (phone) => phone === LOCAL_STAFF_NUMBER || phone === LOCAL_ADMIN_NUMBER;
 const accountRole = (account) => {
-  if (localStaffMode() || allowsLiveDemo()) {
+  if (localStaffMode()) {
     if (account?.phone === LOCAL_STAFF_NUMBER) return 'staff';
     if (account?.phone === LOCAL_ADMIN_NUMBER) return 'admin';
-    if (localStaffMode()) return 'buyer';
+    return 'buyer';
   }
   return account?.role || 'buyer';
 };
@@ -88,6 +88,15 @@ function digest(phone, role, code) {
   return createHmac('sha256', secret).update(`${phone}:${role}:${code}`).digest('hex');
 }
 
+function timingSafeEqualHex(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  try {
+    return timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex'));
+  } catch {
+    return false;
+  }
+}
+
 const roleMismatch = () => new HttpError(403, 'The account could not be verified. Request a new code.');
 
 async function resolveLoginRole(phone, demo, requestedRole) {
@@ -117,7 +126,7 @@ authRoutes.post('/otp/request', rateLimit(12, 15 * 60 * 1000), asyncRoute(async 
   const phone = demo ? `demo:${hash(demoToken)}` : number;
   const role = await resolveLoginRole(phone, demo, req.body?.role);
   const webhook = process.env.OTP_WEBHOOK_URL;
-  const showCode = demo || showsLocalTestCode() || (allowsLiveDemo() && isLocalRoleNumber(number));
+  const showCode = demo || showsLocalTestCode();
   if (!showCode && (!webhook || !process.env.OTP_WEBHOOK_TOKEN)) throw new HttpError(503, 'SMS delivery is unavailable.');
   const code = String(randomInt(100000, 1000000));
   const now = Date.now();
@@ -173,12 +182,20 @@ authRoutes.post('/otp/verify', rateLimit(40, 15 * 60 * 1000), asyncRoute(async (
   const expiresAt = new Date(now.getTime() + sessionDuration);
   const match = { phone, role, attempts: { $gt: 0 }, expiresAt: { $gt: now } };
   const candidate = digest(phone, role, code);
-  if (!await OtpChallenge.findOneAndDelete({ ...match, digest: candidate })) {
-    await OtpChallenge.updateOne({ ...match, digest: { $ne: candidate } }, { $inc: { attempts: -1 } });
+  const challenge = await OtpChallenge.findOneAndUpdate(
+    match,
+    { $inc: { attempts: -1 } },
+    { new: false }
+  ).lean();
+  if (!challenge || !timingSafeEqualHex(challenge.digest, candidate)) {
     throw new HttpError(400, 'The code is invalid or expired.');
   }
-  const localRole = isLocalRoleNumber(phone);
-  const roleFilter = (localStaffMode() || (localRole && allowsLiveDemo())) ? {} : role === 'buyer' ? { role: { $in: ['buyer', null] } } : { role };
+  const consumed = await OtpChallenge.deleteOne({ _id: challenge._id });
+  if (consumed.deletedCount !== 1) {
+    throw new HttpError(400, 'The code is invalid or expired.');
+  }
+  const localRole = isLocalRoleNumber(phone) && canUseDemoRoles(req);
+  const roleFilter = localStaffMode() ? {} : role === 'buyer' ? { role: { $in: ['buyer', null] } } : { role };
   let result;
   try {
     result = await User.findOneAndUpdate({ phone, ...roleFilter }, {
@@ -263,7 +280,7 @@ export function savedItemRoutes(kind) {
     next();
   }, loadSession, requireRoles('buyer', 'admin'));
   router.get('/', asyncRoute(async (req, res) => {
-    const items = await Model.find({ user: req.user._id }).select('productId quantity -_id').sort('-createdAt').lean();
+    const items = await Model.find({ user: req.user._id }).select('productId quantity -_id').sort('-createdAt').limit(200).lean();
     if (req.query.include !== 'product') return res.json(items);
     const products = await Product.find({ id: { $in: items.map(({ productId }) => productId) } }).select('-__v').lean();
     const byId = new Map(products.map((product) => [product.id, product]));
@@ -276,6 +293,9 @@ export function savedItemRoutes(kind) {
     const productId = requiredText(req.params.id, 'Product ID', 120);
     if (!await Product.exists({ id: productId })) throw new HttpError(404, 'Product not found.');
     const filter = { user: req.user._id, productId };
+    if (!await Model.exists(filter) && await Model.countDocuments({ user: req.user._id }) >= 200) {
+      throw new HttpError(400, `You can save up to 200 items in your ${cart ? 'inquiry bag' : 'wishlist'}.`);
+    }
     const update = cart
       ? { [req.body?.merge === true ? '$max' : '$set']: { quantity: quantity(req.body?.quantity) } }
       : { $setOnInsert: filter };

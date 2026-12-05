@@ -467,7 +467,19 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
                             className="search-result-item"
                             onClick={() => handleSelectProduct(p)}
                           >
-                            <img src={p.img} alt={catalogueLabel(p.title, language)} className="search-result-thumb" width="48" height="60" loading="lazy" decoding="async" />
+                            <img
+                              src={p.img || '/men1.webp'}
+                              alt={catalogueLabel(p.title, language)}
+                              className="search-result-thumb"
+                              width="48"
+                              height="60"
+                              loading="lazy"
+                              decoding="async"
+                              onError={(e) => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = '/men1.webp';
+                              }}
+                            />
                             <div className="search-result-meta">
                               <span className="search-result-title">{catalogueLabel(p.title, language)}</span>
                               <span className="search-result-sub">

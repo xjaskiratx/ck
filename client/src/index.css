@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
-
 :root {
   color-scheme: light;
 
@@ -2886,7 +2884,30 @@ body:has(#catalogue-page) { overflow-x: clip; }
 .vtest-dialog::backdrop { background: rgba(var(--blue-rgb), .72); }
 .vtest-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; }
 .vtest-dialog-header h3 { font-size: 16px; }
-.vtest-dialog video { display: block; width: 100%; max-height: 76dvh; background: #111; }
+.vtest-video-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #111;
+}
+.vtest-video-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(28px) saturate(1.25) brightness(0.72);
+  transform: scale(1.18);
+  pointer-events: none;
+}
+.vtest-video-main {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  max-height: 76dvh;
+  background: transparent;
+}
 
 /* Space Below: 5 Stars + Customer Name */
 .vtest-info {

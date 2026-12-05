@@ -360,6 +360,7 @@ export default function ProductPage({ product, onBack }) {
   const productImage = product?.img || product?.images?.[0] || '/men1.webp';
   const categoryLabel = t(formatSentenceCase(product?.gender || product?.category || 'Collection'));
   const [shareCopied, setShareCopied] = useState(false);
+  const shareTimerRef = useRef(null);
   const [burstKey, setBurstKey] = useState(0);
   const burstTimerRef = useRef(null);
   const [recommended, setRecommended] = useState([]);
@@ -368,6 +369,7 @@ export default function ProductPage({ product, onBack }) {
   useEffect(() => {
     return () => {
       if (burstTimerRef.current) clearTimeout(burstTimerRef.current);
+      if (shareTimerRef.current) clearTimeout(shareTimerRef.current);
     };
   }, []);
 
@@ -419,7 +421,8 @@ export default function ProductPage({ product, onBack }) {
     try {
       await navigator.clipboard.writeText(shareUrl);
       setShareCopied(true);
-      setTimeout(() => setShareCopied(false), 2000);
+      if (shareTimerRef.current) clearTimeout(shareTimerRef.current);
+      shareTimerRef.current = setTimeout(() => setShareCopied(false), 2000);
     } catch {
       // Ignore clipboard errors
     }

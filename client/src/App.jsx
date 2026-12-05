@@ -342,10 +342,10 @@ function MainApp() {
 
       {/* Continuous Page Document Flow (Continuous scrolling with Lenis) */}
       {!user && (isCataloguePage || productRoute) ? (
-        <>
+        <Suspense fallback={null}>
           <CatalogueAccess product={productRoute} />
           <Footer />
-        </>
+        </Suspense>
       ) : selectedProduct ? (
         <Suspense fallback={null}>
           <ProductPage
@@ -413,9 +413,6 @@ function MainApp() {
 
         {/* Section 2: Brands We Deal In */}
         <BrandsSection />
-
-        {/* Full-Width Promotional Banner Section (Just before Hot Deals & Trending Now) */}
-        {/* <PromotionalBanner scrollToCategory={scrollToCategory} /> */}
 
         {/* Section 3: Hot Deals and Trending Now (just before Men's catalogue) */}
         <HotDealsTrendingSection />

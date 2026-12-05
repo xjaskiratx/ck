@@ -1,4 +1,4 @@
-import { createContext, createElement, useContext, useEffect, useState } from 'react';
+import { createContext, createElement, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 const STORAGE_KEY = 'ck_language';
 let hindiDict = null;
@@ -49,9 +49,10 @@ export function LanguageProvider({ children }) {
     }
   }, [language, dict]);
 
-  return createElement(LanguageContext.Provider, {
-    value: { language, setLanguage, t: (message) => translate(message, language, dict) },
-  }, children);
+  const t = useCallback((message) => translate(message, language, dict), [language, dict]);
+  const value = useMemo(() => ({ language, setLanguage, t }), [language, t]);
+
+  return createElement(LanguageContext.Provider, { value }, children);
 }
 
 export const useLanguage = () => useContext(LanguageContext);

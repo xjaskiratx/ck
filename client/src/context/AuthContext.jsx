@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 
 import { api } from '../utils/api';
 
@@ -92,23 +92,37 @@ export function AuthProvider({ children }) {
     setUser((prev) => (prev ? { ...prev, ...patch } : prev));
   }, []);
 
+  const pendingProductValue = pendingProduct?.product || null;
+  const value = useMemo(() => ({
+    user,
+    sessionLoading,
+    isAuthenticated,
+    isAuthModalOpen,
+    pendingProduct: pendingProductValue,
+    openAuthModal,
+    closeAuthModal,
+    requestProductView,
+    requestProtectedAction,
+    completeLogin,
+    updateUser,
+    logout,
+  }), [
+    user,
+    sessionLoading,
+    isAuthenticated,
+    isAuthModalOpen,
+    pendingProductValue,
+    openAuthModal,
+    closeAuthModal,
+    requestProductView,
+    requestProtectedAction,
+    completeLogin,
+    updateUser,
+    logout,
+  ]);
+
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        sessionLoading,
-        isAuthenticated,
-        isAuthModalOpen,
-        pendingProduct: pendingProduct?.product || null,
-        openAuthModal,
-        closeAuthModal,
-        requestProductView,
-        requestProtectedAction,
-        completeLogin,
-        updateUser,
-        logout,
-      }}
-    >
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );

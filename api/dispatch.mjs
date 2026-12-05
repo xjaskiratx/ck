@@ -9,7 +9,15 @@ export default async function handler(req, res) {
   const route = url.searchParams.get('ckApiPath');
   url.searchParams.delete('ckApiPath');
   if (url.pathname === '/api/dispatch' && route) {
-    url.pathname = `/api/${route}`;
+    const cleanRoute = route.replace(/^\/+/, '');
+    if (!cleanRoute || cleanRoute.includes('..') || cleanRoute.includes('\\') || /[\r\n\0]/.test(cleanRoute)) {
+      url.pathname = '/api/__invalid';
+    } else {
+      url.pathname = `/api/${cleanRoute}`;
+    }
+  }
+  if (!url.pathname.startsWith('/api/') && url.pathname !== '/api') {
+    url.pathname = '/api/__invalid';
   }
   req.url = url.pathname + url.search;
 

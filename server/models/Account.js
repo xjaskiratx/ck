@@ -37,6 +37,7 @@ function savedItemSchema(cart) {
     ...(cart ? { quantity: { type: Number, required: true, min: 1, max: 10000 } } : {}),
   }, { timestamps: true });
   schema.index({ user: 1, productId: 1 }, { unique: true });
+  schema.index({ user: 1, createdAt: -1 });
   return schema;
 }
 

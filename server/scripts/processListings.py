@@ -207,6 +207,8 @@ def main() -> None:
     dup_counts = Counter(base_url_parts(item) for item in base_products)
 
     for path in (SERVER_PRODUCTS_PATH, CLIENT_PRODUCTS_PATH, CATALOGUE_CATEGORIES_PATH):
+        if not path.exists():
+            continue
         with path.open("r", encoding="utf-8") as fh:
             items = json.load(fh)
         synced = [sync_product_item(item, xlsx_by_id, dup_counts) for item in items]
@@ -215,16 +217,17 @@ def main() -> None:
             fh.write("\n")
         print(f"Updated {path.relative_to(ROOT)} ({len(synced)} items)")
 
-    with DEALS_MAP_PATH.open("r", encoding="utf-8") as fh:
-        deals_map = json.load(fh)
-    synced_deals = {
-        key: sync_product_item(val, xlsx_by_id, dup_counts)
-        for key, val in deals_map.items()
-    }
-    with DEALS_MAP_PATH.open("w", encoding="utf-8") as fh:
-        json.dump(synced_deals, fh, indent=2, ensure_ascii=False)
-        fh.write("\n")
-    print(f"Updated {DEALS_MAP_PATH.relative_to(ROOT)} ({len(synced_deals)} items)")
+    if DEALS_MAP_PATH.exists():
+        with DEALS_MAP_PATH.open("r", encoding="utf-8") as fh:
+            deals_map = json.load(fh)
+        synced_deals = {
+            key: sync_product_item(val, xlsx_by_id, dup_counts)
+            for key, val in deals_map.items()
+        }
+        with DEALS_MAP_PATH.open("w", encoding="utf-8") as fh:
+            json.dump(synced_deals, fh, indent=2, ensure_ascii=False)
+            fh.write("\n")
+        print(f"Updated {DEALS_MAP_PATH.relative_to(ROOT)} ({len(synced_deals)} items)")
 
 
 if __name__ == "__main__":

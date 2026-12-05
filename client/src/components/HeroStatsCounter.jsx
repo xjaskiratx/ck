@@ -86,13 +86,22 @@ export default function HeroStatsCounter() {
       const progress = Math.min(elapsed / DURATION, 1);
       const eased = easeOutCubic(progress);
 
-      setCounts({
+      const next = {
         exp: Math.round(eased * 40),
         brands: Math.round(eased * 500),
         wholesalers: Math.round(eased * 12700),
         states: Math.round(eased * 26),
         towns: Math.round(eased * 664),
-      });
+      };
+      setCounts((prev) => (
+        prev.exp === next.exp
+        && prev.brands === next.brands
+        && prev.wholesalers === next.wholesalers
+        && prev.states === next.states
+        && prev.towns === next.towns
+          ? prev
+          : next
+      ));
 
       if (progress < 1) {
         rafId = requestAnimationFrame(step);

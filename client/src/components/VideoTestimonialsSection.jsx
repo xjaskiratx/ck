@@ -232,6 +232,18 @@ export default function VideoTestimonialsSection() {
     pauseTimerRef.current = END_PAUSE_SECONDS;
   };
 
+  const backdropVideoRef = useRef(null);
+  const syncBackdrop = (action, mainEl) => {
+    const bg = backdropVideoRef.current;
+    if (!bg || !mainEl) return;
+    if (Math.abs(bg.currentTime - mainEl.currentTime) > 0.25) {
+      bg.currentTime = mainEl.currentTime;
+    }
+    if (action === 'play') bg.play().catch(() => {});
+    else if (action === 'pause') bg.pause();
+    else if (action === 'rate') bg.playbackRate = mainEl.playbackRate;
+  };
+
   return (
     <section className="testimonials-section-wrap" id="testimonials" aria-label={t("Customer Testimonials")}>
       <div className="testimonials-container">
@@ -316,7 +328,33 @@ export default function VideoTestimonialsSection() {
               <h3 id="testimonial-video-title">{t(activeVideo.title)}</h3>
               <button type="button" className="drawer-mini-btn" onClick={() => dialogRef.current.close()}>{t("Close")}</button>
             </div>
-            <video src={activeVideo.src} poster={activeVideo.poster} controls playsInline autoPlay preload="metadata" />
+            <div className="vtest-video-stage">
+              <video
+                ref={backdropVideoRef}
+                className="vtest-video-backdrop"
+                src={activeVideo.src}
+                poster={activeVideo.poster}
+                muted
+                playsInline
+                autoPlay
+                preload="metadata"
+                aria-hidden="true"
+                tabIndex={-1}
+              />
+              <video
+                className="vtest-video-main"
+                src={activeVideo.src}
+                poster={activeVideo.poster}
+                controls
+                playsInline
+                autoPlay
+                preload="metadata"
+                onPlay={(e) => syncBackdrop('play', e.currentTarget)}
+                onPause={(e) => syncBackdrop('pause', e.currentTarget)}
+                onSeeked={(e) => syncBackdrop('seek', e.currentTarget)}
+                onRateChange={(e) => syncBackdrop('rate', e.currentTarget)}
+              />
+            </div>
           </>
         )}
       </dialog>

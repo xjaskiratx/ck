@@ -32,6 +32,7 @@ export default function IntroSection({ scrollToSection }) {
     const theater = theaterRef.current;
     let observer = null;
     let hasAttemptedAutoplay = false;
+    let soundPromptTimer = null;
 
     const startMutedAutoplay = (video) => {
       if (!video || hasAttemptedAutoplay) return;
@@ -43,7 +44,7 @@ export default function IntroSection({ scrollToSection }) {
           video.muted = false;
           video.volume = 1;
           setIsMuted(false);
-          window.setTimeout(() => {
+          soundPromptTimer = window.setTimeout(() => {
             if (video.muted) setShowSoundPrompt(true);
           }, 150);
         })
@@ -80,7 +81,7 @@ export default function IntroSection({ scrollToSection }) {
         },
         {
           root: null,
-          rootMargin: '200px 0px',
+          rootMargin: '50px 0px',
           threshold: [0, 0.05, 0.1, 0.3, 0.6, 0.9, 1.0],
         }
       );
@@ -112,6 +113,7 @@ export default function IntroSection({ scrollToSection }) {
 
     return () => {
       if (observer) observer.disconnect();
+      if (soundPromptTimer) window.clearTimeout(soundPromptTimer);
       if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
@@ -268,7 +270,7 @@ export default function IntroSection({ scrollToSection }) {
             <video
               ref={videoRef}
               className="intro-video-el"
-              defaultMuted
+              muted={isMuted}
               loop
               playsInline
               preload="none"
@@ -286,8 +288,8 @@ export default function IntroSection({ scrollToSection }) {
                 e.currentTarget.play().catch(() => {});
               }}
             >
-              <source src="/hd_introVideo.webm" type="video/webm" />
               <source src="/hd_introVideo.mp4" type="video/mp4" />
+              <source src="/hd_introVideo.webm" type="video/webm" />
               {t("Your browser does not support video playback.")}
             </video>
 
