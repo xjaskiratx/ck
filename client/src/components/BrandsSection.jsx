@@ -1,6 +1,7 @@
 import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { BRAND_CATEGORIES } from '../data/brands';
+import { createSpringRebound, prefersReducedMotion } from '../utils/rubberBand';
 
 const SPEED = 42; // px/sec - steady, readable speed
 const END_PAUSE_SECONDS = 1.4; // pause at each end (left start and right flush end)
@@ -20,8 +21,22 @@ function BrandCategoryRow({ cat }) {
   const isDraggingRef = useRef(false);
   const dragStartXRef = useRef(0);
   const dragStartOffsetRef = useRef(0);
+  const springRef = useRef(null);
 
   const [isDragging, setIsDragging] = useState(false);
+
+  const renderTrack = useCallback((baseOffset, stretchX = 0) => {
+    if (!trackRef.current) return;
+    trackRef.current.style.transform = `translate3d(${(-baseOffset + stretchX).toFixed(2)}px, 0, 0)`;
+  }, []);
+
+  useEffect(() => {
+    const spring = createSpringRebound((x) => {
+      renderTrack(offsetRef.current, x);
+    }, { stiffness: 250, damping: 22 });
+    springRef.current = spring;
+    return () => spring.destroy();
+  }, [renderTrack]);
 
   const updateMaxScroll = useCallback(() => {
     if (!trackRef.current || !viewportRef.current) return;
@@ -62,7 +77,7 @@ function BrandCategoryRow({ cat }) {
       const dt = Math.min((timestamp - lastTimeRef.current) / 1000, 0.1);
       lastTimeRef.current = timestamp;
 
-      if (!isDraggingRef.current && !isHoveredRef.current && trackRef.current) {
+      if (!isDraggingRef.current && !isHoveredRef.current && trackRef.current && Math.abs(springRef.current?.getOffset() || 0) < 0.25) {
         const maxScroll = maxScrollRef.current;
 
         if (maxScroll > 0) {
@@ -82,10 +97,10 @@ function BrandCategoryRow({ cat }) {
             }
 
             offsetRef.current = nextOffset;
-            trackRef.current.style.transform = `translate3d(-${nextOffset}px, 0, 0)`;
+            renderTrack(nextOffset, 0);
           }
         } else {
-          trackRef.current.style.transform = 'translate3d(0, 0, 0)';
+          renderTrack(0, 0);
         }
       }
 
@@ -148,13 +163,30 @@ function BrandCategoryRow({ cat }) {
         e.stopPropagation();
         const multiplier = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
         const maxScroll = maxScrollRef.current;
+        const dx = rawDeltaX * multiplier;
         if (maxScroll > 0) {
-          let newOffset = offsetRef.current + rawDeltaX * multiplier;
-          newOffset = Math.max(0, Math.min(maxScroll, newOffset));
-          offsetRef.current = newOffset;
-          if (trackRef.current) {
-            trackRef.current.style.transform = `translate3d(-${newOffset}px, 0, 0)`;
+          const candidate = offsetRef.current + dx;
+          const spring = springRef.current;
+          if (!prefersReducedMotion() && spring) {
+            if (candidate < 0) {
+              offsetRef.current = 0;
+              spring.stretchTo(-candidate, 68, 0.45);
+              spring.scheduleWheelRelease(110);
+              return;
+            }
+            if (candidate > maxScroll) {
+              offsetRef.current = maxScroll;
+              spring.stretchTo(maxScroll - candidate, 68, 0.45);
+              spring.scheduleWheelRelease(110);
+              return;
+            }
+            if (Math.abs(spring.getOffset()) > 0.25) {
+              spring.stretchTo(0, 68, 0.45);
+            }
           }
+          const newOffset = Math.max(0, Math.min(maxScroll, candidate));
+          offsetRef.current = newOffset;
+          renderTrack(newOffset, 0);
         }
       }
     };
@@ -163,7 +195,7 @@ function BrandCategoryRow({ cat }) {
     return () => {
       vp.removeEventListener('wheel', handleWheel);
     };
-  }, []);
+  }, [renderTrack]);
 
   // Pointer drag events for holding and dragging with mouse or touch
   const handlePointerDown = (e) => {
@@ -171,6 +203,7 @@ function BrandCategoryRow({ cat }) {
     isDraggingRef.current = true;
     dragStartXRef.current = e.clientX;
     dragStartOffsetRef.current = offsetRef.current;
+    springRef.current?.stopAnim();
     setIsDragging(true);
 
     try {
@@ -183,12 +216,26 @@ function BrandCategoryRow({ cat }) {
     const deltaX = e.clientX - dragStartXRef.current;
     const maxScroll = maxScrollRef.current;
     if (maxScroll > 0) {
-      let newOffset = dragStartOffsetRef.current - deltaX;
-      newOffset = Math.max(0, Math.min(maxScroll, newOffset));
-      offsetRef.current = newOffset;
-      if (trackRef.current) {
-        trackRef.current.style.transform = `translate3d(-${newOffset}px, 0, 0)`;
+      const candidate = dragStartOffsetRef.current - deltaX;
+      const spring = springRef.current;
+      if (!prefersReducedMotion() && spring) {
+        if (candidate < 0) {
+          offsetRef.current = 0;
+          spring.stretchTo(-candidate, 72, 0.45);
+          return;
+        }
+        if (candidate > maxScroll) {
+          offsetRef.current = maxScroll;
+          spring.stretchTo(maxScroll - candidate, 72, 0.45);
+          return;
+        }
+        if (Math.abs(spring.getOffset()) > 0.25) {
+          spring.stretchTo(0, 72, 0.45);
+        }
       }
+      const newOffset = Math.max(0, Math.min(maxScroll, candidate));
+      offsetRef.current = newOffset;
+      renderTrack(newOffset, 0);
     }
   };
 
@@ -196,6 +243,7 @@ function BrandCategoryRow({ cat }) {
     if (!isDraggingRef.current) return;
     isDraggingRef.current = false;
     setIsDragging(false);
+    springRef.current?.release();
 
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);

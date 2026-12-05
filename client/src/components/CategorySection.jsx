@@ -10,63 +10,7 @@ function CategorySection({ category, products }) {
   useEffect(() => {
     const grid = gridRef.current;
     if (!grid) return;
-
-    const detachWheel = attachHorizontalWheelLock(grid);
-
-    let isDown = false;
-    let startX = 0;
-    let initialScrollLeft = 0;
-    let hasDragged = false;
-
-    const handleMouseMove = (e) => {
-      if (!isDown) return;
-      const x = e.pageX - grid.offsetLeft;
-      const walk = (x - startX) * 1.35;
-      if (Math.abs(walk) > 4) {
-        hasDragged = true;
-      }
-      grid.scrollLeft = initialScrollLeft - walk;
-    };
-
-    const handleMouseUp = () => {
-      if (!isDown) return;
-      isDown = false;
-      grid.classList.remove('is-dragging');
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
-    };
-
-    const handleMouseDown = (e) => {
-      if (e.button !== 0) return;
-      isDown = true;
-      hasDragged = false;
-      startX = e.pageX - grid.offsetLeft;
-      initialScrollLeft = grid.scrollLeft;
-      grid.classList.add('is-dragging');
-
-      // Only listen to window mouse events while actively dragging
-      window.addEventListener('mousemove', handleMouseMove);
-      window.addEventListener('mouseup', handleMouseUp);
-    };
-
-    const handleClickCapture = (e) => {
-      if (hasDragged) {
-        e.preventDefault();
-        e.stopPropagation();
-        hasDragged = false;
-      }
-    };
-
-    grid.addEventListener('mousedown', handleMouseDown);
-    grid.addEventListener('click', handleClickCapture, true);
-
-    return () => {
-      detachWheel();
-      grid.removeEventListener('mousedown', handleMouseDown);
-      grid.removeEventListener('click', handleClickCapture, true);
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
-    };
+    return attachHorizontalWheelLock(grid, { enableMouseDrag: true });
   }, []);
 
   return (

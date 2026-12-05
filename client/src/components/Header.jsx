@@ -17,6 +17,32 @@ const SEARCH_WORDS = [
   'Waffle Knit Thermal Henleys',
 ];
 
+const MOBILE_SEARCH_WORDS = [
+  'Pullovers',
+  'Bastion',
+  'Cardigans',
+  'Cosmo BC9',
+  'Sweatshirts',
+  'Sweet Teens',
+  'Thermals',
+  'Free Mind',
+  'Track Suits',
+  'Anti Culture',
+];
+
+const MOBILE_SEARCH_WORDS_HI = [
+  'पुलओवर',
+  'Bastion',
+  'कार्डिगन',
+  'Cosmo BC9',
+  'स्वेटशर्ट',
+  'Sweet Teens',
+  'थर्मल',
+  'Free Mind',
+  'ट्रैक सूट',
+  'Anti Culture',
+];
+
 const TRENDING_SEARCHES = [
   '100% Merino Wool',
   '450 GSM Heavy Fleece',
@@ -27,15 +53,26 @@ const TRENDING_SEARCHES = [
 ];
 
 // Isolated typewriter text subcomponent to avoid re-rendering entire Header on every character tick
-const TypewriterText = React.memo(function TypewriterText() {
+const TypewriterText = React.memo(function TypewriterText({ isMobile = false }) {
   const { t, language } = useLanguage();
   const [wordIndex, setWordIndex] = useState(0);
   const [displayText, setDisplayText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
 
+  const words = isMobile
+    ? (language === 'hi' ? MOBILE_SEARCH_WORDS_HI : MOBILE_SEARCH_WORDS)
+    : SEARCH_WORDS;
+  const shouldAnimate = isMobile || language === 'en';
+
   useEffect(() => {
-    if (language === 'hi') return;
-    const fullWord = SEARCH_WORDS[wordIndex];
+    setDisplayText('');
+    setIsDeleting(false);
+    setWordIndex(0);
+  }, [isMobile, language]);
+
+  useEffect(() => {
+    if (!shouldAnimate) return;
+    const fullWord = words[wordIndex % words.length];
     let timer;
 
     if (!isDeleting) {
@@ -56,22 +93,22 @@ const TypewriterText = React.memo(function TypewriterText() {
       } else {
         timer = setTimeout(() => {
           setIsDeleting(false);
-          setWordIndex((prev) => (prev + 1) % SEARCH_WORDS.length);
+          setWordIndex((prev) => (prev + 1) % words.length);
         }, 300);
       }
     }
 
     return () => clearTimeout(timer);
-  }, [displayText, isDeleting, language, wordIndex]);
+  }, [displayText, isDeleting, shouldAnimate, wordIndex, words]);
 
   return (
     <div className="search-typewriter-text" aria-hidden="true">
-      <span className="typewriter-prefix">{t("Search")}</span>
-      {language === 'en' && <>
-        <span className="typewriter-quote">"</span>
+      {!isMobile && <span className="typewriter-prefix">{t("Search")}</span>}
+      {shouldAnimate && <>
+        {!isMobile && <span className="typewriter-quote">"</span>}
         <span className="typewriter-word">{displayText}</span>
         <span className="typewriter-cursor">|</span>
-        <span className="typewriter-quote">"</span>
+        {!isMobile && <span className="typewriter-quote">"</span>}
       </>}
     </div>
   );
@@ -83,14 +120,77 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
   const wishlistCount = wishlistItems?.length || 0;
   const { user, openAuthModal } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileClosing, setMobileClosing] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.matchMedia('(max-width: 900px)').matches : false));
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [suggestions, setSuggestions] = useState(null);
+  const drawerRef = useRef(null);
+  const drawerSheetRef = useRef(null);
+  const drawerCloseTimerRef = useRef(null);
+  const drawerDragRef = useRef({ active: false, startY: 0, deltaY: 0 });
   const trimmed = searchQuery.trim();
   const inquiryMode = Boolean(onInquirySearch);
   const canViewQueue = ['staff', 'admin'].includes(user?.role);
   const showSearch = true;
   const accountId = inquiryMode ? (canViewQueue ? user.id : null) : user?.id || null;
+
+  const closeMobileDrawer = React.useCallback(() => {
+    const dialog = drawerRef.current;
+    if (!dialog || !dialog.open || mobileClosing) {
+      setMobileOpen(false);
+      return;
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      dialog.close();
+      setMobileOpen(false);
+      setMobileClosing(false);
+      return;
+    }
+    setMobileClosing(true);
+    clearTimeout(drawerCloseTimerRef.current);
+    drawerCloseTimerRef.current = setTimeout(() => {
+      if (drawerSheetRef.current) {
+        drawerSheetRef.current.style.transform = '';
+      }
+      if (drawerRef.current?.open) drawerRef.current.close();
+      setMobileOpen(false);
+      setMobileClosing(false);
+    }, 260);
+  }, [mobileClosing]);
+
+  const openMobileDrawer = () => {
+    const dialog = drawerRef.current;
+    if (!dialog) return;
+    clearTimeout(drawerCloseTimerRef.current);
+    setMobileClosing(false);
+    setIsSearchActive(false);
+    if (drawerSheetRef.current) {
+      drawerSheetRef.current.style.transform = '';
+    }
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+    setMobileOpen(true);
+  };
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 900px)');
+    const onChange = (e) => {
+      setIsMobile(e.matches);
+      if (!e.matches && drawerRef.current?.open) {
+        drawerRef.current.close();
+        setMobileOpen(false);
+        setMobileClosing(false);
+      }
+    };
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => {
+      mq.removeEventListener('change', onChange);
+      clearTimeout(drawerCloseTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!isSearchActive || !trimmed || !accountId) return;
@@ -142,30 +242,47 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, [isSearchActive]);
 
-  const handleCategoryClick = (e, cat) => {
-    e.preventDefault();
-    if (scrollToCategory) scrollToCategory(cat);
-    setMobileOpen(false);
-    setIsSearchActive(false);
-  };
-
   const handleCatalogueClick = (e) => {
     e.preventDefault();
     if (scrollToSection) scrollToSection('catalogue');
-    setMobileOpen(false);
-    setIsSearchActive(false);
-  };
-
-  const handleAboutClick = (e) => {
-    e.preventDefault();
-    if (scrollToSection) scrollToSection('gallery');
-    setMobileOpen(false);
+    closeMobileDrawer();
     setIsSearchActive(false);
   };
 
   const handleContactClick = () => {
-    setMobileOpen(false);
+    closeMobileDrawer();
     setIsSearchActive(false);
+  };
+
+  const handleDrawerTouchStart = (e) => {
+    const sheet = drawerSheetRef.current;
+    if (!sheet || e.touches.length !== 1) return;
+    drawerDragRef.current = { active: true, startY: e.touches[0].clientY, deltaY: 0 };
+    sheet.style.transition = 'none';
+  };
+
+  const handleDrawerTouchMove = (e) => {
+    const drag = drawerDragRef.current;
+    const sheet = drawerSheetRef.current;
+    if (!drag.active || !sheet || e.touches.length !== 1) return;
+    const dy = e.touches[0].clientY - drag.startY;
+    // Allow upward drag to dismiss, damped downward rubber-band
+    const clamped = dy < 0 ? dy : Math.min(28, dy * 0.2);
+    drag.deltaY = dy;
+    sheet.style.transform = `translateY(${clamped}px)`;
+  };
+
+  const handleDrawerTouchEnd = () => {
+    const drag = drawerDragRef.current;
+    const sheet = drawerSheetRef.current;
+    if (!drag.active || !sheet) return;
+    drag.active = false;
+    sheet.style.transition = '';
+    if (drag.deltaY < -48) {
+      closeMobileDrawer();
+    } else {
+      sheet.style.transform = '';
+    }
   };
 
   const handleTrendingClick = (term) => {
@@ -205,7 +322,8 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
   };
 
   return (
-    <header className={`header${inquiryMode || workspace ? ' staff-header' : ''}`} id="header">
+    <>
+      <header className={`header${inquiryMode || workspace ? ' staff-header' : ''}`} id="header">
       {/* Soft feathered backdrop blur */}
       <div className="header-backdrop" aria-hidden="true" />
 
@@ -257,7 +375,7 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
           />
 
           {/* Typing and backspacing placeholder animation when inactive & empty */}
-          {!inquiryMode && !isSearchActive && !searchQuery && <TypewriterText />}
+          {!inquiryMode && !isSearchActive && !searchQuery && <TypewriterText isMobile={isMobile} />}
 
           <button
             type="button"
@@ -396,7 +514,7 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
 
       {/* All Navlinks + Tools on the RIGHT */}
       <div className="header-right-group">
-        <nav className={`nav ${mobileOpen ? 'open' : ''}`} id="nav" aria-label={t("Main")}>
+        <nav className="nav" id="nav" aria-label={t("Main")}>
           <a href="/catalogue" onClick={openCataloguePage || scrollToSection ? (e) => { e.preventDefault(); openCataloguePage ? openCataloguePage() : handleCatalogueClick(e); } : undefined}>
             {t("Catalogue")}
           </a>
@@ -463,10 +581,12 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
 
           {/* Mobile Burger */}
           <button
-            className="burger"
+            type="button"
+            className={`burger${mobileOpen ? ' is-open' : ''}`}
             aria-label={t("Toggle navigation menu")}
             aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-controls="mobile-nav-drawer"
+            onClick={() => (mobileOpen ? closeMobileDrawer() : openMobileDrawer())}
           >
             <span></span>
             <span></span>
@@ -475,5 +595,145 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
         </div>
       </div>
     </header>
+
+      <dialog
+        ref={drawerRef}
+        id="mobile-nav-drawer"
+        className={`mobile-top-drawer${mobileClosing ? ' is-closing' : ''}`}
+        aria-label={t("Navigation menu")}
+        onClick={(e) => {
+          if (drawerSheetRef.current && !drawerSheetRef.current.contains(e.target)) {
+            closeMobileDrawer();
+          }
+        }}
+        onCancel={(e) => {
+          if (e.cancelable) {
+            e.preventDefault();
+            closeMobileDrawer();
+          }
+        }}
+      >
+        <div
+          className="mobile-top-drawer-sheet"
+          ref={drawerSheetRef}
+          onTouchStart={handleDrawerTouchStart}
+          onTouchMove={handleDrawerTouchMove}
+          onTouchEnd={handleDrawerTouchEnd}
+          onTouchCancel={handleDrawerTouchEnd}
+        >
+          <div className="mobile-top-drawer-head">
+            <a href="/" className="mobile-drawer-brand" onClick={closeMobileDrawer}>
+              <img
+                src="/chaman_knit_diamond_logo.webp"
+                alt="Chaman Knit Logo"
+                width="36"
+                height="36"
+                className="mobile-drawer-logo"
+              />
+              <div className="mobile-drawer-brand-text">
+                <span className="mobile-drawer-brand-name">CHAMAN KNIT</span>
+                <span className="mobile-drawer-brand-sub">Don't just buy, buy right!</span>
+              </div>
+            </a>
+            <button
+              type="button"
+              className="mobile-top-drawer-close"
+              aria-label={t("Close navigation menu")}
+              autoFocus
+              onClick={closeMobileDrawer}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+
+          <nav className="mobile-top-drawer-nav" aria-label={t("Main")}>
+            <a
+              href="/catalogue"
+              onClick={openCataloguePage || scrollToSection ? (e) => {
+                e.preventDefault();
+                closeMobileDrawer();
+                if (openCataloguePage) openCataloguePage();
+                else handleCatalogueClick(e);
+              } : closeMobileDrawer}
+            >
+              <span>{t("Catalogue")}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href="/about-chaman-knit" onClick={closeMobileDrawer}>
+              <span>{t("About")}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href="/#location" onClick={handleContactClick}>
+              <span>{t("Contact")}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            {canViewQueue && (
+              <a className="staff-queue-link" href="/staff/inquiries" target="_blank" rel="noopener noreferrer" onClick={closeMobileDrawer}>
+                <span>{t("Staff queue")}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            )}
+            {canViewQueue && (
+              <a className="staff-queue-link" href="/staff/reports" target="_blank" rel="noopener noreferrer" onClick={closeMobileDrawer}>
+                <span>{t("Reports")}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            )}
+            {user?.role === 'vendor' && (
+              <a className="staff-queue-link" href="/manage/catalogue" onClick={closeMobileDrawer}>
+                <span>{t("Manage catalogue")}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            )}
+          </nav>
+
+          <div className="mobile-top-drawer-tools">
+            <button
+              type="button"
+              className="mobile-drawer-tool-btn"
+              lang={language === 'en' ? 'hi' : 'en'}
+              aria-label={language === 'en' ? 'हिन्दी में देखें' : 'View in English'}
+              onClick={() => setLanguage(language === 'en' ? 'hi' : 'en')}
+            >
+              <span>{t("Language")}</span>
+              <strong>{language === 'en' ? 'हिन्दी' : 'English'}</strong>
+            </button>
+
+            <button
+              type="button"
+              className="mobile-drawer-tool-btn"
+              onClick={() => {
+                closeMobileDrawer();
+                openAuthModal();
+              }}
+            >
+              <span>{user ? t("Account") : t("Account login")}</span>
+              <strong>{user ? user.name : t("Sign in")}</strong>
+            </button>
+
+            {canUseBuyerTools && (
+              <button
+                type="button"
+                className="mobile-drawer-tool-btn"
+                onClick={() => {
+                  closeMobileDrawer();
+                  openCartDrawer();
+                }}
+              >
+                <span>{t("Wishlist")}</span>
+                <strong>{wishlistCount}</strong>
+              </button>
+            )}
+          </div>
+
+          <div className="mobile-top-drawer-handle" aria-hidden="true">
+            <span />
+          </div>
+        </div>
+      </dialog>
+    </>
   );
 }

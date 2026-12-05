@@ -3,6 +3,8 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../i18n/LanguageProvider.js';
 import { api } from '../utils/api';
+import { business } from '../data/seoPages';
+import { trackEvent } from '../utils/visitAnalytics';
 
 const TIME_SLOTS = ['10:00 AM', '11:30 AM', '01:00 PM', '03:00 PM', '05:00 PM', '06:30 PM'];
 const CHAT_STORAGE_KEY = 'ck_assistant_chat';
@@ -26,6 +28,7 @@ function readStoredMessages() {
 const QUICK_PROMPTS = [
   { id: 'men', label: 'Men’s pullovers', query: 'Show men pullovers' },
   { id: 'deals', label: 'Hot deals', query: 'Show hot deals' },
+  { id: 'shipping', label: 'Shipping & MOQ', query: 'Shipping & MOQ details' },
   { id: 'bag', label: 'My inquiry bag', query: "What's in my inquiry bag?" },
   { id: 'meeting', label: 'Book a meeting', query: 'Book a meeting' },
 ];
@@ -87,6 +90,9 @@ export default function AssistantWidget() {
   });
 
   const [messages, setMessages] = useState(readStoredMessages);
+  const isCapped = Boolean(messages.some((m) => m.capped));
+  const lastBotWhatsApp = [...messages].reverse().find((m) => m.whatsappUrl);
+  const fallbackWhatsAppUrl = lastBotWhatsApp?.whatsappUrl || business.whatsapp;
 
   useEffect(() => {
     try {
@@ -170,6 +176,13 @@ export default function AssistantWidget() {
     }
 
     const userMsg = { id: `u-${Date.now()}`, role: 'user', text };
+    const nextHistory = [...messages, userMsg]
+      .filter((m) => m.id !== 'welcome' && m.text)
+      .slice(-10)
+      .map((m) => ({ role: m.role, text: m.text }));
+    const turnCount = messages.filter((m) => m.role === 'user').length + 1;
+    const lastWithProducts = [...messages].reverse().find((m) => Array.isArray(m.products) && m.products.length > 0);
+
     setMessages((prev) => [...prev, userMsg]);
     setSending(true);
 
@@ -179,6 +192,9 @@ export default function AssistantWidget() {
         body: {
           message: text,
           language,
+          turnCount,
+          history: nextHistory,
+          lastProducts: lastWithProducts?.products || [],
           cart: cart.map(({ id, title, brand, artNo, quantity }) => ({ id, title, brand, artNo, quantity })),
           wishlist: wishlistItems.map(({ id, title, brand, artNo }) => ({ id, title, brand, artNo })),
         },
@@ -193,6 +209,9 @@ export default function AssistantWidget() {
           products: data.products || [],
           exploreUrl: data.exploreUrl || '',
           exploreLabel: data.exploreLabel || '',
+          whatsappUrl: data.whatsappUrl || '',
+          whatsappLabel: data.whatsappLabel || '',
+          capped: Boolean(data.capped),
         },
       ]);
     } catch (err) {
@@ -258,25 +277,27 @@ export default function AssistantWidget() {
             </button>
           </header>
 
-          <div className="assistant-quick-row">
-            {QUICK_PROMPTS.map((chip) => (
-              <button
-                key={chip.id}
-                type="button"
-                className="assistant-quick-chip"
-                onClick={() => {
-                  if (chip.id === 'meeting') {
-                    setShowMeetingForm(true);
-                    setMeetingError('');
-                  } else {
-                    void sendMessage(t(chip.label));
-                  }
-                }}
-              >
-                {t(chip.label)}
-              </button>
-            ))}
-          </div>
+          {!isCapped && (
+            <div className="assistant-quick-row">
+              {QUICK_PROMPTS.map((chip) => (
+                <button
+                  key={chip.id}
+                  type="button"
+                  className="assistant-quick-chip"
+                  onClick={() => {
+                    if (chip.id === 'meeting') {
+                      setShowMeetingForm(true);
+                      setMeetingError('');
+                    } else {
+                      void sendMessage(language === 'hi' ? t(chip.label) : chip.query);
+                    }
+                  }}
+                >
+                  {t(chip.label)}
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="assistant-messages" ref={scrollRef} data-lenis-prevent>
             {messages.map((msg) => (
@@ -357,6 +378,20 @@ export default function AssistantWidget() {
                       onClick={closePanel}
                     >
                       {msg.exploreLabel || t('Explore more')} →
+                    </a>
+                  )}
+                  {msg.whatsappUrl && (
+                    <a
+                      href={msg.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="assistant-whatsapp-btn"
+                      onClick={() => trackEvent('whatsapp_click')}
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z" />
+                      </svg>
+                      <span>{msg.whatsappLabel || t('Continue on WhatsApp (+91 98779 95203)')}</span>
                     </a>
                   )}
                 </div>
@@ -443,34 +478,66 @@ export default function AssistantWidget() {
             )}
           </div>
 
-          <form
-            className="assistant-input-row"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void sendMessage();
-            }}
-          >
-            <input
-              ref={inputRef}
-              type="text"
-              className="assistant-input"
-              placeholder={t('Ask about products, bag, wishlist, or meetings…')}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              maxLength={500}
-            />
-            <button
-              type="submit"
-              className="assistant-send-btn"
-              disabled={sending || !input.trim()}
-              aria-label={t('Send')}
+          {isCapped ? (
+            <div className="assistant-capped-bar">
+              <a
+                href={fallbackWhatsAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="assistant-whatsapp-btn is-primary"
+                onClick={() => trackEvent('whatsapp_click')}
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z" />
+                </svg>
+                <span>{lastBotWhatsApp?.whatsappLabel || t('Continue on WhatsApp (+91 98779 95203)')}</span>
+              </a>
+              <button
+                type="button"
+                className="assistant-reset-btn"
+                onClick={() => {
+                  setMessages([WELCOME_MESSAGE]);
+                  setShowMeetingForm(false);
+                  try {
+                    sessionStorage.removeItem(CHAT_STORAGE_KEY);
+                  } catch {
+                    // Ignore storage errors
+                  }
+                }}
+              >
+                {t('New chat')}
+              </button>
+            </div>
+          ) : (
+            <form
+              className="assistant-input-row"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void sendMessage();
+              }}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <line x1="22" y1="2" x2="11" y2="13" />
-                <polygon points="22 2 15 22 11 13 2 9 22 2" />
-              </svg>
-            </button>
-          </form>
+              <input
+                ref={inputRef}
+                type="text"
+                className="assistant-input"
+                placeholder={t('Ask about products, bag, wishlist, or meetings…')}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                maxLength={500}
+              />
+              <button
+                type="submit"
+                className="assistant-send-btn"
+                disabled={sending || !input.trim()}
+                aria-label={t('Send')}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <line x1="22" y1="2" x2="11" y2="13" />
+                  <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                </svg>
+              </button>
+            </form>
+          )}
         </section>
       )}
 

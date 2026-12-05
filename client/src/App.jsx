@@ -17,6 +17,7 @@ import { trackEvent, trackPage } from './utils/visitAnalytics';
 import { useLanguage } from './i18n/LanguageProvider.js';
 import { fadePageChange, navigateTo, pageHistoryEvent } from './utils/pageNavigation.js';
 import { reportsRoute, staffDestination } from './utils/staffAccess.js';
+import { attachPageVerticalRubberBand } from './utils/rubberBand';
 
 // Code-split routes, below-the-fold sections, and interaction-only overlays
 const CataloguePage = lazy(() => import('./components/CataloguePage'));
@@ -211,7 +212,10 @@ function MainApp() {
     }
     rafId = requestAnimationFrame(raf);
 
+    const detachRubberBand = attachPageVerticalRubberBand();
+
     return () => {
+      detachRubberBand();
       cancelAnimationFrame(rafId);
       clearTimeout(initialTimer);
       window.removeEventListener('resize', handleResize);
@@ -452,6 +456,7 @@ function MainApp() {
 function WholesaleLanding({ page, isAbout = false }) {
   usePageMetadata({ page, isAbout });
   useEffect(() => { trackPage(page.contact ? 'contact' : 'wholesale_guide'); }, [page]);
+  useEffect(() => attachPageVerticalRubberBand(), []);
   const openCataloguePage = (query = '') => {
     const search = query.trim();
     if (search) trackEvent('catalogue_search');

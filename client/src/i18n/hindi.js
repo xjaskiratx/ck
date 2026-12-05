@@ -551,5 +551,12 @@ export default {
   "established in ludhiana": "लुधियाना में स्थापना",
   "trending partner brands": "प्रचलित सहयोगी व्यापार-चिह्न",
   "wholesale customers": "थोक ग्राहक",
-  "pan-india supply network": "पूरे भारत में आपूर्ति नेटवर्क"
+  "pan-india supply network": "पूरे भारत में आपूर्ति नेटवर्क",
+  "navigation menu": "मार्गदर्शन सूची",
+  "close navigation menu": "मार्गदर्शन सूची बंद करें",
+  "language": "भाषा",
+  "sign in": "प्रवेश करें",
+  "shipping & moq": "शिपिंग और MOQ",
+  "continue on whatsapp (+91 98779 95203)": "WhatsApp (+91 98779 95203) पर जारी रखें",
+  "new chat": "नई चैट"
 };
