@@ -138,7 +138,7 @@ export default function HeroStatsCounter() {
       <div className="hero-stats-grid">
         {STATS.map((stat, idx) => (
           <React.Fragment key={stat.id}>
-            <div className="hero-stat-cell">
+            <div className={`hero-stat-cell${stat.id === 'wholesalers' ? ' hero-stat-cell--featured' : ''}`}>
               <div className="hero-stat-num-row">
                 <span className="hero-stat-number">
                   {stat.hasComma

@@ -121,6 +121,7 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
   const { user, openAuthModal } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileClosing, setMobileClosing] = useState(false);
+  const [langSubmenuOpen, setLangSubmenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.matchMedia('(max-width: 900px)').matches : false));
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -164,6 +165,7 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
     if (!dialog) return;
     clearTimeout(drawerCloseTimerRef.current);
     setMobileClosing(false);
+    setLangSubmenuOpen(false);
     setIsSearchActive(false);
     if (drawerSheetRef.current) {
       drawerSheetRef.current.style.transform = '';
@@ -688,46 +690,72 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
                 <span aria-hidden="true">→</span>
               </a>
             )}
-          </nav>
-
-          <div className="mobile-top-drawer-tools">
             <button
               type="button"
-              className="mobile-drawer-tool-btn"
-              lang={language === 'en' ? 'hi' : 'en'}
-              aria-label={language === 'en' ? 'हिन्दी में देखें' : 'View in English'}
-              onClick={() => setLanguage(language === 'en' ? 'hi' : 'en')}
-            >
-              <span>{t("Language")}</span>
-              <strong>{language === 'en' ? 'हिन्दी' : 'English'}</strong>
-            </button>
-
-            <button
-              type="button"
-              className="mobile-drawer-tool-btn"
+              className="mobile-drawer-list-btn"
               onClick={() => {
                 closeMobileDrawer();
                 openAuthModal();
               }}
             >
-              <span>{user ? t("Account") : t("Account login")}</span>
-              <strong>{user ? user.name : t("Sign in")}</strong>
+              <span>{user ? `${t("Account")} (${user.name})` : t("Account login")}</span>
+              <span aria-hidden="true">→</span>
             </button>
-
             {canUseBuyerTools && (
               <button
                 type="button"
-                className="mobile-drawer-tool-btn"
+                className="mobile-drawer-list-btn"
                 onClick={() => {
                   closeMobileDrawer();
                   openCartDrawer();
                 }}
               >
-                <span>{t("Wishlist")}</span>
-                <strong>{wishlistCount}</strong>
+                <span>{t("Wishlist")}{wishlistCount > 0 ? ` (${wishlistCount})` : ''}</span>
+                <span aria-hidden="true">→</span>
               </button>
             )}
-          </div>
+            <div className="mobile-drawer-submenu-group">
+              <button
+                type="button"
+                className={`mobile-drawer-list-btn${langSubmenuOpen ? ' is-expanded' : ''}`}
+                aria-expanded={langSubmenuOpen}
+                onClick={() => setLangSubmenuOpen((prev) => !prev)}
+              >
+                <span>{t("Language")} ({language === 'en' ? 'English' : 'हिन्दी'})</span>
+                <span className="mobile-drawer-chevron" aria-hidden="true">{langSubmenuOpen ? '↓' : '→'}</span>
+              </button>
+              {langSubmenuOpen && (
+                <div className="mobile-drawer-submenu" role="group" aria-label={t("Language")}>
+                  <button
+                    type="button"
+                    className={`mobile-drawer-submenu-item${language === 'en' ? ' is-active' : ''}`}
+                    lang="en"
+                    aria-pressed={language === 'en'}
+                    onClick={() => {
+                      setLanguage('en');
+                      setLangSubmenuOpen(false);
+                    }}
+                  >
+                    <span>English</span>
+                    <span aria-hidden="true">{language === 'en' ? '✓' : '→'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`mobile-drawer-submenu-item${language === 'hi' ? ' is-active' : ''}`}
+                    lang="hi"
+                    aria-pressed={language === 'hi'}
+                    onClick={() => {
+                      setLanguage('hi');
+                      setLangSubmenuOpen(false);
+                    }}
+                  >
+                    <span>हिन्दी</span>
+                    <span aria-hidden="true">{language === 'hi' ? '✓' : '→'}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </nav>
 
           <div className="mobile-top-drawer-handle" aria-hidden="true">
             <span />

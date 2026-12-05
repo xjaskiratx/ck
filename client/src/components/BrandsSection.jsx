@@ -1,66 +1,58 @@
 import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { BRAND_CATEGORIES } from '../data/brands';
-import { createSpringRebound, prefersReducedMotion } from '../utils/rubberBand';
 
 const SPEED = 42; // px/sec - steady, readable speed
-const END_PAUSE_SECONDS = 1.4; // pause at each end (left start and right flush end)
+
+function wrapOffset(offset, loopWidth) {
+  if (!loopWidth || loopWidth <= 0) return 0;
+  return ((offset % loopWidth) + loopWidth) % loopWidth;
+}
 
 function BrandCategoryRow({ cat }) {
   const { t } = useLanguage();
   const viewportRef = useRef(null);
   const trackRef = useRef(null);
   const offsetRef = useRef(0);
-  const directionRef = useRef(1); // 1 = towards right end, -1 = towards left start
-  const pauseTimerRef = useRef(0);
   const lastTimeRef = useRef(null);
   const rafIdRef = useRef(null);
-  const maxScrollRef = useRef(0);
+  const loopWidthRef = useRef(0);
 
   const isHoveredRef = useRef(false);
   const isDraggingRef = useRef(false);
   const dragStartXRef = useRef(0);
   const dragStartOffsetRef = useRef(0);
-  const springRef = useRef(null);
 
   const [isDragging, setIsDragging] = useState(false);
 
-  const renderTrack = useCallback((baseOffset, stretchX = 0) => {
+  const renderTrack = useCallback((offset) => {
     if (!trackRef.current) return;
-    trackRef.current.style.transform = `translate3d(${(-baseOffset + stretchX).toFixed(2)}px, 0, 0)`;
+    trackRef.current.style.transform = `translate3d(-${offset.toFixed(2)}px, 0, 0)`;
   }, []);
 
-  useEffect(() => {
-    const spring = createSpringRebound((x) => {
-      renderTrack(offsetRef.current, x);
-    }, { stiffness: 250, damping: 22 });
-    springRef.current = spring;
-    return () => spring.destroy();
-  }, [renderTrack]);
-
-  const updateMaxScroll = useCallback(() => {
-    if (!trackRef.current || !viewportRef.current) return;
-    const maxScroll = Math.max(0, trackRef.current.scrollWidth - viewportRef.current.clientWidth);
-    maxScrollRef.current = maxScroll;
-    if (offsetRef.current > maxScroll) {
-      offsetRef.current = maxScroll;
-      if (trackRef.current) {
-        trackRef.current.style.transform = `translate3d(-${maxScroll}px, 0, 0)`;
-      }
+  const updateLoopWidth = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const secondSetStart = track.children[cat.brands.length];
+    const loopWidth = secondSetStart ? secondSetStart.offsetLeft : track.scrollWidth / 2;
+    loopWidthRef.current = Math.max(0, loopWidth);
+    if (loopWidthRef.current > 0) {
+      offsetRef.current = wrapOffset(offsetRef.current, loopWidthRef.current);
+      renderTrack(offsetRef.current);
     }
-  }, []);
+  }, [cat.brands.length, renderTrack]);
 
   useEffect(() => {
-    updateMaxScroll();
-    window.addEventListener('resize', updateMaxScroll);
-    const timer = setTimeout(updateMaxScroll, 350);
+    updateLoopWidth();
+    window.addEventListener('resize', updateLoopWidth);
+    const timer = setTimeout(updateLoopWidth, 350);
     return () => {
-      window.removeEventListener('resize', updateMaxScroll);
+      window.removeEventListener('resize', updateLoopWidth);
       clearTimeout(timer);
     };
-  }, [updateMaxScroll]);
+  }, [updateLoopWidth]);
 
-  // Pendulum auto-scroll: glides from left end to right flush end, pauses, then glides back
+  // Continuous infinite marquee auto-scroll
   useEffect(() => {
     const vp = viewportRef.current;
     if (!vp) return;
@@ -77,30 +69,12 @@ function BrandCategoryRow({ cat }) {
       const dt = Math.min((timestamp - lastTimeRef.current) / 1000, 0.1);
       lastTimeRef.current = timestamp;
 
-      if (!isDraggingRef.current && !isHoveredRef.current && trackRef.current && Math.abs(springRef.current?.getOffset() || 0) < 0.25) {
-        const maxScroll = maxScrollRef.current;
-
-        if (maxScroll > 0) {
-          if (pauseTimerRef.current > 0) {
-            pauseTimerRef.current -= dt;
-          } else {
-            let nextOffset = offsetRef.current + directionRef.current * SPEED * dt;
-
-            if (nextOffset >= maxScroll) {
-              nextOffset = maxScroll;
-              directionRef.current = -1; // reverse towards left
-              pauseTimerRef.current = END_PAUSE_SECONDS; // pause at right flush end
-            } else if (nextOffset <= 0) {
-              nextOffset = 0;
-              directionRef.current = 1; // reverse towards right
-              pauseTimerRef.current = END_PAUSE_SECONDS; // pause at left end
-            }
-
-            offsetRef.current = nextOffset;
-            renderTrack(nextOffset, 0);
-          }
-        } else {
-          renderTrack(0, 0);
+      if (!isDraggingRef.current && !isHoveredRef.current && trackRef.current) {
+        const loopWidth = loopWidthRef.current;
+        if (loopWidth > 0) {
+          const nextOffset = wrapOffset(offsetRef.current + SPEED * dt, loopWidth);
+          offsetRef.current = nextOffset;
+          renderTrack(nextOffset);
         }
       }
 
@@ -125,7 +99,7 @@ function BrandCategoryRow({ cat }) {
       ([entry]) => {
         isVisible = entry.isIntersecting;
         if (isVisible) {
-          updateMaxScroll();
+          updateLoopWidth();
           startLoop();
         } else {
           stopLoop();
@@ -146,9 +120,9 @@ function BrandCategoryRow({ cat }) {
       document.removeEventListener('visibilitychange', onVisChange);
       stopLoop();
     };
-  }, [updateMaxScroll]);
+  }, [renderTrack, updateLoopWidth]);
 
-  // Directional wheel listener:
+  // Directional wheel listener with infinite wrap
   useEffect(() => {
     const vp = viewportRef.current;
     if (!vp) return;
@@ -162,31 +136,12 @@ function BrandCategoryRow({ cat }) {
         e.preventDefault();
         e.stopPropagation();
         const multiplier = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
-        const maxScroll = maxScrollRef.current;
+        const loopWidth = loopWidthRef.current;
         const dx = rawDeltaX * multiplier;
-        if (maxScroll > 0) {
-          const candidate = offsetRef.current + dx;
-          const spring = springRef.current;
-          if (!prefersReducedMotion() && spring) {
-            if (candidate < 0) {
-              offsetRef.current = 0;
-              spring.stretchTo(-candidate, 68, 0.45);
-              spring.scheduleWheelRelease(110);
-              return;
-            }
-            if (candidate > maxScroll) {
-              offsetRef.current = maxScroll;
-              spring.stretchTo(maxScroll - candidate, 68, 0.45);
-              spring.scheduleWheelRelease(110);
-              return;
-            }
-            if (Math.abs(spring.getOffset()) > 0.25) {
-              spring.stretchTo(0, 68, 0.45);
-            }
-          }
-          const newOffset = Math.max(0, Math.min(maxScroll, candidate));
-          offsetRef.current = newOffset;
-          renderTrack(newOffset, 0);
+        if (loopWidth > 0) {
+          const nextOffset = wrapOffset(offsetRef.current + dx, loopWidth);
+          offsetRef.current = nextOffset;
+          renderTrack(nextOffset);
         }
       }
     };
@@ -197,13 +152,12 @@ function BrandCategoryRow({ cat }) {
     };
   }, [renderTrack]);
 
-  // Pointer drag events for holding and dragging with mouse or touch
+  // Pointer drag events with infinite wrap
   const handlePointerDown = (e) => {
     if (e.button !== undefined && e.button !== 0) return;
     isDraggingRef.current = true;
     dragStartXRef.current = e.clientX;
     dragStartOffsetRef.current = offsetRef.current;
-    springRef.current?.stopAnim();
     setIsDragging(true);
 
     try {
@@ -214,28 +168,11 @@ function BrandCategoryRow({ cat }) {
   const handlePointerMove = (e) => {
     if (!isDraggingRef.current) return;
     const deltaX = e.clientX - dragStartXRef.current;
-    const maxScroll = maxScrollRef.current;
-    if (maxScroll > 0) {
-      const candidate = dragStartOffsetRef.current - deltaX;
-      const spring = springRef.current;
-      if (!prefersReducedMotion() && spring) {
-        if (candidate < 0) {
-          offsetRef.current = 0;
-          spring.stretchTo(-candidate, 72, 0.45);
-          return;
-        }
-        if (candidate > maxScroll) {
-          offsetRef.current = maxScroll;
-          spring.stretchTo(maxScroll - candidate, 72, 0.45);
-          return;
-        }
-        if (Math.abs(spring.getOffset()) > 0.25) {
-          spring.stretchTo(0, 72, 0.45);
-        }
-      }
-      const newOffset = Math.max(0, Math.min(maxScroll, candidate));
-      offsetRef.current = newOffset;
-      renderTrack(newOffset, 0);
+    const loopWidth = loopWidthRef.current;
+    if (loopWidth > 0) {
+      const nextOffset = wrapOffset(dragStartOffsetRef.current - deltaX, loopWidth);
+      offsetRef.current = nextOffset;
+      renderTrack(nextOffset);
     }
   };
 
@@ -243,7 +180,6 @@ function BrandCategoryRow({ cat }) {
     if (!isDraggingRef.current) return;
     isDraggingRef.current = false;
     setIsDragging(false);
-    springRef.current?.release();
 
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
@@ -252,12 +188,12 @@ function BrandCategoryRow({ cat }) {
 
   return (
     <div className="brand-deal-row" id={`brands-${cat.id}`}>
-      {/* Static Category Heading on Flush Left */}
+      {/* Static Category Heading */}
       <div className="brand-deal-category-col">
-        <h3 className="brand-deal-category-name">{cat.title}</h3>
+        <h3 className="brand-deal-category-name">{t(cat.title)}</h3>
       </div>
 
-      {/* Draggable Pendulum Carousel Viewport */}
+      {/* Infinite Looping Brand Carousel Viewport */}
       <div
         className={`brand-deal-carousel-viewport ${isDragging ? 'is-dragging' : ''}`}
         ref={viewportRef}
@@ -295,13 +231,24 @@ function BrandCategoryRow({ cat }) {
               />
             </div>
           ))}
-          {/* "& many more..." card on the right flush end */}
-          <div
-            className="brand-deal-card brand-deal-more-card"
-            title={t("And many more wholesale brands")}
-          >
-            <span className="brand-deal-more-text">{t("& many more...")}</span>
-          </div>
+          {cat.brands.map((brand, bIdx) => (
+            <div
+              key={`${cat.id}-dup-${brand.name}-${bIdx}`}
+              className="brand-deal-card"
+              aria-hidden="true"
+            >
+              <img
+                src={brand.logo}
+                alt=""
+                className="brand-deal-logo"
+                width="140"
+                height="70"
+                loading="lazy"
+                decoding="async"
+                draggable="false"
+              />
+            </div>
+          ))}
         </div>
       </div>
     </div>
@@ -321,7 +268,7 @@ export default function BrandsSection() {
           </p>
         </div>
 
-        {/* 3 Pendulum Category Rows */}
+        {/* 3 Infinite Category Rows */}
         <div className="brands-deal-rows">
           {BRAND_CATEGORIES.map((cat) => (
             <BrandCategoryRow key={cat.id} cat={cat} />

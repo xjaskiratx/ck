@@ -1,0 +1,126 @@
+CHAMAN KNIT WEAR - HOW TO TURN ON REAL LIVE SMS OTP
+==================================================
+
+This guide explains, in simple everyday language, how to switch your website
+from "Test Mode" (where the 6-digit code shows on screen) to "Live SMS Mode"
+(where a real 6-digit code is sent by text message to your customer's phone).
+
+
+1. HOW IT WORKS RIGHT NOW (TEST MODE)
+-------------------------------------
+Right now, the website does not send real text messages because no SMS company
+is connected yet. When you test locally, the server creates a 6-digit code and
+shows it on screen with an "Auto-fill" button so you can test logging in
+without paying for SMS messages.
+
+In live production, customers should NEVER see the code on screen -- they must
+receive it on their mobile phone via SMS.
+
+
+2. WHAT YOU NEED BEFORE STARTING
+--------------------------------
+To send real OTP text messages in India, you need two things:
+
+  A. An SMS Provider Account
+     Examples: MSG91, Fast2SMS, Textlocal, Gupshup, or Twilio.
+     Think of this like buying bulk SMS credits from a mobile service.
+
+  B. DLT Registration (Required by Indian Telecom Rules / TRAI)
+     In India, every business that sends automated OTP SMS must register once
+     on a telecom DLT portal (such as Jio DLT, Airtel DLT, or Vilpower) using
+     your business PAN / GST details.
+     - You register your Business Name (Entity ID).
+     - You register a short 6-letter Sender ID (for example: CHMNKT).
+     - You register your OTP message wording (Template), such as:
+       "Your Chaman Knit Wear verification code is {#var#}. Valid for 10 mins."
+     Most SMS providers (like MSG91 or Fast2SMS) guide you through DLT approval
+     in 1-3 business days.
+
+
+3. HOW YOUR WEBSITE SENDS THE SMS
+---------------------------------
+Your website backend is already built to send OTPs! You do NOT need to rewrite
+the website code. Whenever a customer enters their 10-digit phone number and
+clicks "Send OTP":
+
+  1. Your website creates a secure 6-digit code.
+  2. Your website sends a message over the internet (called a "webhook") to
+     an address you provide (OTP_WEBHOOK_URL) with a secret password
+     (OTP_WEBHOOK_TOKEN).
+  3. That message contains:
+     - The customer's phone number (example: "+919877995203")
+     - The 6-digit code (example: "482910")
+  4. Your webhook forwards that phone number and code to your SMS provider,
+     which delivers the SMS to the customer's phone.
+
+Note: If you use a service like Zapier, Make.com, Pipedream, or a small cloud
+function (Vercel/Cloudflare Worker) connected to MSG91/Twilio, you simply paste
+that webhook's web address into your website settings.
+
+
+4. THE 4 SETTINGS YOU NEED TO UPDATE
+------------------------------------
+Open your hosting dashboard (for example: Vercel -> Project -> Settings ->
+Environment Variables) or your server's `.env` file, and set these 4 values:
+
+  1. OTP_WEBHOOK_URL
+     What it is: The web address (URL) that receives the phone number and code
+     and triggers the SMS.
+     Example: https://your-sms-bridge.example.com/send-otp
+
+  2. OTP_WEBHOOK_TOKEN
+     What it is: A secret password you create so only YOUR website is allowed
+     to trigger SMS messages through that webhook. Your website sends this
+     automatically in the request header ("Authorization: Bearer <token>").
+     Example: choose a long random password like "ck_live_9f8a7b6c5d4e3f2a1b"
+
+  3. OTP_ALLOW_TEST_CODE=false
+     What it is: Turns OFF showing the code on screen. Keep this "false" on
+     your live website!
+
+  4. OTP_ALLOW_LIVE_DEMO=false
+     What it is: Controls whether the special demo number (0000000000) is
+     allowed on the live site. Set this to "false" once you want only real
+     phone numbers to log in.
+
+Also make sure:
+  NODE_ENV=production
+
+
+5. STEP-BY-STEP CHECKLIST TO GO LIVE
+------------------------------------
+Step 1: Sign up with an Indian SMS provider (e.g., MSG91 or Fast2SMS) and
+        complete DLT registration + OTP template approval.
+
+Step 2: Set up your SMS webhook endpoint (using your SMS provider's flow,
+        Make/Zapier, or a small serverless function) that:
+        - Checks that the incoming "Authorization: Bearer <token>" matches your
+          OTP_WEBHOOK_TOKEN.
+        - Reads "phone" and "code" from the JSON body.
+        - Calls your SMS provider's API to send the approved DLT OTP template.
+
+Step 3: Paste OTP_WEBHOOK_URL and OTP_WEBHOOK_TOKEN into your hosting
+        Environment Variables (and set OTP_ALLOW_TEST_CODE=false).
+
+Step 4: Redeploy / restart your server so the new settings take effect.
+
+Step 5: Test with your own real 10-digit mobile number on the website:
+        - Enter your name and phone number -> Click "Send OTP".
+        - Confirm you receive the 6-digit SMS within a few seconds.
+        - Enter the 6 digits -> You should see the green checkmark and sign in.
+
+
+6. QUICK TROUBLESHOOTING
+------------------------
+- "SMS delivery is unavailable" error on website:
+  This means OTP_WEBHOOK_URL or OTP_WEBHOOK_TOKEN is empty or missing on the
+  server. Check your Environment Variables and redeploy.
+
+- "Could not deliver the code. Try again." error on website:
+  Your website reached the webhook, but the webhook failed or returned an
+  error (or took longer than 8 seconds). Check your SMS provider balance,
+  DLT template ID, and webhook logs.
+
+- "Wait 30 seconds before requesting another code":
+  This is normal protection so nobody can spam your SMS credits by clicking
+  "Send OTP" repeatedly.

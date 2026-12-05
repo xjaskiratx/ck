@@ -157,7 +157,12 @@ export default function AuthModal() {
         method: 'POST', body: { name, phone, code: cleanedOtp, ...signupTracking() },
       });
       setOtpStatus('verified');
-      completeLogin(verifiedUser);
+      const reducedMotion = typeof window !== 'undefined'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const timer = setTimeout(() => {
+        completeLogin(verifiedUser);
+      }, reducedMotion ? 180 : 950);
+      verifyTimersRef.current.push(timer);
     } catch (error) {
       setOtpStatus('idle');
       setFieldErrors((prev) => ({ ...prev, otp: error.message }));
