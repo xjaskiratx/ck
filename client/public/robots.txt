@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /staff/
+Disallow: /manage/
+Disallow: /admin/
+Sitemap: https://ck-final-demo.vercel.app/sitemap.xml

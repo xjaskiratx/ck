@@ -220,7 +220,7 @@ export function attachHorizontalWheelLock(el, { enableMouseDrag = false } = {}) 
  * smoothly on browsers that round `scrollLeft`, and suspends rAF when
  * off-screen, paused, or in a background tab.
  */
-export function attachAutoScroll(el, { speed = 0.012 } = {}) {
+export function attachAutoScroll(el, { speed = 0.022 } = {}) {
   if (!el || prefersReducedMotion()) return () => {};
 
   let paused = false;
@@ -228,7 +228,12 @@ export function attachAutoScroll(el, { speed = 0.012 } = {}) {
   let tabHidden = typeof document !== 'undefined' && document.hidden;
   let previousTime = performance.now();
   let scrollPos = el.scrollLeft;
+  let maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
   let frameId = null;
+
+  const measure = () => {
+    maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+  };
 
   const stopLoop = () => {
     if (frameId !== null) {
@@ -239,6 +244,8 @@ export function attachAutoScroll(el, { speed = 0.012 } = {}) {
 
   const startLoop = () => {
     if (frameId !== null || paused || !visible || tabHidden) return;
+    measure();
+    if (maxScroll <= 0) return;
     previousTime = performance.now();
     scrollPos = el.scrollLeft;
     frameId = requestAnimationFrame(tick);
@@ -248,6 +255,9 @@ export function attachAutoScroll(el, { speed = 0.012 } = {}) {
     paused = true;
     stopLoop();
   };
+  const pauseOnMouse = (e) => {
+    if (e.pointerType === 'mouse') pause();
+  };
   const resume = () => {
     paused = false;
     startLoop();
@@ -255,26 +265,30 @@ export function attachAutoScroll(el, { speed = 0.012 } = {}) {
 
   const tick = (now) => {
     frameId = null;
-    if (paused || !visible || tabHidden) return;
+    if (paused || !visible || tabHidden || maxScroll <= 0) return;
 
     const elapsed = Math.min(now - previousTime, 50);
     previousTime = now;
 
-    if (el.scrollWidth > el.clientWidth) {
-      const maxScroll = el.scrollWidth - el.clientWidth;
-      // Sync if the user scrolled manually (e.g. via wheel or touch)
-      if (Math.abs(el.scrollLeft - scrollPos) > 1.5) {
-        scrollPos = el.scrollLeft;
-      }
-      scrollPos += elapsed * speed;
-      if (scrollPos >= maxScroll) {
-        scrollPos = 0;
-      }
-      el.scrollLeft = scrollPos;
+    // Sync if the user scrolled manually (e.g. via wheel or touch)
+    const currentLeft = el.scrollLeft;
+    if (Math.abs(currentLeft - scrollPos) > 1.5) {
+      scrollPos = currentLeft;
     }
+    scrollPos += elapsed * speed;
+    if (scrollPos >= maxScroll) {
+      scrollPos = 0;
+    }
+    el.scrollLeft = scrollPos;
 
     frameId = requestAnimationFrame(tick);
   };
+
+  let resizeObserver = null;
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(el);
+  }
 
   const handleVisibility = () => {
     tabHidden = document.hidden;
@@ -297,10 +311,11 @@ export function attachAutoScroll(el, { speed = 0.012 } = {}) {
     startLoop();
   }
 
-  el.addEventListener('pointerenter', pause);
+  el.addEventListener('pointerenter', pauseOnMouse);
   el.addEventListener('pointerleave', resume);
   el.addEventListener('pointerdown', pause);
   el.addEventListener('pointerup', resume);
+  el.addEventListener('pointercancel', resume);
   el.addEventListener('focusin', pause);
   el.addEventListener('focusout', resume);
   document.addEventListener('visibilitychange', handleVisibility);
@@ -308,10 +323,12 @@ export function attachAutoScroll(el, { speed = 0.012 } = {}) {
   return () => {
     stopLoop();
     observer?.disconnect();
-    el.removeEventListener('pointerenter', pause);
+    resizeObserver?.disconnect();
+    el.removeEventListener('pointerenter', pauseOnMouse);
     el.removeEventListener('pointerleave', resume);
     el.removeEventListener('pointerdown', pause);
     el.removeEventListener('pointerup', resume);
+    el.removeEventListener('pointercancel', resume);
     el.removeEventListener('focusin', pause);
     el.removeEventListener('focusout', resume);
     document.removeEventListener('visibilitychange', handleVisibility);

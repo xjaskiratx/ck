@@ -1,6 +1,6 @@
 import { useLanguage } from '../i18n/LanguageProvider.js';
 import React from 'react';
-import { business } from '../data/seoPages';
+import { business } from '../data/siteConfig';
 
 export default function LocationSection() {
   const { t } = useLanguage();

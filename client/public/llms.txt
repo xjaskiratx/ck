@@ -1,0 +1,13 @@
+# Chaman Knit Wear
+
+> Chaman Knit Wear manufactures and supplies wholesale knitwear and winter wear for men, women and kids. Based in Ludhiana since 1985, we serve retailers and distributors across India.
+
+- Location: Near Daresi Ground, Police Station Division No. 4, Purana Bazar, Ludhiana, Punjab, India
+- Phone / WhatsApp: +91 98779 95203
+- Minimum wholesale order value: ₹75,000
+- Hours: Monday–Saturday 9:00 AM – 8:00 PM, Sunday 7:00 AM – 2:00 PM
+
+## Public Pages
+- [Home](https://ck-final-demo.vercel.app/): Chaman Knit Wear: knitwear manufacturer Ludhiana for men, women & kids.
+- [Wholesale Catalogue](https://ck-final-demo.vercel.app/catalogue): Browse wholesale sweaters, cardigans, hoodies, thermals and more.
+- [About Chaman Knit](https://ck-final-demo.vercel.app/about-chaman-knit): Established in 1985 in Ludhiana, Punjab.

@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../i18n/LanguageProvider.js';
 import { api } from '../utils/api';
-import { business } from '../data/seoPages';
+import { business } from '../data/siteConfig';
 import { trackEvent } from '../utils/visitAnalytics';
 
 const TIME_SLOTS = ['10:00 AM', '11:30 AM', '01:00 PM', '03:00 PM', '05:00 PM', '06:30 PM'];

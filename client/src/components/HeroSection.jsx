@@ -1,6 +1,6 @@
 import { useLanguage } from '../i18n/LanguageProvider.js';
 import React from 'react';
-import { homeDescription, homeHeading } from '../data/seoPages';
+import { homeDescription, homeHeading } from '../data/siteConfig';
 
 export default function HeroSection({ scrollToSection, scrollToCategory, openCataloguePage }) {
   const { t } = useLanguage();
@@ -18,7 +18,7 @@ export default function HeroSection({ scrollToSection, scrollToCategory, openCat
           className="hero-bg-img"
           width="1920"
           height="1071"
-          fetchPriority="high"
+          fetchpriority="high"
           decoding="sync"
         />
         <div className="hero-overlay-gradient" />

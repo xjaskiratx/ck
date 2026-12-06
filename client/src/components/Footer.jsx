@@ -139,15 +139,17 @@ export default function Footer({ scrollToSection, scrollToCategory }) {
           {/* Left: Business Name & Logo */}
           <div className="footer-bottom-left">
             <div className="footer-brand-lockup">
-              <img
-                src="/logo-mark.webp"
-                alt={t("Chaman Knit Logo")}
-                className="footer-logo-img"
-                width="36"
-                height="36"
-                loading="lazy"
-                decoding="async"
-              />
+              <div className="footer-logo-box">
+                <img
+                  src="/logo-mark.webp"
+                  alt={t("Chaman Knit Logo")}
+                  className="footer-logo-img"
+                  width="36"
+                  height="36"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
               <div className="footer-brand-meta">
                 <span className="footer-business-name">{t("Chaman Knitwear Ltd.")}</span>
                 <span className="footer-copyright">
