@@ -6,10 +6,8 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import Header from './components/Header';
 import HeroSection from './components/HeroSection';
 import HeroStatsCounter from './components/HeroStatsCounter';
-import HotDealsTrendingSection from './components/HotDealsTrendingSection';
 import IntroSection from './components/IntroSection';
 import BrandsSection from './components/BrandsSection';
-import CatalogueOverlay from './components/CatalogueOverlay';
 import SectionDotsTracker from './components/SectionDotsTracker';
 import { WHOLESALE_PATHS } from './data/siteConfig';
 import { usePageMetadata } from './utils/pageMetadata';
@@ -23,6 +21,8 @@ import { attachPageVerticalRubberBand } from './utils/rubberBand';
 const CataloguePage = lazy(() => import('./components/CataloguePage'));
 const WholesalePage = lazy(() => import('./components/WholesalePage'));
 const AboutPage = lazy(() => import('./components/AboutPage'));
+const HotDealsTrendingSection = lazy(() => import('./components/HotDealsTrendingSection'));
+const CatalogueOverlay = lazy(() => import('./components/CatalogueOverlay'));
 const GallerySection = lazy(() => import('./components/GallerySection'));
 const VideoTestimonialsSection = lazy(() => import('./components/VideoTestimonialsSection'));
 const LocationSection = lazy(() => import('./components/LocationSection'));
@@ -468,33 +468,41 @@ function MainApp() {
         <BrandsSection />
 
         {/* Section 3: Hot Deals and Trending Now (just before Men's catalogue) */}
-        <HotDealsTrendingSection />
+        <DeferredSection id="deals" minHeight={640}>
+          <Suspense fallback={null}>
+            <HotDealsTrendingSection />
+          </Suspense>
+        </DeferredSection>
 
         {/* Section 4: Category Showcases */}
-        <CatalogueOverlay />
+        <DeferredSection id="catalogue" minHeight={900}>
+          <Suspense fallback={null}>
+            <CatalogueOverlay />
+          </Suspense>
+        </DeferredSection>
 
         {/* Below-The-Fold Sections (deferred until near viewport) */}
-        <DeferredSection id="gallery" minHeight={520} forceLoad={overlaysReady}>
+        <DeferredSection id="gallery" minHeight={520}>
           <Suspense fallback={null}>
             <GallerySection />
           </Suspense>
         </DeferredSection>
-        <DeferredSection id="testimonials" minHeight={480} forceLoad={overlaysReady}>
+        <DeferredSection id="testimonials" minHeight={480}>
           <Suspense fallback={null}>
             <VideoTestimonialsSection />
           </Suspense>
         </DeferredSection>
-        <DeferredSection id="location" minHeight={420} forceLoad={overlaysReady}>
+        <DeferredSection id="location" minHeight={420}>
           <Suspense fallback={null}>
             <LocationSection />
           </Suspense>
         </DeferredSection>
-        <DeferredSection id="faqs" minHeight={420} forceLoad={overlaysReady}>
+        <DeferredSection id="faqs" minHeight={420}>
           <Suspense fallback={null}>
             <FaqSection />
           </Suspense>
         </DeferredSection>
-        <DeferredSection id="footer-anchor" minHeight={260} forceLoad={overlaysReady}>
+        <DeferredSection id="footer-anchor" minHeight={260}>
           <Suspense fallback={null}>
             <Footer
               scrollToSection={scrollToSection}
