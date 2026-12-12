@@ -93,6 +93,7 @@ export async function getSuggestions(req, res) {
 
 let facetsCache = null;
 let facetsCacheExpiresAt = 0;
+let facetsInFlight = null;
 
 export function invalidateFacetsCache() {
   facetsCache = null;
@@ -102,26 +103,33 @@ export function invalidateFacetsCache() {
 export async function getFacets(req, res) {
   const now = Date.now();
   if (facetsCache && now < facetsCacheExpiresAt) {
-    return res.json(facetsCache);
+    return res.set('Cache-Control', 'private, max-age=60').json(facetsCache);
   }
-  const fields = ['category', 'brand', 'season', 'categoryName'];
-  const [values, groups] = await Promise.all([
-    Promise.all(fields.map((field) => Product.distinct(field))),
-    Product.aggregate([{
-      $group: {
-        _id: '$category',
-        subcategories: { $addToSet: catalogueSubcategory },
-        weather: { $addToSet: catalogueWeather },
-      },
-    }]),
-  ]);
-  facetsCache = {
-    ...Object.fromEntries(fields.map((field, index) => [field, values[index].filter(Boolean).sort()])),
-    subcategories: Object.fromEntries(groups.map((group) => [group._id, group.subcategories.filter(Boolean).sort()])),
-    weather: [...new Set(groups.flatMap((group) => group.weather).filter(Boolean))].sort(),
-  };
-  facetsCacheExpiresAt = now + 60_000;
-  res.json(facetsCache);
+  if (!facetsInFlight) {
+    const fields = ['category', 'brand', 'season', 'categoryName'];
+    facetsInFlight = Promise.all([
+      Promise.all(fields.map((field) => Product.distinct(field))),
+      Product.aggregate([{
+        $group: {
+          _id: '$category',
+          subcategories: { $addToSet: catalogueSubcategory },
+          weather: { $addToSet: catalogueWeather },
+        },
+      }]),
+    ]).then(([values, groups]) => {
+      facetsCache = {
+        ...Object.fromEntries(fields.map((field, index) => [field, values[index].filter(Boolean).sort()])),
+        subcategories: Object.fromEntries(groups.map((group) => [group._id, group.subcategories.filter(Boolean).sort()])),
+        weather: [...new Set(groups.flatMap((group) => group.weather).filter(Boolean))].sort(),
+      };
+      facetsCacheExpiresAt = Date.now() + 60_000;
+      return facetsCache;
+    }).finally(() => {
+      facetsInFlight = null;
+    });
+  }
+  const result = await facetsInFlight;
+  res.set('Cache-Control', 'private, max-age=60').json(result);
 }
 
 export async function getProductById(req, res) {
@@ -145,10 +153,17 @@ export async function resolveProductPath(req, res) {
   const exact = await Product.findOne({ url: `/${brand}/${category}/${article}` }).select('-__v').lean();
   if (exact) return res.json(exact);
   const id = article.match(/-(ck-\d+)$/)?.[1];
-  const candidates = await Product.find(id ? { id } : { category }).sort('id').select('-__v').lean();
-  const match = candidates.find((product) => id || (
+  if (id) {
+    const byId = await Product.findOne({ id }).select('-__v').lean();
+    if (!byId) throw new HttpError(404, 'Product not found.');
+    return res.json(byId);
+  }
+  const candidates = await Product.find({ category }).sort('id').select('id brand artNo productId -_id').lean();
+  const match = candidates.find((product) =>
     slug(product.brand) === brand && slug(product.artNo || product.productId || product.id) === article
-  ));
+  );
   if (!match) throw new HttpError(404, 'Product not found.');
-  res.json(match);
+  const product = await Product.findOne({ id: match.id }).select('-__v').lean();
+  if (!product) throw new HttpError(404, 'Product not found.');
+  res.json(product);
 }

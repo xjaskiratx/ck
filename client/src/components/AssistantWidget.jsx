@@ -3,10 +3,13 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../i18n/LanguageProvider.js';
 import { api } from '../utils/api';
-import { business } from '../data/seoPages';
+import { business } from '../data/siteConfig';
 import { trackEvent } from '../utils/visitAnalytics';
 
 const TIME_SLOTS = ['10:00 AM', '11:30 AM', '01:00 PM', '03:00 PM', '05:00 PM', '06:30 PM'];
+
+// Chat buttons may only open pages on this site ("/catalogue?…"), never another site or "//host".
+const isSiteLink = (href) => typeof href === 'string' && href.startsWith('/') && !href.startsWith('//');
 const CHAT_STORAGE_KEY = 'ck_assistant_chat';
 const WELCOME_MESSAGE = {
   id: 'welcome',
@@ -387,16 +390,16 @@ export default function AssistantWidget() {
                       })}
                     </div>
                   )}
-                  {msg.links?.length > 0 && (
+                  {Array.isArray(msg.links) && msg.links.some((link) => isSiteLink(link?.href)) && (
                     <div className="assistant-link-row">
-                      {msg.links.map((link) => (
+                      {msg.links.filter((link) => isSiteLink(link?.href)).map((link) => (
                         <a key={`${link.href}|${link.label}`} href={link.href} className="assistant-link-chip" onClick={closePanel}>
                           {link.label} →
                         </a>
                       ))}
                     </div>
                   )}
-                  {msg.exploreUrl && (
+                  {isSiteLink(msg.exploreUrl) && (
                     <a
                       href={msg.exploreUrl}
                       className="assistant-explore-btn"
@@ -405,7 +408,7 @@ export default function AssistantWidget() {
                       {msg.exploreLabel || t('Explore more')} →
                     </a>
                   )}
-                  {msg.whatsappUrl && (
+                  {typeof msg.whatsappUrl === 'string' && msg.whatsappUrl.startsWith('https://wa.me/') && (
                     <a
                       href={msg.whatsappUrl}
                       target="_blank"

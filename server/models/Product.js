@@ -21,12 +21,18 @@ const schema = new mongoose.Schema({
   categoryId: { type: mongoose.Schema.Types.ObjectId, ref: 'CatalogueCategory', select: false },
 }, { id: false, timestamps: true });
 
+schema.index({ category: 1, id: 1 });
+schema.index({ brand: 1, id: 1 });
 schema.index({ category: 1, brand: 1, id: 1 });
 schema.index({ categoryName: 1, id: 1 });
 schema.index({ season: 1, id: 1 });
-schema.index({ homepageRank: 1 }, { sparse: true });
-schema.index({ trendingRank: 1 }, { sparse: true });
-schema.index({ hotDealRank: 1 }, { sparse: true });
+schema.index({ homepageRank: 1, id: 1 }, { sparse: true });
+schema.index({ trendingRank: 1, id: 1 }, { sparse: true });
+schema.index({ hotDealRank: 1, id: 1 }, { sparse: true });
+schema.index({ vendorId: 1, _id: -1 }, { sparse: true });
+schema.index({ vendorId: 1, categoryId: 1, _id: -1 }, { sparse: true });
+schema.index({ brandId: 1 }, { sparse: true });
+schema.index({ categoryId: 1 }, { sparse: true });
 schema.index({ productId: 1 }, { sparse: true });
 schema.index({ artNo: 1 }, { sparse: true });
 

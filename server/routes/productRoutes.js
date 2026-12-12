@@ -9,6 +9,7 @@ const previewCollections = new Set(['homepage', 'trending', 'hot-deals']);
 router.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); }, loadSession);
 router.get('/', (req, res, next) => {
   if (previewCollections.has(req.query.collection)) {
+    res.set('Vary', 'Cookie');
     if (!req.user) res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     return next();
   }

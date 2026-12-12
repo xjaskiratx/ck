@@ -326,7 +326,7 @@ test('seeded catalogue, OTP sessions, saved items and inquiries', async (t) => {
   const adminPhone = `7${phone.slice(1)}`;
   await User.create({ phone: `+91${adminPhone}`, role: 'admin', name: 'QA Admin', verifiedAt: new Date() });
   const admin = await signIn(adminPhone, 'admin');
-  assert.equal((await request(reportsPath, 'GET', undefined, admin)).status, 403);
+  assert.equal((await request(reportsPath, 'GET', undefined, admin)).status, 200);
   const adminSearch = await (await request(`${queuePath}?q=${newest.reference}`, 'GET', undefined, admin)).json();
   assert.deepEqual(adminSearch.items.map(({ _id }) => _id), [newest.inquiryId]);
   assert.equal((await request(staffInquiry, 'PATCH', { revision: 0, status: 'quoted' }, admin)).status, 409);

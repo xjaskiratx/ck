@@ -34,7 +34,9 @@ export default function HeroStatsCounter() {
       if (!startTimestamp) startTimestamp = timestamp;
       const progress = Math.min((timestamp - startTimestamp) / DURATION, 1);
       const eased = easeOutCubic(progress);
-      setCounts(Object.fromEntries(STATS.map((stat) => [stat.id, Math.round(eased * stat.value)])));
+      const next = Object.fromEntries(STATS.map((stat) => [stat.id, Math.round(eased * stat.value)]));
+      // Keep the same object when no number moved this frame, so React skips the re-render.
+      setCounts((prev) => (STATS.every((stat) => prev[stat.id] === next[stat.id]) ? prev : next));
       if (progress < 1) rafId = requestAnimationFrame(step);
     };
 

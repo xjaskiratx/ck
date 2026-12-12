@@ -27,12 +27,13 @@ export function rateLimit(max, windowMs) {
   const counts = new Map();
   return (req, res, next) => {
     const now = Date.now();
-    if (now >= resetAt) {
+    if (now >= resetAt || counts.size >= 10000) {
       counts.clear();
       resetAt = now + windowMs;
     }
-    const count = (counts.get(req.ip) || 0) + 1;
-    counts.set(req.ip, count);
+    const key = req.ip || 'unknown';
+    const count = (counts.get(key) || 0) + 1;
+    counts.set(key, count);
     if (count > max) {
       res.set('Retry-After', String(Math.ceil((resetAt - now) / 1000)));
       return next(new HttpError(429, 'Too many requests. Try again shortly.'));

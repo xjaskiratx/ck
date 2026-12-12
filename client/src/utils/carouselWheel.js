@@ -213,3 +213,124 @@ export function attachHorizontalWheelLock(el, { enableMouseDrag = false } = {}) 
     spring.destroy();
   };
 }
+
+/**
+ * Attaches a gentle, continuous auto-scroll loop to a horizontal carousel.
+ * Accumulates fractional pixel deltas so sub-pixel speeds still advance
+ * smoothly on browsers that round `scrollLeft`, and suspends rAF when
+ * off-screen, paused, or in a background tab.
+ */
+export function attachAutoScroll(el, { speed = 0.022 } = {}) {
+  if (!el || prefersReducedMotion()) return () => {};
+
+  let paused = false;
+  let visible = typeof IntersectionObserver === 'undefined';
+  let tabHidden = typeof document !== 'undefined' && document.hidden;
+  let previousTime = performance.now();
+  let scrollPos = el.scrollLeft;
+  let maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+  let frameId = null;
+
+  const measure = () => {
+    maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+  };
+
+  const stopLoop = () => {
+    if (frameId !== null) {
+      cancelAnimationFrame(frameId);
+      frameId = null;
+    }
+  };
+
+  const startLoop = () => {
+    if (frameId !== null || paused || !visible || tabHidden) return;
+    measure();
+    if (maxScroll <= 0) return;
+    previousTime = performance.now();
+    scrollPos = el.scrollLeft;
+    frameId = requestAnimationFrame(tick);
+  };
+
+  const pause = () => {
+    paused = true;
+    stopLoop();
+  };
+  const pauseOnMouse = (e) => {
+    if (e.pointerType === 'mouse') pause();
+  };
+  const resume = () => {
+    paused = false;
+    startLoop();
+  };
+
+  const tick = (now) => {
+    frameId = null;
+    if (paused || !visible || tabHidden || maxScroll <= 0) return;
+
+    const elapsed = Math.min(now - previousTime, 50);
+    previousTime = now;
+
+    // Sync if the user scrolled manually (e.g. via wheel or touch)
+    const currentLeft = el.scrollLeft;
+    if (Math.abs(currentLeft - scrollPos) > 1.5) {
+      scrollPos = currentLeft;
+    }
+    scrollPos += elapsed * speed;
+    if (scrollPos >= maxScroll) {
+      scrollPos = 0;
+    }
+    el.scrollLeft = scrollPos;
+
+    frameId = requestAnimationFrame(tick);
+  };
+
+  let resizeObserver = null;
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(el);
+  }
+
+  const handleVisibility = () => {
+    tabHidden = document.hidden;
+    if (tabHidden) stopLoop();
+    else startLoop();
+  };
+
+  let observer = null;
+  if (typeof IntersectionObserver !== 'undefined') {
+    observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = Boolean(entry?.isIntersecting);
+        if (visible) startLoop();
+        else stopLoop();
+      },
+      { rootMargin: '120px 0px', threshold: 0 }
+    );
+    observer.observe(el);
+  } else {
+    startLoop();
+  }
+
+  el.addEventListener('pointerenter', pauseOnMouse);
+  el.addEventListener('pointerleave', resume);
+  el.addEventListener('pointerdown', pause);
+  el.addEventListener('pointerup', resume);
+  el.addEventListener('pointercancel', resume);
+  el.addEventListener('focusin', pause);
+  el.addEventListener('focusout', resume);
+  document.addEventListener('visibilitychange', handleVisibility);
+
+  return () => {
+    stopLoop();
+    observer?.disconnect();
+    resizeObserver?.disconnect();
+    el.removeEventListener('pointerenter', pauseOnMouse);
+    el.removeEventListener('pointerleave', resume);
+    el.removeEventListener('pointerdown', pause);
+    el.removeEventListener('pointerup', resume);
+    el.removeEventListener('pointercancel', resume);
+    el.removeEventListener('focusin', pause);
+    el.removeEventListener('focusout', resume);
+    document.removeEventListener('visibilitychange', handleVisibility);
+  };
+}

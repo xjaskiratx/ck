@@ -8,8 +8,15 @@ import WholesalePage, { WholesaleLinks } from '../src/components/WholesalePage.j
 import AboutPage from '../src/components/AboutPage.js';
 import {
   aboutPageSchema, answeredFaqs, breadcrumbSchema, business, businessSchema, cataloguePage, faqSchema, homeDescription,
-  homeHeading, homeHeadingStruck, homePage, siteOrigin, websiteSchema, wholesalePages,
+  homeHeading, homeHeadingStruck, homePage, siteOrigin, websiteSchema, wholesalePages, WHOLESALE_PATHS,
 } from '../src/data/seoPages.js';
+
+// App.jsx routes landing pages by WHOLESALE_PATHS (siteConfig.js) before it loads seoPages.js, so a page
+// missing from that list would never show. Stop the build instead of shipping that.
+const landingPaths = Object.keys(wholesalePages);
+if (landingPaths.length !== WHOLESALE_PATHS.size || landingPaths.some((path) => !WHOLESALE_PATHS.has(path))) {
+  throw new Error(`WHOLESALE_PATHS in src/data/siteConfig.js must list exactly: ${landingPaths.join(', ')}`);
+}
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const output = join(root, 'dist');

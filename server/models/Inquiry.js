@@ -47,5 +47,7 @@ const inquirySchema = new mongoose.Schema(
 inquirySchema.index({ submissionKey: 1 }, { unique: true, sparse: true });
 inquirySchema.index({ user: 1, _id: -1 });
 inquirySchema.index({ status: 1, _id: -1 });
+inquirySchema.index({ createdAt: -1 });
+inquirySchema.index({ user: 1, createdAt: -1 });
 
 export default mongoose.model('Inquiry', inquirySchema);

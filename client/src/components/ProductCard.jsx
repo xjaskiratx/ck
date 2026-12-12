@@ -123,6 +123,7 @@ function ProductCard({
             height="380"
             loading="lazy"
             decoding="async"
+            fetchpriority="low"
             draggable="false"
             onError={(e) => {
               e.currentTarget.onerror = null;

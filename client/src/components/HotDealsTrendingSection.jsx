@@ -1,7 +1,7 @@
 import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useRef, useEffect } from 'react';
 import { useCatalogueCollection } from '../data/useCatalogueCollection';
-import { attachHorizontalWheelLock } from '../utils/carouselWheel';
+import { attachAutoScroll, attachHorizontalWheelLock } from '../utils/carouselWheel';
 import ProductCard from './ProductCard';
 
 
@@ -13,6 +13,12 @@ function DealsCarouselRow({ title, items }) {
     if (!grid) return;
     return attachHorizontalWheelLock(grid, { enableMouseDrag: true });
   }, []);
+
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return undefined;
+    return attachAutoScroll(grid);
+  }, [items.length]);
 
   return (
     <div className="deals-row-wrapper">

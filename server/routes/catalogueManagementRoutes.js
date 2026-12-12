@@ -4,6 +4,7 @@ import Product from '../models/Product.js';
 import { User } from '../models/Account.js';
 import { Vendor, Brand, CatalogueCategory, CATALOGUE_AUDIENCES } from '../models/CatalogueOwnership.js';
 import { asyncRoute, HttpError, requiredText } from '../middleware/http.js';
+import { invalidateFacetsCache } from '../controllers/productController.js';
 import { loadSession, requireRoles } from './accountRoutes.js';
 
 const router = express.Router();
@@ -72,8 +73,18 @@ router.post('/vendors', adminOnly, asyncRoute(async (req, res) => {
 }));
 router.patch('/vendors/:id', adminOnly, metadataPatch(Vendor, () => ({}), 'Vendor'));
 router.delete('/vendors/:id', adminOnly, asyncRoute(async (req, res) => {
-  const deleted = await Vendor.findOneAndDelete({ _id: objectId(req.params.id, 'Vendor') }).lean();
+  const vendorId = objectId(req.params.id, 'Vendor');
+  const [hasBrands, hasCategories, hasProducts] = await Promise.all([
+    Brand.exists({ vendorId }),
+    CatalogueCategory.exists({ vendorId }),
+    Product.exists({ vendorId }),
+  ]);
+  if (hasBrands || hasCategories || hasProducts) {
+    throw new HttpError(409, 'Remove this vendor’s brands, categories, and products before deleting the vendor.');
+  }
+  const deleted = await Vendor.findOneAndDelete({ _id: vendorId }).lean();
   if (!deleted) throw new HttpError(404, 'Vendor not found.');
+  await User.updateMany({ vendorId: deleted._id }, { $unset: { vendorId: 1 } });
   res.status(204).end();
 }));
 router.put('/vendors/:id/account', adminOnly, asyncRoute(async (req, res) => {
@@ -94,7 +105,15 @@ router.post('/brands', asyncRoute(async (req, res) => {
 }));
 router.patch('/brands/:id', metadataPatch(Brand, owned, 'Brand'));
 router.delete('/brands/:id', adminOnly, asyncRoute(async (req, res) => {
-  const deleted = await Brand.findOneAndDelete({ _id: objectId(req.params.id, 'Brand') }).lean();
+  const brandId = objectId(req.params.id, 'Brand');
+  const [hasCategories, hasProducts] = await Promise.all([
+    CatalogueCategory.exists({ brandId }),
+    Product.exists({ brandId }),
+  ]);
+  if (hasCategories || hasProducts) {
+    throw new HttpError(409, 'Remove this brand’s categories and products before deleting the brand.');
+  }
+  const deleted = await Brand.findOneAndDelete({ _id: brandId }).lean();
   if (!deleted) throw new HttpError(404, 'Brand not found.');
   res.status(204).end();
 }));
@@ -122,7 +141,15 @@ router.post('/categories', asyncRoute(async (req, res) => {
 }));
 router.patch('/categories/:id', metadataPatch(CatalogueCategory, owned, 'Category'));
 router.delete('/categories/:id', adminOnly, asyncRoute(async (req, res) => {
-  const deleted = await CatalogueCategory.findOneAndDelete({ _id: objectId(req.params.id, 'Category') }).lean();
+  const categoryId = objectId(req.params.id, 'Category');
+  const [hasChildren, hasProducts] = await Promise.all([
+    CatalogueCategory.exists({ parentId: categoryId }),
+    Product.exists({ categoryId }),
+  ]);
+  if (hasChildren || hasProducts) {
+    throw new HttpError(409, 'Remove subcategories and products from this category before deleting it.');
+  }
+  const deleted = await CatalogueCategory.findOneAndDelete({ _id: categoryId }).lean();
   if (!deleted) throw new HttpError(404, 'Category not found.');
   res.status(204).end();
 }));
@@ -133,12 +160,25 @@ const textLimits = {
   priceLabel: 120, remarks: 1000, gender: 40,
 };
 
+function assertSafeImageUrl(value, label) {
+  if (!value) return '';
+  if (value.startsWith('/') && !value.startsWith('//')) return value;
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return value;
+  } catch {
+    // Fall through to error
+  }
+  throw new HttpError(400, `${label} must be an http(s) URL or root-relative path.`);
+}
+
 function productData(req) {
   const body = req.body || {};
   const data = {};
   for (const [field, limit] of Object.entries(textLimits)) {
     if (body[field] === undefined) continue;
-    data[field] = field === 'title' ? requiredText(body[field], field, limit) : optionalText(body[field], field, limit);
+    const val = field === 'title' ? requiredText(body[field], field, limit) : optionalText(body[field], field, limit);
+    data[field] = field === 'img' ? assertSafeImageUrl(val, 'Image URL') : val;
   }
   if (req.user.role === 'admin') {
     for (const field of ['brand', 'category', 'categoryName', 'rawCategory']) {
@@ -160,7 +200,10 @@ function productData(req) {
   for (const field of ['sizes', 'images', 'colours']) {
     if (body[field] === undefined) continue;
     if (!Array.isArray(body[field]) || body[field].length > 30) throw new HttpError(400, `Invalid ${field}.`);
-    data[field] = body[field].map((value) => requiredText(value, field, field === 'images' ? 1000 : 80));
+    data[field] = body[field].map((value) => {
+      const text = requiredText(value, field, field === 'images' ? 1000 : 80);
+      return field === 'images' ? assertSafeImageUrl(text, 'Image URL') : text;
+    });
   }
   if (body.priceTiers !== undefined) {
     if (!Array.isArray(body.priceTiers) || body.priceTiers.length > 10) throw new HttpError(400, 'Invalid priceTiers.');
@@ -205,7 +248,9 @@ router.post('/products', asyncRoute(async (req, res) => {
   const placement = await productPlacement(req, req.body?.categoryId);
   const id = `ck-${new mongoose.Types.ObjectId()}`;
   const url = `/${slug(placement.brand)}/${placement.category}/${id}`;
-  res.status(201).json(await Product.create({ ...data, ...placement, id, url }));
+  const created = await Product.create({ ...data, ...placement, id, url });
+  invalidateFacetsCache();
+  res.status(201).json(created);
 }));
 
 router.patch('/products/:id', asyncRoute(async (req, res) => {
@@ -217,12 +262,14 @@ router.patch('/products/:id', asyncRoute(async (req, res) => {
     { ...owned(req), id }, { $set: data }, { new: true, runValidators: true }
   ).select(ownProductFields).lean();
   if (!product) throw new HttpError(404, 'Product not found.');
+  invalidateFacetsCache();
   res.json(product);
 }));
 router.delete('/products/:id', adminOnly, asyncRoute(async (req, res) => {
   const id = requiredText(req.params.id, 'Product ID', 120);
   const deleted = await Product.findOneAndDelete({ id }).lean();
   if (!deleted) throw new HttpError(404, 'Product not found.');
+  invalidateFacetsCache();
   res.status(204).end();
 }));
 

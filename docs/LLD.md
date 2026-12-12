@@ -118,7 +118,8 @@ Below-the-fold sections, pages and modals load lazily with `React.lazy`.
 
 | File | Contents |
 |---|---|
-| `seoPages.js` | **Main content source**: business details, hero text (`homeHeadingStruck`, `homeHeading`, `homeDescription`), page titles and descriptions, FAQs, wholesale landing pages. |
+| `siteConfig.js` | **Small site facts used on every page** (from Jaskirat's 6-Dec split, content updated 12-Dec): `business`, `siteOrigin` (default `https://chamanknit.com`), hero text (`homeHeadingStruck`, `homeHeading`, `homeDescription`), `homePage`/`cataloguePage` titles, and `WHOLESALE_PATHS` (must equal the `wholesalePages` keys; `build-seo.js` stops the build otherwise). Kept small so the main bundle need not load `seoPages.js`. |
+| `seoPages.js` | Long copy: wholesale landing pages, About content, FAQs, JSON-LD schema builders. Re-exports everything from `siteConfig.js`. Loaded lazily by `App.jsx` (landing pages) and `pageMetadata.js`. |
 | `homeCategories.js` | Category tiles: men 5, women 15, kids 27. Covers come from `public/category_covers` (400px copies) or the old site's `_th.webp`. |
 | `brands.js` | Brand logo file lists (shown as `.webp`). |
 | `testimonialMedia.js` | Testimonials. Covers come from `public/testimonial_covers` (400px copies). |
@@ -131,7 +132,8 @@ Below-the-fold sections, pages and modals load lazily with `React.lazy`.
 - `productUrl.js`: product paths.
 - `pageMetadata.js`: titles and meta tags.
 - `visitAnalytics.js`: page and conversion events.
-- `carouselWheel.js`: horizontal wheel and drag for carousels.
+- `carouselWheel.js`: horizontal wheel and drag for carousels, plus `attachAutoScroll(el, { speed })` (Jaskirat): slow auto-drift that keeps a sub-pixel position and pauses off-screen, on a hidden tab, on touch/hover/focus and for reduced motion. Category tiles use speed 0.012.
+- **Deferred home sections** (`App.jsx`, `DeferredSection`): Trending, categories, gallery, testimonials, location, FAQ and footer render when the visitor comes within 500px; until then an empty `<section id=… data-deferred-placeholder>` holds the place. Jumping to a section (hero buttons, header links, `/#id` links) sets `loadAllSections`, waits in `whenSectionsSettled` until no placeholder is left and the page height is steady, then scrolls. Cart, login, interest form and chat mount after the page is idle (~1.2 s) or at once when opened.
 - `rubberBand.js`: edge bounce.
 - `scrollReveal.js`: animations.
 - `staffAccess.js`, `inquirySubmission.js`.
@@ -423,7 +425,13 @@ systemctl reload caddy                   # after editing the Caddyfile (validate
 ---
 
 ## 5. Testing and checks
-- **Server:** `node --test` in `server/`. It needs `CK_TEST_MONGO_URI` pointing at an isolated, seeded database; otherwise it is skipped.
+- **Server:** `node --test` in `server/`. The big test needs `CK_TEST_MONGO_URI` pointing at an isolated, seeded database; otherwise it is skipped. A fresh local one (used for the 12-Dec merge):
+
+  ```bash
+  MONGO_URI=mongodb://127.0.0.1:27017/ck_merge_test node scripts/seedCatalogue.js
+  MONGO_URI=mongodb://127.0.0.1:27017/ck_merge_test node scripts/seedMerchandising.js   # homepage/trending ranks
+  CK_TEST_MONGO_URI=mongodb://127.0.0.1:27017/ck_merge_test npm test
+  ```
 - **Phone layout:** check 360px and 390px in English and Hindi.
 - **Touch scrolling:** use real touch events (puppeteer CDP `Input.dispatchTouchEvent`). `Input.synthesizeScrollGesture` does not scroll in headless Chrome.
 - **Speed:** Lighthouse mobile. While DNS caches are stale, force the right IP:

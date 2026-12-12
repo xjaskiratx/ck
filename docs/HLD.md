@@ -234,17 +234,24 @@ Security:
 - Page caching (12-Dec): pages (HTML) are now sent with `Cache-Control: no-cache`, so phones check for a new version on every visit (a tiny "not changed" reply if nothing changed) and a deploy shows at once. Photos still keep for 30 days and `/assets` files for a year.
 - The chat answers in the **customer's own language**: Hinglish if they write Hinglish ("saree hai"), Hindi script if they write Hindi, English if English. A message with no clue keeps their earlier language. Items we don't stock get a clear "not in our catalogue" answer with Gents/Ladies/Kids buttons.
 
+**Merge with Jaskirat's work (12-Dec)**
+- Jaskirat Singh pushed 7 commits to GitHub `main` after 5-Dec while the December work was done on the live server. Both are now merged on branch `live-site-dec-2026` (not yet deployed or on `main`).
+- Kept from Jaskirat: security hardening (timing-safe code check, safer chat links, prompt-injection fencing, request-size caps, security headers, demo staff/admin numbers closed for good), database indexes, homepage sections that load as the visitor nears them, cart/login/chat loading after the page is idle, smaller WebP brand logos, ICO/PNG favicons for Google, local product photos, the shared carousel auto-scroll.
+- Kept from December (live): hero, footer, intro video on YouTube, testimonial player, chat in the customer's language, WhatsApp codes, staff accounts, firm name "Chaman Knit".
+- Fixed while merging: `siteConfig.js` still had "Chaman Knit Wear" and the old headline; its landing-page list missed `/contact` and `/winter-wear-wholesale-ludhiana` (the build now stops if that list is wrong); hero buttons and `/#section` links landed under the header once sections loaded lazily (they now load all sections first).
+- Tested locally: all server tests (Jaskirat's 6 + WhatsApp 15 + staff 30 + chat 15), phone checks in English and Hindi at 360/390px, every landing page, hero animation.
+
 ### Next steps (in priority order)
 
 | # | Task | Why | Owner |
 |---|---|---|---|
-| 1 | **Commit everything to git** (nothing from December is committed yet) | One disk failure or a wrong command could lose weeks of work | Dev |
+| 1 | **Put the merged branch live and onto `main`** (12-Dec): the December work is on GitHub branch `live-site-dec-2026`, merged with Jaskirat's 7 newer `main` commits and tested locally (see "Merge with Jaskirat's work" below). Next: deploy it, then open a pull request into `main` | Until then the live site and GitHub `main` are two different versions | Dev |
 | 2 | **Daily MongoDB backup** (`mongodump` + copy off the server) | Nothing backs up the database today: accounts, inquiries and meetings would be lost | Dev |
 | 3 | **Make the first admin**: run `C:\BAILEY\Chaman Knit Admin Password.bat` (type the admin username and password there), sign in through "Staff login (username)", then add staff on `/staff/team`. Later, decide whether customers also get WhatsApp codes (`SIGNIN_WITHOUT_OTP=false`) | No admin or staff account exists on the live site yet, so nobody can open the staff queue, reports or the Staff accounts page. | Chaman Knit |
 | 4 | **Turn on Gemini**: create a key at aistudio.google.com (billing on), then run `C:\BAILEY\Chaman Knit Gemini Key.bat` | Until then, questions outside the bots' data get a generic reply. About ₹18 per 1,000 AI replies. | Chaman Knit |
 | 5 | **Confirm Sunday hours**: the bots say **8 AM–2 PM**, the website says **7 AM–2 PM** | The chat (bot data) and the page disagree | Chaman Knit |
 | 5b | Keep the bot data in step: after the bots' training changes, re-copy `training.json` / `auto_replies.json` and run `node scripts/importBotKnowledge.js`, then deploy (an automatic nightly copy is possible) | The website would otherwise answer from older data | Dev |
-| 6 | **Copy product photos to the new server** | All 1,066 product photos still load from `catelog.chamanknit.in`. If that site goes down, the catalogue loses its photos. | Dev |
+| 6 | **Switch product photos to the local copies** | Jaskirat's merge added all 1,253 photos as local 640px WebP (`client/public/product_images`, 73 MB) and `server/data/products.json` points to them, but the live database still uses `catelog.chamanknit.in`. Before reseeding live: make ~320px card thumbnails (cards on phones now use the old site's small `_th` files; the 640px copies are 2–5× heavier), then reseed products and check the catalogue on a phone. | Dev |
 | 7 | **Fill the remaining content gaps**: FAQ 6 ("mix brands to reach ₹75,000?"); confirm "5 days. 6 markets."; testimonial names/cities; old-FAQ conflicts (founding year, customer count, Sunday hours, WhatsApp number) | Placeholder or unconfirmed text | Chaman Knit |
 | 9 | Uptime monitoring and alerts (site down, certificate, disk) | Nobody is told if the site goes down | Dev |
 | 10 | Clean-ups: delete unused PNG logos and old Vercel files, and reseed or retire the old Vercel/Atlas copy | Less confusion | Dev |

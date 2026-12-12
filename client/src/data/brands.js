@@ -98,11 +98,13 @@ const kidsFiles = [
 ];
 
 const toBrands = (folder, files) =>
-  files.map((file) => ({
-    name: file.replace(/^\d+\s*-\s*/, '').replace(/\.[^.]+$/, ''),
-    // WebP copies of the PNG/JPG logos (same name), about 8x smaller.
-    logo: `/${folder}/${encodeURIComponent(file.replace(/\.(png|jpe?g)$/i, '.webp'))}`,
-  }));
+  files.map((file) => {
+    const webpFile = file.replace(/\.png$/i, '.webp');
+    return {
+      name: webpFile.replace(/^\d+\s*-\s*/, '').replace(/\.[^.]+$/, ''),
+      logo: `/${folder}/${encodeURIComponent(webpFile)}`,
+    };
+  });
 
 export const BRAND_CATEGORIES = [
   {

@@ -6,12 +6,10 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import Header from './components/Header';
 import HeroSection from './components/HeroSection';
 import HeroStatsCounter from './components/HeroStatsCounter';
-import HotDealsTrendingSection from './components/HotDealsTrendingSection';
 import IntroSection from './components/IntroSection';
 import BrandsSection from './components/BrandsSection';
-import CatalogueOverlay from './components/CatalogueOverlay';
 import SectionDotsTracker from './components/SectionDotsTracker';
-import { wholesalePages } from './data/seoPages';
+import { WHOLESALE_PATHS } from './data/siteConfig';
 import { usePageMetadata } from './utils/pageMetadata';
 import { trackEvent, trackPage } from './utils/visitAnalytics';
 import { useLanguage } from './i18n/LanguageProvider.js';
@@ -23,6 +21,8 @@ import { attachPageVerticalRubberBand } from './utils/rubberBand';
 const CataloguePage = lazy(() => import('./components/CataloguePage'));
 const WholesalePage = lazy(() => import('./components/WholesalePage'));
 const AboutPage = lazy(() => import('./components/AboutPage'));
+const HotDealsTrendingSection = lazy(() => import('./components/HotDealsTrendingSection'));
+const CatalogueOverlay = lazy(() => import('./components/CatalogueOverlay'));
 const GallerySection = lazy(() => import('./components/GallerySection'));
 const VideoTestimonialsSection = lazy(() => import('./components/VideoTestimonialsSection'));
 const LocationSection = lazy(() => import('./components/LocationSection'));
@@ -37,6 +37,77 @@ const StaffInquiriesPage = lazy(() => import('./components/StaffInquiriesPage'))
 const StaffReportsPage = lazy(() => import('./components/StaffReportsPage'));
 const CatalogueManagementPage = lazy(() => import('./components/CatalogueManagementPage'));
 const StaffTeamPage = lazy(() => import('./components/StaffTeamPage'));
+
+function DeferredSection({ id, minHeight = 420, forceLoad = false, children }) {
+  const [ready, setReady] = useState(forceLoad);
+  const holderRef = useRef(null);
+
+  useEffect(() => {
+    if (ready) return;
+    if (forceLoad || typeof IntersectionObserver === 'undefined') {
+      setReady(true);
+      return;
+    }
+    const el = holderRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setReady(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '500px 0px', threshold: 0 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ready, forceLoad]);
+
+  if (ready) return children;
+  return <section ref={holderRef} id={id} style={{ minHeight }} aria-hidden="true" data-deferred-placeholder="" />;
+}
+
+// Jumping to a section (hero buttons, header links, /#location links) must not land on a placeholder:
+// the sections above it would load during the scroll and push the target down. So the caller first
+// loads every deferred section, and this waits until none is left and the page height has stopped
+// changing for a few frames (max ~4 s), then runs `go`.
+function whenSectionsSettled(targetId, go) {
+  const started = performance.now();
+  let lastHeight = -1;
+  let steady = 0;
+  const step = () => {
+    const target = document.getElementById(targetId);
+    const pending = document.querySelector('[data-deferred-placeholder]');
+    const height = document.documentElement.scrollHeight;
+    steady = height === lastHeight ? steady + 1 : 0;
+    lastHeight = height;
+    if ((target && !pending && steady >= 6) || performance.now() - started > 4000) {
+      go(target);
+      return;
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function useIdleMount(immediate = false, timeoutMs = 1200) {
+  const [mounted, setMounted] = useState(immediate);
+  useEffect(() => {
+    if (mounted) return;
+    if (immediate) {
+      setMounted(true);
+      return;
+    }
+    let id;
+    if (typeof window.requestIdleCallback === 'function') {
+      id = window.requestIdleCallback(() => setMounted(true), { timeout: timeoutMs });
+      return () => window.cancelIdleCallback(id);
+    }
+    id = window.setTimeout(() => setMounted(true), timeoutMs);
+    return () => window.clearTimeout(id);
+  }, [immediate, mounted, timeoutMs]);
+  return mounted;
+}
 
 const SECTION_IDS = [
   'hero',
@@ -69,9 +140,16 @@ function CatalogueAccess({ product }) {
 }
 
 function MainApp() {
-  const { selectedProduct, setSelectedProduct, productStatus, retryProduct } = useCart();
-  const { user, sessionLoading, openAuthModal } = useAuth();
+  const { isCartOpen, selectedProduct, setSelectedProduct, productStatus, retryProduct } = useCart();
+  const { user, sessionLoading, openAuthModal, isAuthModalOpen } = useAuth();
+  const [overlaysReady, setOverlaysReady] = useState(false);
+  const idleReady = useIdleMount(isCartOpen || isAuthModalOpen, 1200);
+  useEffect(() => {
+    if (idleReady) setOverlaysReady(true);
+  }, [idleReady]);
   const [activeSection, setActiveSection] = useState('introduction');
+  // Set when the visitor jumps to a section: every deferred section then loads at once.
+  const [loadAllSections, setLoadAllSections] = useState(false);
   const [isCataloguePage, setIsCataloguePage] = useState(isCataloguePath);
   const [catalogueSearch, setCatalogueSearch] = useState(() => window.location.search);
   const [catalogueFilter, setCatalogueFilter] = useState({ category: '', subcategory: '' });
@@ -263,6 +341,7 @@ function MainApp() {
       stopTracking();
       const section = window.location.hash.slice(1);
       if (!SECTION_IDS.includes(section) && !/^cat-(men|women|kids)$/.test(section)) return;
+      setLoadAllSections(true);
       scrollToAnchor();
       // Keep the anchor in place as sections above it load, until the visitor interacts.
       observer.observe(home);
@@ -294,10 +373,15 @@ function MainApp() {
       lenisRef.current?.scrollTo(0, { duration: 0.9 });
       return;
     }
-    const el = document.getElementById(id);
-    if (el && lenisRef.current) {
-      lenisRef.current.scrollTo(el, { offset: -140, duration: 0.9 });
-    }
+    setLoadAllSections(true);
+    whenSectionsSettled(id, (el) => {
+      if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
+      scrollTimeoutRef.current = setTimeout(() => {
+        isScrollingToSectionRef.current = false;
+      }, 1000);
+      if (el && lenisRef.current) lenisRef.current.scrollTo(el, { offset: -140, duration: 0.9 });
+      else el?.scrollIntoView({ behavior: 'smooth' });
+    });
   }, [productRoute, isCataloguePage]);
 
   const scrollToCategory = useCallback((catId) => {
@@ -306,12 +390,11 @@ function MainApp() {
       return;
     }
 
-    const el = document.getElementById(`cat-${catId}`);
-    if (el && lenisRef.current) {
-      lenisRef.current.scrollTo(el, { offset: -160, duration: 0.9 });
-    } else {
-      scrollToSection('catalogue');
-    }
+    setLoadAllSections(true);
+    whenSectionsSettled(`cat-${catId}`, (el) => {
+      if (el && lenisRef.current) lenisRef.current.scrollTo(el, { offset: -160, duration: 0.9 });
+      else scrollToSection('catalogue');
+    });
   }, [productRoute, isCataloguePage, scrollToSection]);
 
   useEffect(() => {
@@ -362,10 +445,10 @@ function MainApp() {
 
       {/* Continuous Page Document Flow (Continuous scrolling with Lenis) */}
       {!user && (isCataloguePage || productRoute) ? (
-        <>
+        <Suspense fallback={null}>
           <CatalogueAccess product={productRoute} />
           <Footer />
-        </>
+        </Suspense>
       ) : selectedProduct ? (
         <Suspense fallback={null}>
           <ProductPage
@@ -418,7 +501,7 @@ function MainApp() {
           <Footer scrollToSection={scrollToSection} scrollToCategory={scrollToCategory} />
         </Suspense>
       ) : (
-        <div className="page-scroll-wrapper" id="pageScrollWrapper">
+        <main className="page-scroll-wrapper" id="pageScrollWrapper">
         {/* Hero Section (Before Introduction Video) */}
         <HeroSection
           scrollToSection={scrollToSection}
@@ -435,48 +518,84 @@ function MainApp() {
         {/* Section 2: Brands We Deal In */}
         <BrandsSection />
 
-        {/* Full-Width Promotional Banner Section (Just before Hot Deals & Trending Now) */}
-        {/* <PromotionalBanner scrollToCategory={scrollToCategory} /> */}
-
-        {/* Section 3: Trending Now (just before Men's catalogue) */}
-        <HotDealsTrendingSection />
+        {/* Section 3: Trending Now (just before Men's catalogue); loads when the visitor nears it */}
+        <DeferredSection id="deals" minHeight={640} forceLoad={loadAllSections}>
+          <Suspense fallback={null}>
+            <HotDealsTrendingSection />
+          </Suspense>
+        </DeferredSection>
 
         {/* Section 4: Category Showcases */}
-        <CatalogueOverlay />
+        <DeferredSection id="catalogue" minHeight={900} forceLoad={loadAllSections}>
+          <Suspense fallback={null}>
+            <CatalogueOverlay />
+          </Suspense>
+        </DeferredSection>
 
-        {/* Below-The-Fold Sections */}
-        <Suspense fallback={null}>
-          <GallerySection />
-          <VideoTestimonialsSection />
-          <LocationSection />
-          <FaqSection />
-          <Footer
-            scrollToSection={scrollToSection}
-            scrollToCategory={scrollToCategory}
-          />
-        </Suspense>
-      </div>
+        {/* Below-The-Fold Sections (deferred until near viewport) */}
+        <DeferredSection id="gallery" minHeight={520} forceLoad={loadAllSections}>
+          <Suspense fallback={null}>
+            <GallerySection />
+          </Suspense>
+        </DeferredSection>
+        <DeferredSection id="testimonials" minHeight={480} forceLoad={loadAllSections}>
+          <Suspense fallback={null}>
+            <VideoTestimonialsSection />
+          </Suspense>
+        </DeferredSection>
+        <DeferredSection id="location" minHeight={420} forceLoad={loadAllSections}>
+          <Suspense fallback={null}>
+            <LocationSection />
+          </Suspense>
+        </DeferredSection>
+        <DeferredSection id="faqs" minHeight={420} forceLoad={loadAllSections}>
+          <Suspense fallback={null}>
+            <FaqSection />
+          </Suspense>
+        </DeferredSection>
+        <DeferredSection id="footer-anchor" minHeight={260} forceLoad={loadAllSections}>
+          <Suspense fallback={null}>
+            <Footer
+              scrollToSection={scrollToSection}
+              scrollToCategory={scrollToCategory}
+            />
+          </Suspense>
+        </DeferredSection>
+      </main>
       )}
 
       {/* Lazy-Loaded Modals & Drawers */}
-      <Suspense fallback={null}>
-        <CartDrawer />
-        <AuthModal />
-        <InterestModal
-          isCataloguePage={isCataloguePage}
-          activeSection={activeSection}
-          catalogueCategory={catalogueFilter.category || catalogueParams.get('category') || ''}
-          catalogueSubcategory={catalogueFilter.subcategory || catalogueParams.get('subcategory') || ''}
-        />
-        <AssistantWidget />
-      </Suspense>
+      {(overlaysReady || isCartOpen || isAuthModalOpen) && (
+        <Suspense fallback={null}>
+          <CartDrawer />
+          <AuthModal />
+          <InterestModal
+            isCataloguePage={isCataloguePage}
+            activeSection={activeSection}
+            catalogueCategory={catalogueFilter.category || catalogueParams.get('category') || ''}
+            catalogueSubcategory={catalogueFilter.subcategory || catalogueParams.get('subcategory') || ''}
+          />
+          <AssistantWidget />
+        </Suspense>
+      )}
     </>
   );
 }
 
-function WholesaleLanding({ page, isAbout = false }) {
-  usePageMetadata({ page, isAbout });
-  useEffect(() => { trackPage(page.contact ? 'contact' : 'wholesale_guide'); }, [page]);
+function WholesaleLanding({ path, isAbout = false }) {
+  const [page, setPage] = useState(null);
+  useEffect(() => {
+    let active = true;
+    import('./data/seoPages.js').then(({ wholesalePages }) => {
+      if (active) setPage(wholesalePages[path] || null);
+    });
+    return () => { active = false; };
+  }, [path]);
+
+  usePageMetadata({ page, isAbout, pending: !page });
+  useEffect(() => {
+    if (page) trackPage(page.contact ? 'contact' : 'wholesale_guide');
+  }, [page]);
   useEffect(() => attachPageVerticalRubberBand(), []);
   const openCataloguePage = (query = '') => {
     const search = query.trim();
@@ -486,13 +605,15 @@ function WholesaleLanding({ page, isAbout = false }) {
   return (
     <>
       <Header openCataloguePage={openCataloguePage} />
-      <Suspense fallback={null}>
-        {isAbout ? <AboutPage page={page} /> : <WholesalePage page={page} />}
-        <Footer />
-        <CartDrawer standaloneLinks />
-        <AuthModal />
-        <AssistantWidget />
-      </Suspense>
+      {page && (
+        <Suspense fallback={null}>
+          {isAbout ? <AboutPage page={page} /> : <WholesalePage page={page} />}
+          <Footer />
+          <CartDrawer standaloneLinks />
+          <AuthModal />
+          <AssistantWidget />
+        </Suspense>
+      )}
     </>
   );
 }
@@ -516,7 +637,7 @@ export default function App() {
   const path = window.location.pathname.replace(/\/$/, '');
   if (path === '/about') return <AboutRedirect />;
   const isAbout = path === '/about-chaman-knit';
-  const landingPage = wholesalePages[path];
+  const isWholesaleLanding = WHOLESALE_PATHS.has(path);
   const isStaffPage = path === '/staff/inquiries';
   const reportRoute = reportsRoute.exec(path);
   const isManagementPage = path === '/manage/catalogue';
@@ -538,7 +659,7 @@ export default function App() {
             <AuthModal />
           </Suspense>
         </CartProvider>
-      ) : <CartProvider>{landingPage ? <WholesaleLanding page={landingPage} isAbout={isAbout} /> : <MainApp />}</CartProvider>}
+      ) : <CartProvider>{isWholesaleLanding ? <WholesaleLanding path={path} isAbout={isAbout} /> : <MainApp />}</CartProvider>}
     </AuthProvider>
   );
 }
