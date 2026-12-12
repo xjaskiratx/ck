@@ -3,12 +3,12 @@ import React, { useState } from 'react';
 
 const SECTIONS = [
   { id: 'hero', label: 'Home' },
-  { id: 'introduction', label: 'Introduction' },
+  { id: 'introduction', label: 'Showroom' },
   { id: 'brands', label: 'Brands' },
   // { id: 'promo-banner', label: 'Offers' },
-  { id: 'deals', label: 'Deals & Trending' },
+  { id: 'deals', label: 'Trending Now' },
   { id: 'catalogue', label: 'Catalogue' },
-  { id: 'gallery', label: 'Facility' },
+  { id: 'gallery', label: 'Gallery' },
   { id: 'testimonials', label: 'Testimonials' },
   { id: 'location', label: 'Location' },
   { id: 'faqs', label: 'FAQs' }

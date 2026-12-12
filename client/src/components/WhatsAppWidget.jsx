@@ -17,7 +17,7 @@ export default function WhatsAppWidget() {
         target="_blank"
         rel="noopener noreferrer"
         className="whatsapp-widget-btn"
-        aria-label={`Chat with Chaman Knitwear on WhatsApp (${business.displayPhone})`}
+        aria-label={`Chat with Chaman Knit on WhatsApp (${business.displayPhone})`}
         title={`Chat on WhatsApp (${business.displayPhone})`}
         onClick={() => trackEvent('whatsapp_click')}
         onMouseEnter={() => setIsHovered(true)}

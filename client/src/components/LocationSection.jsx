@@ -9,10 +9,10 @@ export default function LocationSection() {
       <div className="location-container">
         {/* Centered Title with No Line */}
         <div className="category-title-row location-title-row">
-          <h2 className="category-heading">{t("LOCATION & CONTACT")}</h2>
+          <h2 className="category-heading">{t("Visit us or order from home")}</h2>
         </div>
         <p className="location-sub">
-          {t("Manufacturing Complex • Global Export Showroom • Direct Merchandising Desk")}
+          {t("Wholesale Showroom • Order Desk • WhatsApp Support")}
         </p>
 
         {/* Two-Column Grid: Left Map Sandbox, Vertical Divider, Right Clean Info */}
@@ -52,8 +52,8 @@ export default function LocationSection() {
 
             <div className="location-clean-item">
               <span className="location-clean-label">{t("Email")}</span>
-              <a href="mailto:wholesale@chamanknit.com" className="location-clean-val">
-                wholesale@chamanknit.com
+              <a href="mailto:info@chamanknit.com" className="location-clean-val">
+                info@chamanknit.com
               </a>
             </div>
 

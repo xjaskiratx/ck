@@ -4,7 +4,7 @@ const BANNERS = [
   {
     id: 'banner-final-1',
     src: '/banner_final1.jpg',
-    alt: "Chaman Knitwear Wholesale Collection - Men's, Women's, Kids'"
+    alt: "Chaman Knit Wholesale Collection - Men's, Women's, Kids'"
   },
   {
     id: 'banner-final-2',

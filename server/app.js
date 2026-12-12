@@ -5,6 +5,7 @@ import productRoutes from './routes/productRoutes.js';
 import inquiryRoutes from './routes/inquiryRoutes.js';
 import staffInquiryRoutes from './routes/staffInquiryRoutes.js';
 import catalogueManagementRoutes from './routes/catalogueManagementRoutes.js';
+import staffAccountRoutes from './routes/staffAccountRoutes.js';
 import analyticsRoutes from './routes/analyticsRoutes.js';
 import assistantRoutes from './routes/assistantRoutes.js';
 import { authRoutes, savedItemRoutes } from './routes/accountRoutes.js';
@@ -15,6 +16,8 @@ export function createApp() {
   const app = express();
   const origins = new Set((process.env.CLIENT_URL || 'http://localhost:3001,http://127.0.0.1:3001').split(',').map((origin) => origin.trim()));
   app.disable('x-powered-by');
+  // Behind a reverse proxy on the same machine (Caddy), take the visitor IP from X-Forwarded-For so rate limits are per visitor.
+  app.set('trust proxy', 'loopback');
   app.use('/api', (req, res, next) => {
     req.id = randomUUID();
     res.set({ 'X-Request-Id': req.id, 'X-Content-Type-Options': 'nosniff' });
@@ -37,6 +40,7 @@ export function createApp() {
   app.use('/api/inquiries', inquiryRoutes);
   app.use('/api/staff/inquiries', staffInquiryRoutes);
   app.use('/api/manage/catalogue', catalogueManagementRoutes);
+  app.use('/api/manage/staff', staffAccountRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api/wishlist', savedItemRoutes('wishlist'));
   app.use('/api/cart', savedItemRoutes('cart'));

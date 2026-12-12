@@ -5,6 +5,9 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { getProductPath } from '../utils/productUrl';
 
+// Cards are small, so use the old catalogue's 400px thumbnail (~36 KB) instead of the 1086px photo (~230 KB).
+const cardImage = (src) => (typeof src === 'string' ? src.replace(/_lg\.webp$/, '_th.webp') : src);
+
 function formatDiscount(discountVal) {
   if (!discountVal) return null;
   const str = String(discountVal).trim();
@@ -30,7 +33,7 @@ function ProductCard({
   cutoutPrice,
   discount,
   isCategoryCard = false,
-  headingTag: Heading = 'h4'
+  headingTag: Heading = 'h3'
 }) {
   const { t, language } = useLanguage();
   const { setSelectedProduct, wishlist, toggleWishlist, canUseBuyerTools } = useCart();
@@ -114,7 +117,7 @@ function ProductCard({
           aria-label={`View ${brandName} ${productName}`}
         >
           <img
-            src={product.img}
+            src={cardImage(product.img)}
             alt={`${brandName} ${productName}`}
             width="400"
             height="380"

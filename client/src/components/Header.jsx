@@ -7,112 +7,16 @@ import { catalogueLabel, catalogueSearch } from '../i18n/catalogueLanguage';
 import BrandLogo from './BrandLogo';
 import { INQUIRY_STATUS } from '../data/inquiries';
 
-const SEARCH_WORDS = [
-  'Merino Wool Sweaters',
-  '450 GSM Heavy Fleece',
-  'Cashmere Cardigans',
-  'Ribbed Crewneck Knits',
-  'Cotton Jacquard Pullovers',
-  'Oversized Drop-Shoulder Knits',
-  'Waffle Knit Thermal Henleys',
-];
-
-const MOBILE_SEARCH_WORDS = [
-  'Pullovers',
-  'Bastion',
-  'Cardigans',
-  'Cosmo BC9',
-  'Sweatshirts',
-  'Sweet Teens',
-  'Thermals',
-  'Free Mind',
-  'Track Suits',
-  'Anti Culture',
-];
-
-const MOBILE_SEARCH_WORDS_HI = [
-  'पुलओवर',
-  'Bastion',
-  'कार्डिगन',
-  'Cosmo BC9',
-  'स्वेटशर्ट',
-  'Sweet Teens',
-  'थर्मल',
-  'Free Mind',
-  'ट्रैक सूट',
-  'Anti Culture',
-];
+const SEARCH_PLACEHOLDER = 'Search brands, styles or article numbers';
 
 const TRENDING_SEARCHES = [
-  '100% Merino Wool',
-  '450 GSM Heavy Fleece',
-  'Cashmere Cardigans',
-  'Ribbed Crewnecks',
-  'Cotton Jacquards',
-  'Oversized Pullovers',
+  'Boys basket suit',
+  'Women cardigan',
+  'Men sweater',
+  'Kids woolen suit',
+  'Co-ord set',
+  'Blankets',
 ];
-
-// Isolated typewriter text subcomponent to avoid re-rendering entire Header on every character tick
-const TypewriterText = React.memo(function TypewriterText({ isMobile = false }) {
-  const { t, language } = useLanguage();
-  const [wordIndex, setWordIndex] = useState(0);
-  const [displayText, setDisplayText] = useState('');
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  const words = isMobile
-    ? (language === 'hi' ? MOBILE_SEARCH_WORDS_HI : MOBILE_SEARCH_WORDS)
-    : SEARCH_WORDS;
-  const shouldAnimate = isMobile || language === 'en';
-
-  useEffect(() => {
-    setDisplayText('');
-    setIsDeleting(false);
-    setWordIndex(0);
-  }, [isMobile, language]);
-
-  useEffect(() => {
-    if (!shouldAnimate) return;
-    const fullWord = words[wordIndex % words.length];
-    let timer;
-
-    if (!isDeleting) {
-      if (displayText.length < fullWord.length) {
-        timer = setTimeout(() => {
-          setDisplayText(fullWord.slice(0, displayText.length + 1));
-        }, 75);
-      } else {
-        timer = setTimeout(() => {
-          setIsDeleting(true);
-        }, 1800);
-      }
-    } else {
-      if (displayText.length > 0) {
-        timer = setTimeout(() => {
-          setDisplayText(displayText.slice(0, -1));
-        }, 38);
-      } else {
-        timer = setTimeout(() => {
-          setIsDeleting(false);
-          setWordIndex((prev) => (prev + 1) % words.length);
-        }, 300);
-      }
-    }
-
-    return () => clearTimeout(timer);
-  }, [displayText, isDeleting, shouldAnimate, wordIndex, words]);
-
-  return (
-    <div className="search-typewriter-text" aria-hidden="true">
-      {!isMobile && <span className="typewriter-prefix">{t("Search")}</span>}
-      {shouldAnimate && <>
-        {!isMobile && <span className="typewriter-quote">"</span>}
-        <span className="typewriter-word">{displayText}</span>
-        <span className="typewriter-cursor">|</span>
-        {!isMobile && <span className="typewriter-quote">"</span>}
-      </>}
-    </div>
-  );
-});
 
 export default function Header({ scrollToCategory, scrollToSection, openCataloguePage, onInquirySearch, inquiryDateParams = '', workspace = false }) {
   const { t, language, setLanguage } = useLanguage();
@@ -122,7 +26,6 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileClosing, setMobileClosing] = useState(false);
   const [langSubmenuOpen, setLangSubmenuOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.matchMedia('(max-width: 768px)').matches : false));
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [suggestions, setSuggestions] = useState(null);
@@ -179,14 +82,12 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 768px)');
     const onChange = (e) => {
-      setIsMobile(e.matches);
       if (!e.matches && drawerRef.current?.open) {
         drawerRef.current.close();
         setMobileOpen(false);
         setMobileClosing(false);
       }
     };
-    setIsMobile(mq.matches);
     mq.addEventListener('change', onChange);
     return () => {
       mq.removeEventListener('change', onChange);
@@ -372,12 +273,10 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
               handleCloseSearch();
               searchInputRef.current?.blur();
             }}
-            placeholder={inquiryMode ? t("Search inquiries") : isSearchActive ? t("Search knitwear, GSM, fabrics, brands...") : ''}
+            placeholder={inquiryMode ? t("Search inquiries") : t(SEARCH_PLACEHOLDER)}
             aria-label={inquiryMode ? t("Search inquiries") : t("Search wholesale catalogue")}
           />
 
-          {/* Typing and backspacing placeholder animation when inactive & empty */}
-          {!inquiryMode && !isSearchActive && !searchQuery && <TypewriterText isMobile={isMobile} />}
 
           <button
             type="button"
@@ -532,6 +431,9 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
           {canViewQueue && (
             <a className="staff-queue-link" href="/staff/reports" target="_blank" rel="noopener noreferrer">{t("Reports")}</a>
           )}
+          {user?.role === 'admin' && (
+            <a className="staff-queue-link" href="/staff/team">{t("Staff accounts")}</a>
+          )}
           {user?.role === 'vendor' && (
             <a className="staff-queue-link" href="/manage/catalogue">{t("Manage catalogue")}</a>
           )}
@@ -682,6 +584,12 @@ export default function Header({ scrollToCategory, scrollToSection, openCatalogu
               <a className="staff-queue-link" href="/staff/reports" target="_blank" rel="noopener noreferrer" onClick={closeMobileDrawer}>
                 <span>{t("Reports")}</span>
                 <span aria-hidden="true">↗</span>
+              </a>
+            )}
+            {user?.role === 'admin' && (
+              <a className="staff-queue-link" href="/staff/team" onClick={closeMobileDrawer}>
+                <span>{t("Staff accounts")}</span>
+                <span aria-hidden="true">→</span>
               </a>
             )}
             {user?.role === 'vendor' && (

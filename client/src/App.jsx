@@ -36,6 +36,7 @@ const InterestModal = lazy(() => import('./components/InterestModal'));
 const StaffInquiriesPage = lazy(() => import('./components/StaffInquiriesPage'));
 const StaffReportsPage = lazy(() => import('./components/StaffReportsPage'));
 const CatalogueManagementPage = lazy(() => import('./components/CatalogueManagementPage'));
+const StaffTeamPage = lazy(() => import('./components/StaffTeamPage'));
 
 const SECTION_IDS = [
   'hero',
@@ -96,8 +97,10 @@ function MainApp() {
       localStorage.removeItem('ck_active_theme');
     }
 
-    // Responsive, silky-smooth scrolling with zero input-lag
-    const lenis = new Lenis({
+    // Phones and tablets scroll natively: Lenis does not smooth touch anyway, and its per-frame loop
+    // costs battery and main-thread time on slow phones. Desktop keeps the smooth wheel scrolling.
+    const touchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    const lenis = touchDevice ? null : new Lenis({
       duration: 0.85,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
@@ -119,7 +122,13 @@ function MainApp() {
       },
     });
 
-    lenisRef.current = lenis;
+    lenisRef.current = lenis || {
+      // Same scrollTo shape as Lenis, using the browser's own smooth scrolling.
+      scrollTo(target, { offset = 0, immediate = false } = {}) {
+        const top = typeof target === 'number' ? target : target.getBoundingClientRect().top + window.scrollY + offset;
+        window.scrollTo({ top: Math.max(0, top), behavior: immediate ? 'auto' : 'smooth' });
+      },
+    };
 
     // Isolate scroll-linked background properties to bgCanvasRef to avoid global DOM recalculations
     let lastProgress = -1;
@@ -172,7 +181,15 @@ function MainApp() {
     };
 
     let lastSectionCheck = 0;
+    let headerScrolled = null;
     const handleScroll = ({ scroll }) => {
+      // Soft header shadow once the page has scrolled (CSS: html.page-scrolled .header).
+      const scrolledNow = scroll > 8;
+      if (scrolledNow !== headerScrolled) {
+        headerScrolled = scrolledNow;
+        document.documentElement.classList.toggle('page-scrolled', scrolledNow);
+      }
+
       const heroHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
       const start = heroHeight * 0.12;
       const end = heroHeight * 0.92;
@@ -193,7 +210,9 @@ function MainApp() {
       }
     };
 
-    lenis.on('scroll', handleScroll);
+    const handleNativeScroll = () => handleScroll({ scroll: window.scrollY });
+    if (lenis) lenis.on('scroll', handleScroll);
+    else window.addEventListener('scroll', handleNativeScroll, { passive: true });
 
     // Initial check after layout settles
     const initialTimer = setTimeout(() => {
@@ -210,7 +229,7 @@ function MainApp() {
       lenis.raf(time);
       rafId = requestAnimationFrame(raf);
     }
-    rafId = requestAnimationFrame(raf);
+    if (lenis) rafId = requestAnimationFrame(raf);
 
     const detachRubberBand = attachPageVerticalRubberBand();
 
@@ -219,7 +238,8 @@ function MainApp() {
       cancelAnimationFrame(rafId);
       clearTimeout(initialTimer);
       window.removeEventListener('resize', handleResize);
-      lenis.destroy();
+      window.removeEventListener('scroll', handleNativeScroll);
+      lenis?.destroy();
     };
   }, []);
 
@@ -389,6 +409,7 @@ function MainApp() {
             key={catalogueSearch}
             initialQuery={catalogueQuery}
             initialCategory={catalogueParams.get('category')}
+            initialSubcategory={catalogueParams.get('subcategory')}
             initialWeather={catalogueParams.get('weather')}
             initialCollection={catalogueParams.get('collection')}
             initialBrand={catalogueParams.get('brand')}
@@ -405,7 +426,7 @@ function MainApp() {
           openCataloguePage={openCataloguePage}
         />
 
-        {/* Manufacturing & Wholesale Scale Statistics Counter */}
+        {/* Stats band under the hero */}
         <HeroStatsCounter />
 
         {/* Section 1: Dedicated Introduction Section */}
@@ -417,7 +438,7 @@ function MainApp() {
         {/* Full-Width Promotional Banner Section (Just before Hot Deals & Trending Now) */}
         {/* <PromotionalBanner scrollToCategory={scrollToCategory} /> */}
 
-        {/* Section 3: Hot Deals and Trending Now (just before Men's catalogue) */}
+        {/* Section 3: Trending Now (just before Men's catalogue) */}
         <HotDealsTrendingSection />
 
         {/* Section 4: Category Showcases */}
@@ -499,11 +520,13 @@ export default function App() {
   const isStaffPage = path === '/staff/inquiries';
   const reportRoute = reportsRoute.exec(path);
   const isManagementPage = path === '/manage/catalogue';
+  const isTeamPage = path === '/staff/team';
   const signInRoute = /^\/(staff|admin)\/sign-in$/.exec(path);
   if (signInRoute) return <LegacyWorkspaceLink role={signInRoute[1]} />;
   const workspace =
     reportRoute ? <StaffReportsPage report={reportRoute[1]} /> :
     isStaffPage ? <StaffInquiriesPage /> :
+    isTeamPage ? <StaffTeamPage /> :
     isManagementPage ? <CatalogueManagementPage /> : null;
   return (
     <AuthProvider>

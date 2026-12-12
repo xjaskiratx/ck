@@ -8,3 +8,8 @@ dist/
 *.ppm
 *.log
 Thumbs.db
+
+# Raw copies of the WhatsApp bots' training files. They hold the bank account and WhatsApp group IDs,
+# so they stay off this public repo. scripts/importBotKnowledge.js turns them into knowledge.json
+# (bank details removed), which is committed; copy them from the bots before re-running the import.
+server/data/bot-knowledge/source/

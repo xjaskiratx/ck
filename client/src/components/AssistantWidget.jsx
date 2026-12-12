@@ -25,13 +25,28 @@ function readStoredMessages() {
   return [WELCOME_MESSAGE];
 }
 
+// Chips send questions the WhatsApp bots' training already answers, so replies are instant.
 const QUICK_PROMPTS = [
-  { id: 'men', label: 'Men’s pullovers', query: 'Show men pullovers' },
-  { id: 'deals', label: 'Hot deals', query: 'Show hot deals' },
-  { id: 'shipping', label: 'Shipping & MOQ', query: 'Shipping & MOQ details' },
+  { id: 'men', label: 'Men’s pullovers', query: 'gents pullover rate' },
+  { id: 'moq', label: 'Minimum order', query: 'minimum order kitna hai' },
+  { id: 'discount', label: 'Discount', query: 'discount kitna milega' },
+  { id: 'delivery', label: 'Delivery', query: 'delivery kitne din me hoti hai' },
   { id: 'bag', label: 'My inquiry bag', query: "What's in my inquiry bag?" },
   { id: 'meeting', label: 'Book a meeting', query: 'Book a meeting' },
 ];
+
+// Bot replies use WhatsApp-style *bold* and plain links; show them as bold text and real links.
+const BOT_TOKEN = /(\*\*[^*\n]+\*\*|\*[^*\n]+\*|https?:\/\/[^\s)]+|chamanknit\.com\/catalogue[^\s)]*)/g;
+function formatBotText(text) {
+  return String(text || '').split(BOT_TOKEN).map((part, i) => {
+    if (!part) return null;
+    if (/^\*\*[^*]+\*\*$/.test(part)) return <strong key={i}>{part.slice(2, -2)}</strong>;
+    if (/^\*[^*]+\*$/.test(part)) return <strong key={i}>{part.slice(1, -1)}</strong>;
+    if (/^chamanknit\.com\/catalogue/.test(part)) return <a key={i} href={part.replace(/^chamanknit\.com/, '')}>{part}</a>;
+    if (/^https?:\/\//.test(part)) return <a key={i} href={part} target="_blank" rel="noopener noreferrer">{part.replace(/^https?:\/\/(www\.)?/, '')}</a>;
+    return part;
+  });
+}
 
 function todayIso() {
   return new Date().toISOString().slice(0, 10);
@@ -209,6 +224,7 @@ export default function AssistantWidget() {
           products: data.products || [],
           exploreUrl: data.exploreUrl || '',
           exploreLabel: data.exploreLabel || '',
+          links: Array.isArray(data.links) ? data.links : [],
           whatsappUrl: data.whatsappUrl || '',
           whatsappLabel: data.whatsappLabel || '',
           capped: Boolean(data.capped),
@@ -305,7 +321,7 @@ export default function AssistantWidget() {
                 <div className="assistant-bubble">
                   {msg.text && (
                     <p className="assistant-msg-text">
-                      {msg.id === 'welcome' ? t(msg.text) : msg.text}
+                      {msg.id === 'welcome' ? t(msg.text) : msg.role === 'bot' ? formatBotText(msg.text) : msg.text}
                     </p>
                   )}
                   {msg.products?.length > 0 && (
@@ -369,6 +385,15 @@ export default function AssistantWidget() {
                           </div>
                         );
                       })}
+                    </div>
+                  )}
+                  {msg.links?.length > 0 && (
+                    <div className="assistant-link-row">
+                      {msg.links.map((link) => (
+                        <a key={`${link.href}|${link.label}`} href={link.href} className="assistant-link-chip" onClick={closePanel}>
+                          {link.label} →
+                        </a>
+                      ))}
                     </div>
                   )}
                   {msg.exploreUrl && (

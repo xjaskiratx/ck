@@ -80,6 +80,12 @@ export async function listInquiries(req, res) {
   }
   const filter = { user: req.user._id };
   if (before) filter._id = { $lt: before };
+  // Signed in without OTP (number not proven): only inquiries sent since this sign-in, never
+  // the account's older history, so typing someone else's number shows nothing of theirs.
+  if (req.session?.verified === false) {
+    const since = mongoose.Types.ObjectId.createFromTime(Math.floor(req.session._id.getTimestamp().getTime() / 1000));
+    filter._id = { ...(filter._id || {}), $gte: since };
+  }
   const rows = await Inquiry.find(filter)
     .select('buyer items status quote createdAt updatedAt').sort({ _id: -1 }).limit(limit).lean();
   res.json(rows.map((row) => ({ ...row, reference: reference(row._id) })));

@@ -1,4 +1,4 @@
-CHAMAN KNIT WEAR - HOW TO TURN ON REAL LIVE SMS OTP
+CHAMAN KNIT - HOW TO TURN ON REAL LIVE SMS OTP
 ==================================================
 
 This guide explains, in simple everyday language, how to switch your website
@@ -32,7 +32,7 @@ To send real OTP text messages in India, you need two things:
      - You register your Business Name (Entity ID).
      - You register a short 6-letter Sender ID (for example: CHMNKT).
      - You register your OTP message wording (Template), such as:
-       "Your Chaman Knit Wear verification code is {#var#}. Valid for 10 mins."
+       "Your Chaman Knit verification code is {#var#}. Valid for 10 mins."
      Most SMS providers (like MSG91 or Fast2SMS) guide you through DLT approval
      in 1-3 business days.
 

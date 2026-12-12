@@ -1,17 +1,19 @@
 import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 
+// Short captions and walk-through order from the old catalogue site's "Our Gallery"
+// (catelog.chamanknit.in). The office and collage photos had no old caption.
 const GALLERY_IMAGES = [
-  ['High-Resolution Clothing Showroom Interior.webp', 'Clothing showroom'],
-  ['Bright Garment Wholesale Warehouse.webp', 'Garment wholesale warehouse'],
-  ['Bright Textile Showroom Warehouse.webp', 'Textile showroom and warehouse'],
-  ['Bright Ladieswear Wholesale Showroom.webp', 'Ladieswear wholesale showroom'],
-  ['Busy Kids’ Textile Store Interior.webp', 'Kidswear store interior'],
-  ['Bright Garment Warehouse Aisle.webp', 'Garment warehouse aisle'],
-  ['Bright Knitwear Warehouse Showroom Collage-2.webp', 'Knitwear warehouse and showroom'],
-  ['Busy Textile Shop Packing Scene.webp', 'Textile shop packing area'],
-  ['Bright Modern Open-Plan Office Workspace.webp', 'Open-plan office'],
-  ['Bright, Busy Office Workspace.webp', 'Office workspace'],
+  ['High-Resolution Clothing Showroom Interior.webp', 'Entry and dispatch'],
+  ['Bright Garment Warehouse Aisle.webp', 'Showroom aisle'],
+  ['Bright Garment Wholesale Warehouse.webp', 'Men pullover section'],
+  ['Bright Ladieswear Wholesale Showroom.webp', 'Ladies section'],
+  ['Busy Kids’ Textile Store Interior.webp', 'Kids section'],
+  ['Bright Textile Showroom Warehouse.webp', 'Stock floor'],
+  ['Busy Textile Shop Packing Scene.webp', 'Customers shopping'],
+  ['Bright Modern Open-Plan Office Workspace.webp', 'Our office'],
+  ['Bright, Busy Office Workspace.webp', 'Accounts team'],
+  ['Bright Knitwear Warehouse Showroom Collage-2.webp', 'Around the showroom'],
 ].map(([filename, title]) => ({ id: filename, src: `/facility_photos/${encodeURIComponent(filename)}`, title }));
 
 // Tripled array for seamless infinite looping
@@ -169,12 +171,12 @@ export default function GallerySection({ gallerySectionRef }) {
         }
       }}
       role="region"
-      aria-label={t("Facility Gallery")}
+      aria-label={t("Inside Chaman Knit")}
     >
       <div className="gallery-container">
         {/* Centered Title row with no line */}
         <div className="category-title-row gallery-title-row">
-          <h2 className="category-heading">{t("GALLERY")}</h2>
+          <h2 className="category-heading">{t("Inside Chaman Knit")}</h2>
         </div>
 
         {/* Endless looping wide carousel in the centre */}
@@ -206,7 +208,9 @@ export default function GallerySection({ gallerySectionRef }) {
                     <div className="gallery-card-media">
                       <img
                         src={slide.src}
-                        alt={slide.title}
+                        srcSet={`${slide.src.replace(/\.webp$/, '-720.webp')} 720w, ${slide.src} 1200w`}
+                        sizes="(max-width: 768px) 90vw, 680px"
+                        alt={t(slide.title)}
                         width="1200"
                         height="670"
                         loading="lazy"
@@ -216,7 +220,7 @@ export default function GallerySection({ gallerySectionRef }) {
                       <div className="gallery-card-gradient" />
                     </div>
                     <div className="gallery-card-info">
-                      <h3 className="gallery-card-title">{slide.title}</h3>
+                      <h3 className="gallery-card-title">{t(slide.title)}</h3>
                     </div>
                   </div>
                 );
@@ -229,7 +233,7 @@ export default function GallerySection({ gallerySectionRef }) {
             <button
               className="gallery-nav-btn prev"
               onClick={handlePrev}
-              aria-label={t("Previous facility photo")}
+              aria-label={t("Previous photo")}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <polyline points="15 18 9 12 15 6" />
@@ -237,7 +241,7 @@ export default function GallerySection({ gallerySectionRef }) {
             </button>
 
             {/* Pagination dots (No Glow) */}
-            <div className="gallery-dots" role="tablist" aria-label={t("Facility slides")}>
+            <div className="gallery-dots" role="tablist" aria-label={t("Gallery slides")}>
               {GALLERY_IMAGES.map((_, i) => (
                 <button
                   key={i}
@@ -253,7 +257,7 @@ export default function GallerySection({ gallerySectionRef }) {
             <button
               className="gallery-nav-btn next"
               onClick={handleNext}
-              aria-label={t("Next facility photo")}
+              aria-label={t("Next photo")}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <polyline points="9 18 15 12 9 6" />

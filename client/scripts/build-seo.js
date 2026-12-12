@@ -1,14 +1,14 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createElement as h } from 'react';
+import { createElement as h, Fragment } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadEnv } from 'vite';
 import WholesalePage, { WholesaleLinks } from '../src/components/WholesalePage.js';
 import AboutPage from '../src/components/AboutPage.js';
 import {
-  aboutPageSchema, breadcrumbSchema, business, businessSchema, cataloguePage, faqSchema, homeDescription,
-  homeHeading, homePage, siteOrigin, websiteSchema, wholesaleFaqs, wholesalePages,
+  aboutPageSchema, answeredFaqs, breadcrumbSchema, business, businessSchema, cataloguePage, faqSchema, homeDescription,
+  homeHeading, homeHeadingStruck, homePage, siteOrigin, websiteSchema, wholesalePages,
 } from '../src/data/seoPages.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -44,11 +44,11 @@ async function writePage(path, page, { body, schemas = [], noindex = false, stan
       'image:height': '630',
       url,
       type: page.type || 'website',
-      site_name: 'Chaman Knit Wear',
+      site_name: business.name,
     }).map(([key, value]) => `<meta property="og:${key}" content="${escape(value)}">`),
     ...schemas.filter(Boolean).map(structuredData),
   ];
-  const source = path === '/' ? template : template.replace(/\s*<link rel="preload" as="image" href="\/alt_hero\.webp"[^>]*>/, '');
+  const source = path === '/' ? template : template.replace(/\s*<link rel="preload" as="image" href="\/hero-retailer-family[^"]*"[^>]*>/g, '');
   const html = source
     .replace(/<title>[^<]*<\/title>/, () => `<title>${escape(page.title)}</title>`)
     .replace('</head>', () => tags.join('\n    ') + '\n  </head>')
@@ -59,12 +59,28 @@ async function writePage(path, page, { body, schemas = [], noindex = false, stan
   if (!noindex) sitemap.push({ url, priority });
 }
 
+// The homepage header and hero as plain HTML, so phones see them as soon as the CSS arrives instead of
+// after the JavaScript runs (that wait was ~3.6 s of the 4.3 s mobile LCP). React replaces this on load.
+// Mirrors src/components/HeroSection.jsx and BrandLogo.jsx; keep the markup and classes in step.
+const homeShell = `
+<header class="header" id="header"><div class="header-backdrop" aria-hidden="true"></div>
+<a href="/" class="logo" aria-label="Chaman Knit – Don't just buy, buy right!"><div class="logo-lockup"><img src="/chaman_knit_diamond_logo.webp" alt="Chaman Knit Logo" class="logo-mark-img" width="70" height="70" fetchpriority="high"><div class="logo-text-group"><span class="logo-brand-name">CHAMAN KNIT</span><span class="logo-subtext">Don't just buy, buy right!</span></div></div></a></header>
+<section class="hero-section" id="hero" aria-label="Wholesale winter wear for retailers">
+<div class="hero-bg-wrapper"><picture><source media="(max-width: 600px)" srcset="/hero-retailer-family-mobile.webp"><img class="hero-bg-img" src="/hero-retailer-family-1600.webp" srcset="/hero-retailer-family.webp 1200w, /hero-retailer-family-1600.webp 1600w" sizes="100vw" width="1600" height="955" alt="A family looking at the online catalogue on a tablet" fetchpriority="high" decoding="async"></picture><div class="hero-overlay-gradient" aria-hidden="true"></div></div>
+<div class="hero-inner"><div class="hero-content">
+<p class="hero-pill"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span>For shop owners who buy stock for their store</span></p>
+<h1 class="hero-title"><s class="hero-title-line hero-title-struck"><span class="hero-strike-text">${escape(homeHeadingStruck)}</span></s> <span class="hero-title-line">${escape(homeHeading[0])}</span> <span class="hero-title-line hero-title-highlight">${escape(homeHeading[1])}</span></h1>
+<p class="hero-subtitle">${escape(homeDescription)}</p>
+<div class="hero-cta-group"><a class="hero-btn-primary" href="/catalogue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L21 7H6.4"/></svg><span>Shop online now</span></a><a class="hero-btn-secondary" href="/#location"><span>Plan your Ludhiana visit</span></a></div>
+</div></div></section>`;
+
 await writePage('/', homePage, {
-  body: h('main', { className: 'wholesale-page' },
-    h('h1', null, homeHeading.join(' ')),
-    h('p', null, homeDescription),
-    h('a', { href: '/catalogue' }, 'Browse the wholesale catalogue'),
-    h(WholesaleLinks),
+  body: h(Fragment, null,
+    h('div', { className: 'static-home-shell', dangerouslySetInnerHTML: { __html: homeShell } }),
+    h('main', { className: 'wholesale-page' },
+      h('a', { href: '/catalogue' }, 'Browse the wholesale catalogue'),
+      h(WholesaleLinks),
+    ),
   ),
   schemas: [businessSchema(origin), websiteSchema(origin), faqSchema()],
   priority: '1.0',
@@ -101,9 +117,9 @@ for (const [path, title] of [
   ['/staff/reports/buyer-demographics', 'Buyer Demographics'],
   ['/manage/catalogue', 'Manage Catalogue'],
 ]) {
-  await writePage(path, { title: title + ' | Chaman Knit Wear', description: title }, { noindex: true });
+  await writePage(path, { title: title + ' | Chaman Knit', description: title }, { noindex: true });
 }
-await writePage('/404', { title: 'Page unavailable | Chaman Knit Wear', description: 'This page could not be found.' }, {
+await writePage('/404', { title: 'Page unavailable | Chaman Knit', description: 'This page could not be found.' }, {
   body: h('main', { className: 'wholesale-page' },
     h('h1', null, 'This page could not be found'),
     h('a', { href: '/catalogue' }, 'Browse the wholesale catalogue'),
@@ -142,7 +158,7 @@ await writeFile(join(output, 'llms.txt'), [
   ...Object.entries(wholesalePages).map(([path, page]) => `- [${page.heading}](${origin}${path}): ${page.description}`),
   '',
   '## Frequently Asked Questions',
-  ...wholesaleFaqs.map(([q, a]) => `- **${q}** ${a}`),
+  ...answeredFaqs.map(([q, a]) => `- **${q}** ${a}`),
   '',
   `## Sitemap`,
   `- ${origin}/sitemap.xml`,

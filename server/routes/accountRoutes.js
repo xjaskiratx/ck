@@ -7,6 +7,7 @@ import { asyncRoute, HttpError, rateLimit, requiredText, quantity } from '../mid
 import { readAttribution, recordConversion } from '../services/visitAnalytics.js';
 import { storeSignupAttribution } from '../services/analyticsRetention.js';
 import { analyticsExpiry } from '../services/analyticsWindow.js';
+import { verifyPassword, normalizeUsername, isLoginOnlyPhone } from '../services/password.js';
 
 const COOKIE = 'ck_session';
 const DEMO_COOKIE = 'ck_demo_otp';
@@ -25,6 +26,66 @@ const cookieOptions = () => ({
 const hash = (token) => createHash('sha256').update(token).digest('hex');
 const showsLocalTestCode = () => process.env.NODE_ENV !== 'production' && process.env.OTP_ALLOW_TEST_CODE === 'true';
 const allowsLiveDemo = () => process.env.OTP_ALLOW_LIVE_DEMO === 'true';
+// Guest demo (0000000000, buyer only) on its own switch, so a live site can offer it without
+// also opening the demo staff/admin numbers that OTP_ALLOW_LIVE_DEMO enables.
+const allowsGuestDemo = () => allowsLiveDemo() || process.env.OTP_ALLOW_GUEST_DEMO === 'true';
+// Temporary: buyers sign in with name + mobile number only (no SMS OTP) while SMS is not connected.
+// Staff/admin/vendor numbers still need OTP, and such sessions cannot read past inquiries.
+const allowsSignInWithoutOtp = () => process.env.SIGNIN_WITHOUT_OTP === 'true';
+// Login codes go out on WhatsApp through bot3003 (OTP_WHATSAPP_URL + OTP_WHATSAPP_KEY), with the
+// SMS webhook (OTP_WEBHOOK_URL + OTP_WEBHOOK_TOKEN) as the other option.
+const whatsappReady = () => Boolean(process.env.OTP_WHATSAPP_URL && process.env.OTP_WHATSAPP_KEY);
+const smsReady = () => Boolean(process.env.OTP_WEBHOOK_URL && process.env.OTP_WEBHOOK_TOKEN);
+const codeDeliveryReady = () => whatsappReady() || smsReady();
+// A cap on WhatsApp codes per hour for the whole site, so nobody can make the bot's number
+// message hundreds of strangers (WhatsApp bans numbers that do that).
+const whatsappSent = [];
+function takeWhatsappSlot() {
+  const limit = Number(process.env.OTP_WHATSAPP_HOURLY_LIMIT) || 60;
+  const hourAgo = Date.now() - 60 * 60 * 1000;
+  while (whatsappSent.length && whatsappSent[0] < hourAgo) whatsappSent.shift();
+  if (whatsappSent.length >= limit) return false;
+  whatsappSent.push(Date.now());
+  return true;
+}
+async function sendWhatsappCode(phone, code) {
+  if (!takeWhatsappSlot()) throw new Error('hourly WhatsApp limit reached');
+  const response = await fetch(process.env.OTP_WHATSAPP_URL, {
+    method: 'POST',
+    redirect: 'error',
+    headers: { 'Content-Type': 'application/json', 'X-API-Key': process.env.OTP_WHATSAPP_KEY },
+    body: JSON.stringify({
+      number: `${phone.replace(/\D/g, '')}@s.whatsapp.net`,
+      message: `*${code}* is your Chaman Knit login code.\nValid for 5 minutes. Do not share this code with anyone.\n\n*${code}* आपका चमन निट लॉगिन कोड है। 5 मिनट तक मान्य। यह कोड किसी को न बताएं।`,
+    }),
+    signal: AbortSignal.timeout(10000),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result.success === false) throw new Error(`bot answered ${response.status}`);
+  return { channel: 'whatsapp', ...(result.queued ? { queued: true } : {}) };
+}
+async function sendSmsCode(phone, code) {
+  const response = await fetch(process.env.OTP_WEBHOOK_URL, {
+    method: 'POST',
+    redirect: 'error',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OTP_WEBHOOK_TOKEN}` },
+    body: JSON.stringify({ phone, code }),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) throw new Error(`SMS provider answered ${response.status}`);
+  return { channel: 'sms' };
+}
+async function deliverCode(phone, code) {
+  if (whatsappReady()) {
+    try {
+      return await sendWhatsappCode(phone, code);
+    } catch (error) {
+      console.warn(`[otp] WhatsApp delivery to xxxxxx${phone.slice(-4)} failed: ${error.message}`);
+      if (!smsReady()) throw error;
+    }
+  }
+  return sendSmsCode(phone, code);
+}
 const localStaffMode = () => process.env.NODE_ENV === 'development' && showsLocalTestCode();
 const loopbackHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
 const isLocalStaffRequest = (req) => localStaffMode() && loopbackHosts.has(req.hostname)
@@ -53,7 +114,10 @@ export const loadSession = asyncRoute(async (req, res, next) => {
   if (token) {
     req.session = await Session.findOne({ tokenHash: hash(token), expiresAt: { $gt: new Date() } }).populate('user');
     const account = req.session?.user;
-    if (!isLocalRoleNumber(account?.phone) || canUseDemoRoles(req)) req.user = account;
+    // A disabled staff account keeps no access, even with a session that is still open.
+    // A session opened without a code (quick sign-in) never carries staff/admin/vendor rights.
+    const unprovenStaff = req.session?.verified === false && accountRole(account) !== 'buyer';
+    if (account && !account.disabled && !unprovenStaff && (!isLocalRoleNumber(account.phone) || canUseDemoRoles(req))) req.user = account;
   }
   next();
 });
@@ -75,7 +139,7 @@ export function requireRoles(...roles) {
 
 function phoneFrom(req) {
   const digits = requiredText(req.body?.phone, 'Phone', 24).replace(/[\s()-]/g, '');
-  if ((showsLocalTestCode() || allowsLiveDemo()) && /^(?:\+91)?0{10}$/.test(digits)) return DEMO_NUMBER;
+  if ((showsLocalTestCode() || allowsGuestDemo()) && /^(?:\+91)?0{10}$/.test(digits)) return DEMO_NUMBER;
   if (canUseDemoRoles(req) && /^(?:\+91)?1234567890$/.test(digits)) return LOCAL_STAFF_NUMBER;
   if (canUseDemoRoles(req) && /^(?:\+91)?9876543210$/.test(digits)) return LOCAL_ADMIN_NUMBER;
   if (!/^(?:\+91)?[6-9]\d{9}$/.test(digits)) throw new HttpError(400, 'Enter a valid Indian mobile number.');
@@ -89,10 +153,12 @@ function digest(phone, role, code) {
 }
 
 const roleMismatch = () => new HttpError(403, 'The account could not be verified. Request a new code.');
+const accountDisabled = () => new HttpError(403, 'This account is disabled. Please contact the admin.');
 
 async function resolveLoginRole(phone, demo, requestedRole) {
-  const account = demo || isLocalRoleNumber(phone) ? null : await User.findOne({ phone }).select('phone role').lean();
-  const role = phone === LOCAL_STAFF_NUMBER ? 'staff' : phone === LOCAL_ADMIN_NUMBER ? 'admin' : accountRole(account);
+  const account = demo || isLocalRoleNumber(phone) ? null : await User.findOne({ phone }).select('phone role disabled').lean();
+  if (account?.disabled) throw accountDisabled();
+  const role =phone === LOCAL_STAFF_NUMBER ? 'staff' : phone === LOCAL_ADMIN_NUMBER ? 'admin' : accountRole(account);
   // Older clients may still send a role. Treat it as an assertion, never an assignment.
   if (requestedRole !== undefined && (requestedRole === 'guest' ? 'buyer' : requestedRole) !== role) {
     throw roleMismatch();
@@ -101,11 +167,20 @@ async function resolveLoginRole(phone, demo, requestedRole) {
 }
 
 function profile(account) {
-  const { id, name, phone, verifiedAt, vendorId, demoExpiresAt } = account;
+  const { id, name, phone, verifiedAt, vendorId, demoExpiresAt, username } = account;
   return {
-    id, name, phone: demoExpiresAt ? DEMO_NUMBER : phone, verifiedAt, role: accountRole(account), vendorId,
+    id, name, phone: demoExpiresAt ? DEMO_NUMBER : isLoginOnlyPhone(phone) ? '' : phone, verifiedAt, role: accountRole(account), vendorId,
+    ...(username ? { username } : {}),
     ...(demoExpiresAt ? { demo: true } : {}),
   };
+}
+
+async function openSession(req, res, user, { verified = true, duration = SESSION_MS } = {}) {
+  const token = randomBytes(32).toString('hex');
+  const previous = readToken(req);
+  if (previous) await Session.deleteOne({ tokenHash: hash(previous) });
+  await Session.create({ user: user._id, tokenHash: hash(token), expiresAt: new Date(Date.now() + duration), ...(verified ? {} : { verified: false }) });
+  res.cookie(COOKIE, token, { ...cookieOptions(), maxAge: duration });
 }
 export const authRoutes = express.Router();
 authRoutes.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
@@ -116,9 +191,12 @@ authRoutes.post('/otp/request', rateLimit(12, 15 * 60 * 1000), asyncRoute(async 
   const demoToken = demo ? readToken(req, DEMO_COOKIE) || randomBytes(32).toString('hex') : null;
   const phone = demo ? `demo:${hash(demoToken)}` : number;
   const role = await resolveLoginRole(phone, demo, req.body?.role);
-  const webhook = process.env.OTP_WEBHOOK_URL;
   const showCode = demo || showsLocalTestCode() || (allowsLiveDemo() && isLocalRoleNumber(number));
-  if (!showCode && (!webhook || !process.env.OTP_WEBHOOK_TOKEN)) throw new HttpError(503, 'SMS delivery is unavailable.');
+  if (!showCode && !codeDeliveryReady()) throw new HttpError(503, 'Code delivery is unavailable.');
+  // While buyers sign in without a code, only staff/admin/vendor accounts are sent one.
+  if (!showCode && role === 'buyer' && allowsSignInWithoutOtp()) {
+    throw new HttpError(400, 'Sign in with your name and number, no code needed.');
+  }
   const code = String(randomInt(100000, 1000000));
   const now = Date.now();
   const values = {
@@ -139,23 +217,17 @@ authRoutes.post('/otp/request', rateLimit(12, 15 * 60 * 1000), asyncRoute(async 
     if (error.code === 11000) throw new HttpError(429, 'Wait 30 seconds before requesting another code.');
     throw error;
   }
+  let delivery = {};
   if (!showCode) {
     try {
-      const response = await fetch(webhook, {
-        method: 'POST',
-        redirect: 'error',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OTP_WEBHOOK_TOKEN}` },
-        body: JSON.stringify({ phone, code }),
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!response.ok) throw new Error('SMS provider rejected the request.');
+      delivery = await deliverCode(phone, code);
     } catch {
       await OtpChallenge.deleteOne({ _id: challenge._id, digest: values.digest });
       throw new HttpError(502, 'Could not deliver the code. Try again.');
     }
   }
   if (demo) res.cookie(DEMO_COOKIE, demoToken, { ...cookieOptions(), maxAge: OTP_MS });
-  res.status(202).json({ resendAfter: 30, ...(showCode ? { testCode: code } : {}) });
+  res.status(202).json({ resendAfter: 30, ...delivery, ...(showCode ? { testCode: code } : {}) });
 }));
 
 authRoutes.post('/otp/verify', rateLimit(40, 15 * 60 * 1000), asyncRoute(async (req, res) => {
@@ -182,7 +254,7 @@ authRoutes.post('/otp/verify', rateLimit(40, 15 * 60 * 1000), asyncRoute(async (
   let result;
   try {
     result = await User.findOneAndUpdate({ phone, ...roleFilter }, {
-      $set: { name, verifiedAt: now, ...(localRole && { role }), ...(demo ? { demoExpiresAt: expiresAt } : {}) },
+      $set: { name, verifiedAt: now, ...(role !== 'buyer' && { lastLoginAt: now }), ...(localRole && { role }), ...(demo ? { demoExpiresAt: expiresAt } : {}) },
     }, { upsert: role === 'buyer' || localRole, new: true, includeResultMetadata: true });
   } catch (error) {
     if (error.code === 11000) throw roleMismatch();
@@ -203,7 +275,81 @@ authRoutes.post('/otp/verify', rateLimit(40, 15 * 60 * 1000), asyncRoute(async (
   res.cookie(COOKIE, token, { ...cookieOptions(), maxAge: sessionDuration }).json({ user: profile(user) });
 }));
 
-authRoutes.get('/session', loadSession, (req, res) => res.json({ user: req.user ? profile(req.user) : null }));
+authRoutes.get('/session', loadSession, (req, res) => res.json({
+  user: req.user ? { ...profile(req.user), phoneVerified: req.session?.verified !== false } : null,
+  signin: { otp: !allowsSignInWithoutOtp(), channel: whatsappReady() ? 'whatsapp' : 'sms' },
+}));
+
+// Sign in with name + mobile number only (SIGNIN_WITHOUT_OTP=true). Buyers only.
+authRoutes.post('/quick-signin', rateLimit(20, 15 * 60 * 1000), asyncRoute(async (req, res) => {
+  if (!allowsSignInWithoutOtp()) throw new HttpError(404, 'Route not found.');
+  const number = phoneFrom(req);
+  if (number === DEMO_NUMBER || isLocalRoleNumber(number)) throw new HttpError(400, 'Enter a valid Indian mobile number.');
+  const name = requiredText(req.body?.name, 'Name', 120);
+  const existing = await User.findOne({ phone: number }).select('phone role').lean();
+  // Staff, admin and vendor accounts are never opened without an OTP: 428 tells the
+  // sign-in window to ask for a code instead (sent on WhatsApp).
+  if (existing && accountRole(existing) !== 'buyer') {
+    if (codeDeliveryReady()) throw new HttpError(428, 'This account needs a login code.');
+    throw new HttpError(403, 'This number cannot sign in here. Please contact Chaman Knit on WhatsApp.');
+  }
+  const now = new Date();
+  let result;
+  try {
+    result = await User.findOneAndUpdate(
+      { phone: number, role: { $in: ['buyer', null] } },
+      // $setOnInsert only: someone typing an existing buyer's number must not rename that account.
+      { $setOnInsert: { name, verifiedAt: now, role: 'buyer', otpVerified: false } },
+      { upsert: true, new: true, includeResultMetadata: true }
+    );
+  } catch (error) {
+    if (error.code === 11000) throw roleMismatch();
+    throw error;
+  }
+  const user = result.value;
+  if (!user) throw roleMismatch();
+  const token = randomBytes(32).toString('hex');
+  const previous = readToken(req);
+  if (previous) await Session.deleteOne({ tokenHash: hash(previous) });
+  await Session.create({ user: user._id, tokenHash: hash(token), expiresAt: new Date(now.getTime() + SESSION_MS), verified: false });
+  const event = result.lastErrorObject?.updatedExisting === false ? 'sign_up' : 'sign_in';
+  if (event === 'sign_up') await storeSignupAttribution(user, readAttribution(req.body?.signupAttribution));
+  await recordConversion(req.body?.visitId, event);
+  res.cookie(COOKIE, token, { ...cookieOptions(), maxAge: SESSION_MS })
+    .json({ user: { ...profile(user), phoneVerified: false } });
+}));
+
+// Staff/admin sign-in with username + password. Admins set staff passwords on /staff/team;
+// the first admin is made with scripts/setPassword.js. 5 wrong tries lock the account for 15 minutes.
+const LOGIN_LOCK_AFTER = 5;
+const LOGIN_LOCK_MS = 15 * 60 * 1000;
+// 20 per 15 min per IP (staff often share the shop's one connection); the 5-try account lock stops guessing.
+authRoutes.post('/password-login', rateLimit(20, 15 * 60 * 1000), asyncRoute(async (req, res) => {
+  const username = normalizeUsername(req.body?.username);
+  const password = req.body?.password;
+  if (!username || username.length > 40 || typeof password !== 'string' || !password || password.length > 200) {
+    throw new HttpError(400, 'Enter your username and password.');
+  }
+  const user = await User.findOne({ username }).select('+passwordHash');
+  const correct = await verifyPassword(password, user?.passwordHash);
+  const wrong = () => new HttpError(401, 'Wrong username or password.');
+  if (!user || !user.passwordHash || accountRole(user) === 'buyer') throw wrong();
+  const now = new Date();
+  if (user.lockedUntil > now) throw new HttpError(429, 'Too many wrong tries. Try again in 15 minutes.');
+  if (!correct) {
+    const updated = await User.findOneAndUpdate({ _id: user._id }, { $inc: { failedLogins: 1 } }, { new: true });
+    if (updated.failedLogins >= LOGIN_LOCK_AFTER) {
+      await User.updateOne({ _id: user._id }, { $set: { lockedUntil: new Date(now.getTime() + LOGIN_LOCK_MS) }, $unset: { failedLogins: 1 } });
+      console.warn(`[auth] ${username} locked for 15 minutes after ${LOGIN_LOCK_AFTER} wrong passwords`);
+    }
+    throw wrong();
+  }
+  if (user.disabled) throw accountDisabled();
+  await User.updateOne({ _id: user._id }, { $set: { lastLoginAt: now }, $unset: { failedLogins: 1, lockedUntil: 1 } });
+  await openSession(req, res, user);
+  console.info(`[auth] password sign-in: ${username} (${accountRole(user)})`);
+  res.json({ user: profile(user) });
+}));
 authRoutes.post('/logout', loadSession, asyncRoute(async (req, res) => {
   if (req.session) await req.session.deleteOne();
   res.clearCookie(COOKIE, cookieOptions()).status(204).end();

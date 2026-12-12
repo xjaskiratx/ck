@@ -258,13 +258,13 @@ function BrandCategoryRow({ cat }) {
 export default function BrandsSection() {
   const { t } = useLanguage();
   return (
-    <section className="brands-deal-section" id="brands" aria-label={t("Brands We Deal In")}>
+    <section className="brands-deal-section" id="brands" aria-label={t("Brands your customers ask for")}>
       <div className="brands-deal-container">
         {/* Section Header */}
         <div className="brands-deal-header">
-          <h2 className="brands-deal-title">{t("BRANDS WE DEAL IN")}</h2>
+          <h2 className="brands-deal-title">{t("Brands your customers ask for")}</h2>
           <p className="brands-deal-subtitle">
-            {t("Trusted manufacturing and wholesale supply partner for leading fashion labels across Men's, Women's, and Kids' apparel.")}
+            {t("500+ brands for men, women and kids, under one roof. Fill your shop from one place.")}
           </p>
         </div>
 

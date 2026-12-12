@@ -10,7 +10,7 @@ export default function BrandLogo() {
           className="logo-mark-img"
           width="70"
           height="70"
-          fetchPriority="high"
+          fetchpriority="high"
         />
         <div className="logo-text-group">
           <span className="logo-brand-name">CHAMAN KNIT</span>
