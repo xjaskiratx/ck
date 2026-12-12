@@ -5,6 +5,7 @@ import productRoutes from './routes/productRoutes.js';
 import inquiryRoutes from './routes/inquiryRoutes.js';
 import staffInquiryRoutes from './routes/staffInquiryRoutes.js';
 import catalogueManagementRoutes from './routes/catalogueManagementRoutes.js';
+import staffAccountRoutes from './routes/staffAccountRoutes.js';
 import analyticsRoutes from './routes/analyticsRoutes.js';
 import assistantRoutes from './routes/assistantRoutes.js';
 import { authRoutes, savedItemRoutes } from './routes/accountRoutes.js';
@@ -53,6 +54,7 @@ export function createApp() {
   app.use('/api/inquiries', inquiryRoutes);
   app.use('/api/staff/inquiries', staffInquiryRoutes);
   app.use('/api/manage/catalogue', catalogueManagementRoutes);
+  app.use('/api/manage/staff', staffAccountRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api/wishlist', savedItemRoutes('wishlist'));
   app.use('/api/cart', savedItemRoutes('cart'));

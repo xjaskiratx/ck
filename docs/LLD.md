@@ -1,0 +1,550 @@
+# Chaman Knit Website: Low-Level Design (LLD)
+
+*As of 11 December 2026. Read [HLD.md](HLD.md) first for the big picture.*
+
+This is the developer's map: where each piece of code lives, how it works, how to run, deploy and roll back, and the detailed plan for the next pieces of work.
+
+---
+
+## 1. Repository layout (`ck/`)
+
+```
+ck/
+├── client/                    React 18 + Vite front end
+│   ├── index.html             Page shell: fonts (non-blocking), hero image preloads
+│   ├── scripts/build-seo.js   After `vite build`: static HTML pages, sitemap, robots, llms.txt
+│   ├── public/                Static files served as-is (images, videos, logos)
+│   └── src/
+│       ├── main.jsx           Entry: page navigation, scroll-reveal, LanguageProvider, <App/>
+│       ├── App.jsx            Page switching, homepage sections, scrolling, modals
+│       ├── index.css          All styles (~8.5k lines; phone + animation blocks at the end)
+│       ├── components/        UI components (table in §2.2)
+│       ├── context/           AuthContext, CartContext, useSavedItems
+│       ├── data/              Content and static data (table in §2.3)
+│       ├── i18n/              Hindi dictionary and language switching
+│       └── utils/             Helpers (table in §2.4)
+├── server/                    Node 24 + Express + Mongoose API
+│   ├── server.js / app.js     Start-up and middleware/route wiring
+│   ├── routes/ controllers/   API endpoints (table in §3.2)
+│   ├── models/                Mongoose schemas (table in §3.3)
+│   ├── services/              Analytics helpers
+│   ├── middleware/http.js     HttpError, asyncRoute, rateLimit, errorHandler
+│   ├── data/                  products.json (1,066 items), merchandising.js, source XLSX
+│   ├── scripts/               seed + admin scripts (§3.6)
+│   └── test/backend.test.js   Integration test (needs CK_TEST_MONGO_URI)
+├── docs/                      This file and HLD.md
+├── api/dispatch.mjs, vercel.json   Old Vercel deployment (not used by the live site)
+└── README.md                  Original project readme
+```
+
+Local development: run `npm run dev` from `ck/`. That starts the API on 127.0.0.1:5001 and Vite on localhost:3001, which proxies `/api`.
+
+---
+
+## 2. Front end (client)
+
+### 2.1 Start-up and page switching
+1. `index.html` loads.
+   - On the homepage, `build-seo.js` has already put the header logo and the full hero inside `#root` as plain HTML, so the phone shows it before any JavaScript runs.
+   - Fonts (Lora, Outfit, Noto Devanagari) load non-blocking from Google Fonts. **Never add an `@import` for fonts to `index.css`; it blocks the first paint.**
+2. `main.jsx` runs:
+   - `installPageNavigation()` handles in-app link clicks with a short (150 ms) page fade.
+   - `installScrollReveal()` turns on the animations (§2.5).
+   - It renders `<LanguageProvider><App/></LanguageProvider>`.
+3. `App.jsx` chooses the page from `window.location.pathname`:
+
+| Path | Renders |
+|---|---|
+| `/` | Homepage sections (below) |
+| `/catalogue` (+ `?category=&subcategory=&q=…`) | `CataloguePage` (sign-in required) |
+| `/<brand>/<category>/<art-no>` | `ProductPage` (from `utils/productUrl.js`) |
+| `/about-chaman-knit`, `/contact`, `/…-wholesale-ludhiana` | `AboutPage` / `WholesalePage` (content from `data/seoPages.js`) |
+| `/staff/inquiries`, `/staff/reports` | Staff pages (staff/admin role) |
+| `/manage/catalogue` | Vendor/admin catalogue management |
+
+Homepage order:
+- `Header`
+- `HeroSection`
+- `HeroStatsCounter`
+- `IntroSection`
+- `BrandsSection`
+- `HotDealsTrendingSection`
+- `CatalogueOverlay` (Shop by Category)
+- `GallerySection`
+- `VideoTestimonialsSection`
+- `LocationSection`
+- `FaqSection`
+- `Footer`
+
+Below-the-fold sections, pages and modals load lazily with `React.lazy`.
+
+**Scrolling:**
+- Desktop uses Lenis smooth wheel scrolling.
+- Touch devices (`(hover: none) and (pointer: coarse)`) use native scrolling. A small shim gives the same `scrollTo` API.
+- `utils/rubberBand.js` adds an edge bounce. Its listeners are passive.
+- `App.jsx` sets `html.page-scrolled` for the header shadow.
+
+### 2.2 Components
+
+| File | Role |
+|---|---|
+| `Header.jsx` | Logo, search box with suggestions, desktop nav, language toggle, account and wishlist buttons, and the phone ☰ drawer (`<dialog id="mobile-nav-drawer">`: Catalogue, About, Contact, Account, Wishlist, Language). |
+| `BrandLogo.jsx` | Header logo lockup. |
+| `HeroSection.jsx` | Full-width family photo (`<picture>`: phone crop ≤600px, otherwise 1200/1600w) with the headline, copy and two CTAs on top (the "Prefer WhatsApp?" line was removed on 11-Dec). **Mirrored in `build-seo.js` (`homeShell`); change both together.** |
+| `HeroStatsCounter.jsx` | One-line numbers band (40 / 500+ / 12,700+ / 26 / 664) with a count-up. |
+| `IntroSection.jsx` | Showroom video: a YouTube facade (thumbnail) that loads `youtube-nocookie` on tap. |
+| `BrandsSection.jsx` | Men/Women/Kids logo carousels (`data/brands.js`, WebP logos). |
+| `HotDealsTrendingSection.jsx` | "Trending Now" product row (`useCatalogueCollection('trending')`). |
+| `CatalogueOverlay.jsx` + `CategorySection.jsx` | Shop by Category tiles (`data/homeCategories.js`), linking to `/catalogue?category=&subcategory=`. |
+| `ProductCard.jsx` | Product card. It uses the old site's `_th.webp` thumbnail (400px) instead of `_lg.webp` (1086px). |
+| `GallerySection.jsx` | Showroom photo carousel (`public/facility_photos`, with `-720.webp` phone copies). |
+| `VideoTestimonialsSection.jsx` | 31 retailer videos (`data/testimonialMedia.js`): 2 site MP4s and 29 YouTube. The dialog player has ±10 s seek buttons. |
+| `LocationSection.jsx` | Map, phone, address, `info@chamanknit.com`, hours. |
+| `FaqSection.jsx` | 8 FAQs from `data/seoPages.js` (FAQ 6 is still `[ANSWER]`, so it is hidden from the schema). |
+| `Footer.jsx` | Link columns (two columns on phones) and the registered name "Chaman Knit". |
+| `CataloguePage.jsx` | Filters (accordion; on phones behind a "Filters (n)" button), product grid, search, paging. |
+| `ProductPage.jsx` / `ProductModal.jsx` | Product detail and related items. |
+| `AuthModal.jsx` | Sign-in window: customer name + mobile (Continue), WhatsApp code step, and "Staff login (username)" with username + password. The account card links admins to `/staff/team`. |
+| `StaffTeamPage.jsx` | `/staff/team`, admin only: add staff, edit / reset password, disable / enable access. |
+| `CartDrawer.jsx`, `InterestModal.jsx`, `InquiryHistory.jsx` | Wishlist / inquiry bag, inquiry form, past inquiries. |
+| `AssistantWidget.jsx` | Chat bubble UI for `/api/assistant/chat`. |
+| `WhatsAppWidget.jsx` | WhatsApp hand-off button. |
+| `Staff*Page.jsx`, `CatalogueManagementPage.jsx`, `StaffDateFilter.jsx` | Staff and vendor tools. |
+| `SectionDotsTracker.jsx` | Side dots showing the current section. |
+| `PromotionalBanner.jsx` | Promo carousel. It is commented out in `App.jsx`, so it is not on the homepage. |
+| `AboutPage.js`, `WholesalePage.js` | Written with `createElement` (not JSX) so `build-seo.js` can render them in Node. |
+
+### 2.3 Data files (`client/src/data`)
+
+| File | Contents |
+|---|---|
+| `seoPages.js` | **Main content source**: business details, hero text (`homeHeadingStruck`, `homeHeading`, `homeDescription`), page titles and descriptions, FAQs, wholesale landing pages. |
+| `homeCategories.js` | Category tiles: men 5, women 15, kids 27. Covers come from `public/category_covers` (400px copies) or the old site's `_th.webp`. |
+| `brands.js` | Brand logo file lists (shown as `.webp`). |
+| `testimonialMedia.js` | Testimonials. Covers come from `public/testimonial_covers` (400px copies). |
+| `catalogueCategories.json`, `dealsMap.json`, `products.json` | Client-side catalogue helpers and a product snapshot. |
+| `useCatalogueCollection.js`, `products.js`, `inquiries.js` | Data hooks and helpers. |
+
+### 2.4 Utilities (`client/src/utils`)
+- `api.js`: fetch wrapper (credentials, errors).
+- `pageNavigation.js`: in-app links.
+- `productUrl.js`: product paths.
+- `pageMetadata.js`: titles and meta tags.
+- `visitAnalytics.js`: page and conversion events.
+- `carouselWheel.js`: horizontal wheel and drag for carousels.
+- `rubberBand.js`: edge bounce.
+- `scrollReveal.js`: animations.
+- `staffAccess.js`, `inquirySubmission.js`.
+
+### 2.5 Animations (`utils/scrollReveal.js` + end of `index.css`)
+- **How it works:**
+  - One `IntersectionObserver` (threshold 0.01, bottom margin −6%).
+  - A `MutationObserver` on `#root` tags matching blocks with `data-reveal`.
+  - It reacts only to added elements, not text changes, so the count-up does not trigger rescans.
+- **What animates:**
+  - Section headers, stats cells, video, brand rows, cards, gallery, testimonials, location card, FAQ items, footer columns, catalogue cards, and wholesale page sections.
+  - Selectors are in `TARGETS`.
+  - The hero is deliberately **not** revealed by this script, because it is the LCP element. Its only animation is the strike cut (below), which never hides the text.
+- **Motion:**
+  - Fade + rise 26px (18px on phones) over 0.75 s, ease-out.
+  - Blocks that arrive together are staggered by 70 ms (max 6 steps).
+  - Hiding is instant (`transition: none`); only the reveal transitions.
+  - Afterwards the helper attributes are removed, so each component's own hover and tap transitions keep working.
+- **Disabled** with `prefers-reduced-motion`, without JavaScript, and in print.
+- **Extras (CSS):**
+  - Touch press-in on cards (`scale(.97)`).
+  - Desktop hover lift on category tiles.
+  - Header shadow when `html.page-scrolled`.
+
+### 2.6 Languages
+`t('English text')` looks up `i18n/hindi.js` by the **lower-cased English string**. When you change English text:
+1. Add the new lower-cased key with its Hindi.
+2. Remove the old key.
+
+If a key is missing, the English text is shown. The language is stored in `localStorage.ck_language`.
+
+### 2.7 Styling notes
+- Everything is in `index.css`. Many older mobile rules are scattered through it. The **last blocks** ("Phone polish", "Catalogue on phones", "Smooth animations") hold the current phone rules and win by order.
+- **Do not set `overflow-x: hidden` on `body`.** It made `body` a scroll box and, with `overscroll-behavior: contain`, phones could not scroll. `body` uses `overflow-x: clip`.
+- Main breakpoints: 1024, 900, 768 (phone header), 600 (phone layout), 480, 430.
+- **iPhone edges (11-Dec-2026):** `index.html` has no `viewport-fit=cover`, so iPhone Safari keeps the page inside the safe area. Do not add it back without also padding the fixed header with `env(safe-area-inset-*)`. Phone side margins come from `--mobile-content-gutter` (20px at ≤600px; set in the last "iPhone edges" block); the header uses 16px and staff pages 16px.
+
+### 2.8 Build (`npm run build` in `client/`)
+1. `vite build` builds into `client/dist`. Chunks: `index`, `vendor-react`, `vendor-lenis`, and lazy pages.
+2. `scripts/build-seo.js` then writes:
+   - `index.html` with the static `homeShell` (header logo + hero) and SEO links;
+   - static HTML for `/catalogue`, the wholesale pages and `/about-chaman-knit`;
+   - canonical and OG tags, JSON-LD (business, website, FAQ, breadcrumbs);
+   - `sitemap.xml`, `robots.txt`, `llms.txt`.
+3. **Set `VITE_SITE_URL=https://chamanknit.com`** when building for production. It is used for canonical URLs and the sitemap.
+
+---
+
+## 3. Back end (server)
+
+### 3.1 Request pipeline (`app.js`)
+1. `trust proxy = loopback`: the visitor IP comes from Caddy's `X-Forwarded-For`, so rate limits are counted per visitor.
+2. `/api`: request id, `nosniff`, and an **origin check** (the `Origin` must be in `CLIENT_URL`, comma-separated).
+3. CORS (credentials), then JSON body (64 KB max).
+4. `GET /api/health` → `{"status":"healthy"}`, or 503 when the database is down.
+5. Database-ready guard, then the routes (§3.2), then a 404, then `errorHandler`.
+
+### 3.2 Endpoints
+
+| Method + path | Auth | What it does |
+|---|---|---|
+| `GET /api/products` | public (preview) / user | List and filter products. `collection=trending` works without sign-in. |
+| `GET /api/products/facets` · `/suggestions` · `/resolve` · `/:id` | user | Filter options, search suggestions, URL resolving, product detail |
+| `POST /api/auth/otp/request` · `/otp/verify` | public | Code sign-in, code sent on WhatsApp (§3.4) |
+| `POST /api/auth/quick-signin` | public | Buyer sign-in without a code (only when `SIGNIN_WITHOUT_OTP=true`); 428 for staff/admin/vendor numbers (§3.4) |
+| `POST /api/auth/password-login` | public | Staff/admin `{username, password}` sign-in (§3.4a). 20 per 15 min per IP; 5 wrong → account locked 15 min |
+| `GET/POST /api/manage/staff` · `PATCH /:id` | admin | List admin+staff accounts; create staff; edit name/username/mobile, reset password, `disabled` on/off (staff only) |
+| `GET /api/auth/session` · `POST /logout` | session | Current user, log out |
+| `GET/PUT /api/auth/buyer-profile` | user | Buyer business profile |
+| `GET/PUT/DELETE /api/wishlist[/:id]`, `/api/cart[/:id]` | user | Saved items (wishlist and inquiry bag) |
+| `POST /api/inquiries` · `GET /api/inquiries` | user | Send / list own inquiries (rate-limited 20 per 15 min) |
+| `GET /api/staff/inquiries` · `PATCH /:id` | staff/admin | Inquiry queue, status updates |
+| `POST /api/assistant/chat` | public | Chat assistant (§3.5), 60 per minute |
+| `POST/GET /api/assistant/meetings` | user | Book / list meetings |
+| `POST /api/analytics/events` · `GET /reports` | public / staff | Visit tracking, reports |
+| `/api/manage/catalogue/vendors|brands|categories|products` | vendor/admin | Vendor-owned catalogue CRUD |
+
+### 3.3 Data model (MongoDB database `chamanknit`)
+
+| Model | Purpose |
+|---|---|
+| `Product` | 1,066 catalogue items (brand, title, art no, category/subcategory, price, `img` URL on `catelog.chamanknit.in`, merchandising tags) |
+| `User` | Accounts: phone, name, role (`buyer`, `staff`, `admin`, `vendor`), verifiedAt, demo expiry. Staff login fields: `username` (unique, sparse, lowercase), `passwordHash` (scrypt, `select: false`), `failedLogins`, `lockedUntil`, `lastLoginAt`, `disabled`. Username-only accounts keep the placeholder phone `login:<username>` (shown as empty). |
+| `Session` | Session token hash + expiry (cookie `ck_session`, HTTP-only) |
+| `OtpChallenge` | Pending OTP: HMAC digest, attempts (5), resend time, expiry |
+| `WishlistItem`, `CartItem` | Saved items per user |
+| `Inquiry` | Buyer inquiries (status: pending, reviewed, quoted, samples_dispatched) |
+| `Meeting` | Showroom visit / video call / phone call bookings |
+| `Visit`, `BuyerAnalytics` | Analytics (with retention windows) |
+| `Vendor`, `Brand`, `CatalogueCategory` | Vendor-owned catalogue |
+
+### 3.4 Sign-in (OTP)
+- **Request:**
+  1. The number is normalised to `+91…`.
+  2. A 6-digit code is created and stored as an HMAC (`OTP_SECRET`).
+  3. **Delivery (`deliverCode`), live since 11-Dec-2026: WhatsApp through bot3003.**
+     - `POST OTP_WHATSAPP_URL` (`https://bot3003.45-195-243-26.sslip.io/send`) with header `X-API-Key: OTP_WHATSAPP_KEY` (= `API_KEY` in `C:\bot3003\.env` on miles).
+     - Body `{number: "91XXXXXXXXXX@s.whatsapp.net", message}`; the message is English + Hindi, with the code in `*bold*`.
+     - The miles Caddy block for that host proxies only `/send`, and only from `45.199.139.121`; anything else gets 403. Backup: `C:\caddy\Caddyfile.bak-20261211-170207`.
+     - If WhatsApp is offline the bot queues the message and answers `queued: true`; the response passes `queued` through.
+     - If WhatsApp fails and the SMS webhook is set, the code goes by SMS instead: POST `{phone, code}` to `OTP_WEBHOOK_URL` with `Bearer OTP_WEBHOOK_TOKEN`.
+     - Failure: the challenge is deleted and the answer is 502 "Could not deliver the code. Try again." (a new code can be asked at once). The log line `[otp] WhatsApp delivery to xxxxxx1234 failed: …` masks the number.
+     - With neither channel set, real numbers get 503 "Code delivery is unavailable."
+  4. **Guards for the bot's number:**
+     - While `SIGNIN_WITHOUT_OTP=true`, numbers whose role is `buyer` (including unknown numbers) get 400 and nothing is sent. Only staff/admin/vendor accounts receive codes.
+     - At most `OTP_WHATSAPP_HOURLY_LIMIT` (default 60) WhatsApp codes per hour site-wide (in memory; it resets on restart). Also 12 requests per 15 min per IP, and 30 s between codes for one number.
+  5. The response is `{resendAfter: 30, channel: 'whatsapp'|'sms'}`. `AuthModal` then says "we sent on WhatsApp to xxxxxxxx01".
+- **Verify:** the code is checked (5 attempts), the user is upserted as a buyer, a session is created, and the cookie is set.
+- **Demo Guest:**
+  - Number `0000000000`, always the `buyer` role.
+  - The code is shown on screen.
+  - The session is short and tied to the browser.
+  - It is enabled by `OTP_ALLOW_GUEST_DEMO=true` (or by `OTP_ALLOW_LIVE_DEMO`, or by the local test mode).
+  - Keep it on until SMS is connected; otherwise nobody can sign in.
+- **Demo staff/admin numbers:**
+  - `1234567890` (staff) and `9876543210` (admin).
+  - They work only when `OTP_ALLOW_LIVE_DEMO=true`, or in local development with `OTP_ALLOW_TEST_CODE=true`.
+  - **Never turn `OTP_ALLOW_LIVE_DEMO` on for a live site:** anyone could sign in as admin. It was switched off on 11-Dec-2026.
+- **Staff/admin username + password (§3.4a, live since 11-Dec-2026):**
+  - `POST /api/auth/password-login {username, password}`. The username is lowercased. scrypt runs even for unknown usernames, so timing does not show which names exist.
+  - Wrong password: 401 "Wrong username or password." 5 wrong in a row: `lockedUntil` = +15 min (429). A correct login or an admin password reset clears it.
+  - `disabled` accounts get 403 (only with the right password). `loadSession` ignores disabled accounts, so their open sessions stop working at once.
+  - `loadSession` also never gives staff/admin/vendor rights to a `verified: false` (quick sign-in) session.
+  - Admin page `/staff/team` (`StaffTeamPage.jsx`) → `routes/staffAccountRoutes.js` (`/api/manage/staff`, admin only). It changes **staff** only; admin rows are read-only. Creating staff with the mobile number of an existing customer account turns that account into staff and closes its sessions.
+  - Password reset or disable closes all that account's sessions. Logs: `[auth] password sign-in: <username>`, `[staff] <admin>: created staff <username>` / `<username>: password, disabled …`. Passwords are never logged.
+  - First admin / admin password change: `scripts/setPassword.js <username> admin|staff ["Full Name"]` with the password on stdin (never on the command line). The owner runs `C:\BAILEY\Chaman Knit Admin Password.bat` (hidden input twice; the default username is set inside the bat and is deliberately not written in this public repo).
+  - Hashing: `services/password.js` (scrypt N=16384, r=8, p=1, 16-byte salt, 64-byte key; min 8, max 200 characters).
+- **Real staff/admin accounts by mobile number:** `server/scripts/setAccountRole.js +91XXXXXXXXXX staff|admin|vendor|buyer ["Full Name"]`.
+  - With a name it creates the account if the number has none; without a name the account must already exist.
+  - On the live server the owner runs `C:\BAILEY\Chaman Knit Staff Account.bat` (asks number, role, name; runs the script as user `chamanknit`). `buyer` takes staff access away.
+- **Sign-in without OTP** (`SIGNIN_WITHOUT_OTP=true`, live since 11-Dec-2026):
+  - `GET /api/auth/session` returns `signin: { otp: false, channel: 'whatsapp' }`, so `AuthModal` shows **Continue** instead of **Send OTP**.
+  - **Continue** calls `POST /api/auth/quick-signin {name, phone}`, which is buyers only:
+    - existing staff/admin/vendor numbers get **428**; `AuthModal` then calls `/otp/request` itself and shows the code step (WhatsApp code). With no delivery channel set they get 403;
+    - the Guest and demo numbers are refused (400);
+    - an existing buyer's name is never overwritten (`$setOnInsert`);
+    - rate limit: 20 per 15 min per IP.
+  - New accounts get `otpVerified: false`; the session gets `verified: false`, and the user's `phoneVerified: false` makes the account card say "Signed in" instead of "OTP Verified".
+  - `GET /api/inquiries` from such a session lists only inquiries sent since that sign-in, never older history.
+  - Wishlist and bag are shared with the number's account.
+  - To return to OTP: set `SIGNIN_WITHOUT_OTP=false` and restart. Existing sessions keep working until they expire (7 days).
+
+### 3.5 Assistant (`routes/assistantRoutes.js`)
+**Reply language (11-Dec-2026):** `replyStyle()` picks the customer's own language, not the site switch:
+- Devanagari in the message → `hi`; Roman Hindi words (`HINGLISH_WORDS`: hai, kya, nahi, chahiye, ji, ka/ke/ki…) at least half as many as English function words → `hinglish`; English words → `en`.
+- No clue in the message (e.g. "sweaters under 600") → the style of the customer's last 3 messages → else the site language.
+- Every built-in reply has three versions through `tr(en, hi, hinglish)`.
+- The bots' answers are mostly Hinglish, a few English. If a bot answer's language differs from the customer's and the website has a topic reply for the message, the topic reply in the customer's language is used instead.
+- Hinglish words and fillers (`isFillerWord`) are ignored by the product search, so "sweater hai kya" searches "sweater".
+- `notFoundItem()`: a short availability question ("saree hai", "jeans milegi?", "do you have sarees") with nothing found → "\"saree\" hamare catalogue me nahi mila…" with Gents/Ladies/Kids buttons.
+- `AssistantMiss.language` can be `hinglish`. The AI prompt is told the customer's language.
+
+Flow for each `POST /api/assistant/chat` message (built 11-Dec-2026):
+1. **Turn cap.** After 6 turns the assistant nudges towards WhatsApp; after 8 it hands over to WhatsApp with the chat context prefilled.
+2. **Fixed intents:** meeting booking, category list, viewing the bag or wishlist, and follow-ups on products already shown ("price of the first one").
+3. **Small talk** (`SMALL_TALK`: hi, hello, thanks, bye, ok). It goes to the website's own greeting, before the product search.
+4. **Bots' knowledge** (`services/botKnowledge.js`, a port of the WhatsApp bots' matcher in `C:\bot3006\baileys_server.js`). It is skipped for wishlist/bag actions.
+   - **Category answer:** section (Gents/Ladies/Kids) + category → rate range, brands, size, fabric or colour. Without a section, all sections are listed. It comes with up to 4 matching products and catalogue buttons.
+   - **Direct answer:** important words cover at least 70% of a training question (typo-tolerant), or the whole text is ≥85% similar.
+   - **Keyword rule:** `exact`, `word` or `smart` (typo-tolerant), weighted by priority (×80).
+     - A long message matched by a single loose keyword is "weak". It goes to the AI first and is used only if the AI is off.
+5. **Product search / wishlist and bag actions / WhatsApp escalation / topic replies:** as before. The topic texts were aligned with the bots: no courier, no samples, Fair Price Policy, road or railway transport.
+6. **AI fallback** (`services/aiClient.js`):
+   - Gemini **2.5 Flash-Lite** (`AI_MODEL` can override it), with the key in the `x-goog-api-key` header.
+   - System instructions carry the business facts and rules: same language style as the customer, no invented prices.
+   - The message carries the 4 closest knowledge Q&As, the weak keyword answer and the matching products.
+   - Temperature 0.3, max 350 output tokens, timeout 8 s. Token counts are logged (`journalctl -u chamanknit | grep aiClient`).
+7. **Fallback:** the weak keyword answer, then the generic reply. If products were found, the reply is "Here are the matching styles 👇".
+
+Every answer that did not come from the knowledge is saved in `AssistantMiss`:
+- phone-like numbers are masked;
+- entries are kept for 180 days.
+
+`GET /api/assistant/misses` (staff/admin) lists the most-asked of the last 30 days, for adding to the bots' training.
+
+Response fields used by `AssistantWidget.jsx`:
+- `reply`: WhatsApp-style `*bold*` and links are rendered as bold text and clickable links.
+- `products`, `links` (`[{label, href}]` buttons), `exploreUrl`/`exploreLabel`, `whatsappUrl`, `actions`.
+
+**Knowledge data:**
+- Source: `server/data/bot-knowledge/source/*.json` (copies from VPS miles).
+- `scripts/importBotKnowledge.js` builds `server/data/bot-knowledge/knowledge.json` (543 rows, 53 rules, 717 vocab).
+- Web adaptation:
+  - old site links become `chamanknit.com/catalogue`;
+  - WhatsApp number menus become Men/Women/Kids buttons;
+  - "*designs* likhein" commands become a catalogue button;
+  - call-back promises become a WhatsApp button.
+- Left out: the bank account answer, the old-site login answers and the bots' greetings.
+- `FACT_OVERRIDES` align numbers with the website: since 1985, 40+ years, 12,700+ customers.
+
+**Refresh:**
+```
+scp miles:C:/bot3006/training.json miles:C:/bot3006/auto_replies.json server/data/bot-knowledge/source/
+node server/scripts/importBotKnowledge.js
+```
+Then deploy the server and restart `chamanknit`.
+
+### 3.6 Scripts and data pipeline
+
+```
+server/data/chamanknit-listings-2026-11-12.xlsx
+      └─ scripts/processListings.py ─→ server/data/products.json (1,066 items)
+                                         └─ scripts/seedCatalogue.js ─→ MongoDB products
+server/data/merchandising.js ─→ scripts/seedMerchandising.js ─→ trending / homepage collections
+scripts/setAccountRole.js   set staff/admin/vendor role for a phone number (creates the account when a name is given)
+scripts/setPassword.js      create an admin/staff username + password account, or set its password (password on stdin)
+scripts/analyticsReport.js  print analytics report
+```
+
+### 3.7 Environment (`server/.env`, never commit it)
+
+| Variable | Live value / note |
+|---|---|
+| `NODE_ENV` | `production` |
+| `HOST` / `PORT` | `127.0.0.1` / `4010` |
+| `MONGO_URI` | `mongodb://127.0.0.1:27017/chamanknit` |
+| `CLIENT_URL` | `https://chamanknit.com,https://www.chamanknit.com,https://45-199-139-121.sslip.io` |
+| `OTP_SECRET` | random 64 hex characters (generated on the server, never printed) |
+| `OTP_ALLOW_TEST_CODE` | `false` |
+| `OTP_ALLOW_LIVE_DEMO` | `false` (**never `true` on live**: it opens the demo admin/staff numbers) |
+| `OTP_ALLOW_GUEST_DEMO` | `true` (Guest demo sign-in until SMS is connected) |
+| `SIGNIN_WITHOUT_OTP` | `true` since 11-Dec-2026 (buyers sign in with name + number; `false` puts customers on WhatsApp codes too) |
+| `OTP_WHATSAPP_URL` | `https://bot3003.45-195-243-26.sslip.io/send` (since 11-Dec-2026) |
+| `OTP_WHATSAPP_KEY` | bot3003's `API_KEY`, copied by `C:\BAILEY\Chaman Knit WhatsApp OTP Key.bat` (never printed). Re-run it if bot3003's key changes. |
+| `OTP_WHATSAPP_HOURLY_LIMIT` | not set, so 60 codes per hour |
+| `OTP_WEBHOOK_URL` / `OTP_WEBHOOK_TOKEN` | empty, so SMS is not connected (WhatsApp is used) |
+| `GEMINI_API_KEY` | empty, so there is no AI fallback. The owner sets it with `C:\BAILEY\Chaman Knit Gemini Key.bat` (hidden input, `.env` backed up, AI test). |
+| `AI_MODEL` | optional; default `gemini-2.5-flash-lite` |
+| `CK_TEST_MONGO_URI` | for tests only |
+
+Client build variable: `VITE_SITE_URL` (canonical origin). `VITE_API_URL` is optional; leave it empty for the same origin.
+
+---
+
+## 4. Production server: VPS "linux"
+
+| Item | Value |
+|---|---|
+| Access | `ssh linux`: root@45.199.139.121, key `~/.ssh/linux_ed25519` (password login is off) |
+| OS / size | Ubuntu 24.04.5, 4 vCPU, 16 GB RAM, 200 GB NVMe, 2 GB swap, timezone Asia/Kolkata |
+| Firewall | ufw: 22, 80, 443 only |
+| App | `/srv/chamanknit/app/{client/dist, server}`, owned by the `chamanknit` system user |
+| Services | `chamanknit` (systemd, `node server.js`, Restart=always), `mongod` (MongoDB 8.0, 1 GB cache, 127.0.0.1 only), `caddy` |
+| Node | `/opt/node` (v24.24, official build) |
+| Caddy config | `/etc/caddy/Caddyfile` (local copy in the scratchpad as `Caddyfile.linux`) |
+
+Caddy site blocks:
+- `chamanknit.com`: compression, security headers, cache headers, redirects (`/about`, `*.html`); `/api/*` proxied to 127.0.0.1:4010; other paths served from `client/dist` with `try_files {path} {path}.html /index.html`.
+  - Cache headers:
+    - `/assets/*` 1 year immutable (hashed names);
+    - media (`.webp/.jpg/.png/.svg/.ico/.mp4/.webm`) 30 days + stale-while-revalidate;
+    - **everything else except `/api` (pages, robots.txt, sitemap.xml, llms.txt) `no-cache`** (`@pages` matcher, added 12-Dec).
+  - Before that, HTML had no header, so browsers guessed a freshness time and could show the old page, pointing at deleted asset files, after a deploy. `no-cache` still lets the browser keep the page, but it must revalidate with the ETag every time; an unchanged page costs a 304.
+  - Backup before the change: `/etc/caddy/Caddyfile.bak-20261212-112247`.
+- `www.chamanknit.com` and `new.chamanknit.in` redirect to `https://chamanknit.com{uri}`.
+- `45-199-139-121.sslip.io` serves the same site (a test address that works without DNS).
+
+### 4.1 Deploy the front end (no downtime)
+
+```bash
+# on the dev PC, in ck/client
+VITE_SITE_URL=https://chamanknit.com npm run build
+tar -czf ck-dist.tar.gz -C dist .
+scp ck-dist.tar.gz linux:/tmp/
+# on the server
+cd /srv/chamanknit/app/client
+mkdir dist.new && tar -xzf /tmp/ck-dist.tar.gz -C dist.new
+rm -rf dist.prev && mv dist dist.prev && mv dist.new dist
+chown -R chamanknit:chamanknit dist
+```
+
+**Roll back:** `mv dist dist.bad && mv dist.prev dist`.
+
+### 4.2 Deploy the server code
+1. Copy `server/` without `node_modules` and `.env`.
+2. Run `sudo -u chamanknit npm ci --omit=dev` in `/srv/chamanknit/app/server`.
+3. Run `systemctl restart chamanknit` and check `curl 127.0.0.1:4010/api/health`.
+
+### 4.3 Day-to-day commands
+
+```bash
+systemctl status chamanknit mongod caddy
+journalctl -u chamanknit -n 100          # app log
+journalctl -u caddy -n 100               # HTTPS / certificate log
+mongosh chamanknit                       # database shell
+systemctl reload caddy                   # after editing the Caddyfile (validate first: caddy validate --config /etc/caddy/Caddyfile)
+```
+
+---
+
+## 5. Testing and checks
+- **Server:** `node --test` in `server/`. It needs `CK_TEST_MONGO_URI` pointing at an isolated, seeded database; otherwise it is skipped.
+- **Phone layout:** check 360px and 390px in English and Hindi.
+- **Touch scrolling:** use real touch events (puppeteer CDP `Input.dispatchTouchEvent`). `Input.synthesizeScrollGesture` does not scroll in headless Chrome.
+- **Speed:** Lighthouse mobile. While DNS caches are stale, force the right IP:
+
+  ```bash
+  npx lighthouse https://chamanknit.com/ --form-factor=mobile \
+    --chrome-flags="--headless=new --host-resolver-rules=\"MAP chamanknit.com 45.199.139.121\""
+  ```
+
+  Targets: Performance ≥ 90, Accessibility/Best Practices/SEO = 100, CLS ≈ 0.
+
+---
+
+## 6. Known issues and technical debt
+
+| Issue | Impact | Fix |
+|---|---|---|
+| No database backups | Data loss if the disk or database fails | §8.2 |
+| Product photos hot-linked from `catelog.chamanknit.in` | The catalogue breaks if the old site goes down | §8.4 |
+| Buyers sign in without a code (`SIGNIN_WITHOUT_OTP=true`); WhatsApp codes are used only for staff/admin/vendor | Customer numbers are not proven: leads may be fake, and anyone can use a number's wishlist/bag | When ready, set `SIGNIN_WITHOUT_OTP=false` (customers then get WhatsApp codes too; consider raising `OTP_WHATSAPP_HOURLY_LIMIT`) |
+| WhatsApp codes depend on bot3003 and miles | If bot3003 is logged out or miles is down, staff cannot sign in (502) | Check bot3003 in the Bot Manager; an SMS webhook can be added as a second channel |
+| Nothing from December committed to git | Work can be lost; no history | Commit |
+| Hindi visitors see the English hero for about 0.5 s before React switches it | Small flash | Optionally render a Hindi static shell, or read `ck_language` in an inline script |
+| Placeholders: FAQ 6 `[ANSWER]`; unconfirmed "5 days. 6 markets."; testimonial names | Content gaps | Owner to confirm |
+| Hindi is missing for several long About-page paragraphs and wholesale-page texts (their keys in `hindi.js` were written for older English wording) | Hindi visitors see some English there | Add `hindi.js` keys for the current English strings |
+| Sunday opening time differs: bots 8 AM, website 7 AM | The chat and the page disagree | Owner to confirm, then fix one side |
+| Bot answers are Roman Hinglish even when the site is in Hindi (Devanagari) mode | Mixed script for Hindi visitors | Optional: let the AI translate knowledge answers for `language=hi` (costs AI calls) |
+| `index.css` is one ~8.5k-line file with many overlapping mobile rules | Hard to change safely | Split by section over time |
+| Old PNG logos, Vercel files (`api/`, `vercel.json`), Vercel/Atlas copy | Clutter / stale data | Remove or retire |
+
+---
+
+## 7. Animation and performance rules (keep the site fast)
+1. Animate only `opacity` and `transform`. Never animate width, height, top or margin.
+2. Do not fade, slide or otherwise hide the hero or anything above the fold on load. The one exception is the struck headline's cut (12-Dec), which is safe because the text is visible from the first paint:
+   - `.hero-strike-text` (index.css) is an inline span inside `<s class="hero-title-struck">`. The gold line is its background (`linear-gradient`, `background-size` 0% → 100%), not `text-decoration`, so it can be drawn; on an inline box the background runs across wrapped lines as one strip, so line 1 is cut before line 2. Text colour goes `--hero-ink` → `--hero-muted`.
+   - Timing (12-Dec, owner's requests: "3 times slow", then "grey 1 second after the cut"): 0.5 s pause, cut 0.5–3.5 s, text stays white until 4.5 s, then greys over 2.1 s (done at 6.6 s). Line position `--strike-y`: 52.5% of the text box in Lora, 40% in Noto Serif Devanagari (measured to match the browser's own line-through).
+   - The static `homeShell` in `build-seo.js` has the same span, so the cut starts before React loads. `HeroSection.jsx` reads the static span's animation time (`getAnimations()`) before React replaces it and passes it as `--strike-head` (negative delay), so the cut continues instead of restarting. It plays once per page load (`is-done` afterwards).
+   - `prefers-reduced-motion: reduce` shows the finished state. Windows with "Show animations" off reports reduced motion, so test with puppeteer `emulateMediaFeatures` set to `no-preference` (scratchpad `shooter/strikeanim.mjs`).
+3. **Images:**
+   - Cards need 400px thumbnails; section photos need 720px phone copies.
+   - Always set `width` and `height` and use `loading="lazy"` below the fold.
+4. No render-blocking third-party CSS or JS in `<head>`.
+5. After a UI change, re-run Lighthouse mobile. If Performance drops below 90, find out why before shipping.
+
+---
+
+## 8. Next work: detailed designs
+
+### 8.1 Demo admin sign-in: done 11-Dec-2026
+On the live server:
+- `OTP_ALLOW_LIVE_DEMO=false` and `OTP_ALLOW_GUEST_DEMO=true`.
+- `accountRoutes.js` reads the Guest switch separately.
+
+Verified:
+- `9876543210` returns 503 with no code; `1234567890` is rejected as an invalid number.
+- `0000000000` gets a code. Guest signs in as `buyer`, can open the catalogue, and gets 403 on the staff queue.
+
+Backups on the server: `.env.bak-20261211-143958` and `routes/accountRoutes.js.bak-*`.
+
+### 8.2 Database backups
+- A daily systemd timer (or cron) at 02:30 IST runs `mongodump --db chamanknit --archive=/srv/chamanknit/backup/ck-$(date +%F).gz --gzip`.
+- Keep 14 days.
+- Copy each backup off the server (e.g. `scp`/`rclone` to Google Drive or the dev PC).
+- Test a restore once with `mongorestore --nsFrom chamanknit.* --nsTo ck_restore_test.*`.
+
+### 8.3 Assistant: answer from the miles bot training data first, AI only as fallback (built 11-Dec-2026; see §3.5. The design below was the plan.)
+**Source data** (read-only copies from VPS miles; the newest set is in `C:\bot3006`):
+- `training.json`, an object with:
+  - `rows` (question/answer rows);
+  - `vocab` (synonyms);
+  - `fallback` (text, cooldown);
+  - `videocall_reply`, `designs_hint`, `winter_months`, `catalog_site`, `use_in_ai`, `enabled`.
+- `auto_replies.json`, 59 items with `section`, `match` (`exact` | `word` | `smart`), `priority`, `if_contains[]` (keywords, Hinglish spellings included), `reply`, `faq_q`, and optional `send_folder` / `send_count` / `album_caption` (WhatsApp photo albums).
+- `auto_replies.chamanknit.json`: greeting, STOP and menu replies (WhatsApp-only; mostly not needed on the website).
+
+**Design:**
+1. **Import step** (`server/scripts/importBotKnowledge.js`):
+   - Read the copied files.
+   - Convert them to `server/data/botKnowledge.json`, with entries of the form `{id, section, match, priority, keywords[], answer, answerHi?, links[]}`.
+   - Adapt replies for the web:
+     - drop WhatsApp-only commands ("*design* likh dijiye", "1 dabayein") and photo-folder sends;
+     - replace them with catalogue links (e.g. `/catalogue?category=men&subcategory=…`) and buttons;
+     - turn `*bold*` into plain text or `<strong>`.
+   - Re-run whenever the bots' training changes.
+2. **Matcher** (`server/services/knowledgeMatcher.js`):
+   - Normalise the message: lower-case, strip punctuation and emoji, and map Hinglish spellings through `vocab` (e.g. "kapda", "fabrik" → fabric).
+   - Apply the same match modes as the bots:
+     - `exact`: the whole message equals a keyword;
+     - `word`: a keyword appears as a whole word;
+     - `smart`: a keyword appears as a phrase, or ≥2 keyword tokens are present.
+   - Score by `priority`, keyword length and the number of keyword hits.
+   - Return the best entry above a threshold.
+3. **Order in `POST /api/assistant/chat`:**
+   1. turn cap (unchanged);
+   2. **actions** (add/remove wishlist or bag, book meeting), unchanged;
+   3. **knowledge matcher**: if matched, reply with the stored answer (no AI, no cost) and attach links/buttons;
+   4. existing product search (catalogue query);
+   5. **AI fallback** only when nothing matched, with the top 3 knowledge entries and matching products passed as context, so it stays on-message;
+   6. fixed fallback text ("Maaf kijiye…" + WhatsApp button) if the AI is off or fails.
+4. **Provider-agnostic AI client** (`server/services/aiClient.js`):
+   - Settings: `AI_PROVIDER=gemini|qwen`, `AI_MODEL`, `AI_API_KEY`.
+   - Gemini (`generativelanguage.googleapis.com`) and Qwen (Alibaba Model Studio, OpenAI-compatible endpoint) differ only in the request format.
+   - Timeout 7 s; max 200 output tokens; temperature 0.3.
+   - Log tokens per reply for cost tracking.
+5. **Logging for improvement:** store unmatched questions (text only, no phone numbers) in a collection `AssistantMiss`. Staff reports then show the top unanswered questions, which feed back into the bots' training data.
+6. **Tests:** a fixture of 50 real Hinglish questions with expected answer ids. CI fails if the match rate drops.
+
+**Cost** (11-Dec-2026 list prices):
+- Qwen-flash: $0.05 / $0.40 per million input/output tokens.
+- Gemini 2.5 Flash-Lite: $0.10 / $0.40.
+
+At ~1,650 tokens per AI reply, 10,000 AI replies a month cost roughly ₹115 (Qwen-flash) or ₹180 (Flash-Lite). Most questions are expected to be answered from the training data at no cost.
+
+### 8.4 Copy product photos to the new server
+1. Write a script that downloads each product's `_th.webp` and `_lg.webp` from `catelog.chamanknit.in` into `/srv/chamanknit/media/products/<id>/` (about 1,066 × 2 files; size TBD).
+2. Serve them through Caddy at `/media/*` with long cache headers.
+3. Rewrite `Product.img` (and `products.json`) to `/media/...`.
+4. Keep the old URLs as a fallback in `onError`.
+
+### 8.5 Other small items
+- **SMS OTP (optional now that WhatsApp codes work):** as a second channel, pick a provider (e.g. MSG91 or Fast2SMS with a DLT-registered template). Build a tiny webhook that accepts `{phone, code}` and sends the SMS, then set `OTP_WEBHOOK_URL` and `OTP_WEBHOOK_TOKEN`. WhatsApp is tried first.
+- **Uptime check:** an external monitor (e.g. UptimeRobot) on `https://chamanknit.com/api/health`, alerting by WhatsApp or email.
+- **Hindi static hero:** in `build-seo.js`, also write the Hindi hero. An inline script picks it from `localStorage.ck_language` before first paint.

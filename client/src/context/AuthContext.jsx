@@ -10,11 +10,17 @@ export function AuthProvider({ children }) {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [pendingProduct, setPendingProduct] = useState(null);
   const [pendingAction, setPendingAction] = useState(null);
+  // false while the server has SIGNIN_WITHOUT_OTP on: buyers sign in with name + number only.
+  const [otpRequired, setOtpRequired] = useState(true);
 
   useEffect(() => {
     const controller = new AbortController();
     api('/auth/session', { signal: controller.signal })
-      .then(({ user: sessionUser }) => { if (!controller.signal.aborted) setUser(sessionUser); })
+      .then(({ user: sessionUser, signin }) => {
+        if (controller.signal.aborted) return;
+        setUser(sessionUser);
+        if (signin && signin.otp === false) setOtpRequired(false);
+      })
       .catch(() => {})
       .finally(() => { if (!controller.signal.aborted) setSessionLoading(false); });
     return () => controller.abort();
@@ -96,6 +102,7 @@ export function AuthProvider({ children }) {
   const value = useMemo(() => ({
     user,
     sessionLoading,
+    otpRequired,
     isAuthenticated,
     isAuthModalOpen,
     pendingProduct: pendingProductValue,
@@ -109,6 +116,7 @@ export function AuthProvider({ children }) {
   }), [
     user,
     sessionLoading,
+    otpRequired,
     isAuthenticated,
     isAuthModalOpen,
     pendingProductValue,

@@ -1,6 +1,6 @@
 # Chaman Knit — Luxury Wholesale & Private Label MERN Platform
 
-An enterprise-grade, luxury wholesale knitwear showcase and Request for Quote (RFQ) inquiry portal for **Chaman Knitwear**, Ludhiana, India. Built with a full-stack MERN architecture featuring continuous smooth scrolling, physics-based UI, and an interactive lookbook catalog.
+An enterprise-grade, luxury wholesale knitwear showcase and Request for Quote (RFQ) inquiry portal for **Chaman Knit**, Ludhiana, India. Built with a full-stack MERN architecture featuring continuous smooth scrolling, physics-based UI, and an interactive lookbook catalog.
 
 ---
 

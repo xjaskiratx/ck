@@ -34,7 +34,7 @@ export default function Footer({ scrollToSection, scrollToCategory }) {
               </li>
               <li>
                 <a href="/#catalogue" onClick={(e) => handleNav(e, 'catalogue')}>
-                  {t("Autumn / Winter '25")}
+                  {t("Winter 2026")}
                 </a>
               </li>
               {canUseBuyerTools && <li>
@@ -117,11 +117,11 @@ export default function Footer({ scrollToSection, scrollToCategory }) {
 
           {/* Column 5: Hot */}
           <div className="footer-col">
-            <h3 className="footer-col-title">{t("HOT")}</h3>
+            <h3 className="footer-col-title">{t("TRENDING")}</h3>
             <ul className="footer-links-list">
               <li>
                 <a href="/#deals" onClick={(e) => handleNav(e, 'deals')}>
-                  {t("Hot Wholesale Deals")}
+                  {t("Trending Now")}
                 </a>
               </li>
               <li>
@@ -139,23 +139,25 @@ export default function Footer({ scrollToSection, scrollToCategory }) {
           {/* Left: Business Name & Logo */}
           <div className="footer-bottom-left">
             <div className="footer-brand-lockup">
-              <div className="footer-logo-box">
+              {/* Same white-box logo as the header; "Chaman Knit" is the registered firm name. */}
+              <a href="/" className="logo-lockup footer-logo-lockup" aria-label="Chaman Knit – Don't just buy, buy right!">
                 <img
-                  src="/logo-mark.webp"
+                  src="/chaman_knit_diamond_logo.webp"
                   alt={t("Chaman Knit Logo")}
-                  className="footer-logo-img"
-                  width="36"
-                  height="36"
+                  className="logo-mark-img"
+                  width="70"
+                  height="70"
                   loading="lazy"
                   decoding="async"
                 />
-              </div>
-              <div className="footer-brand-meta">
-                <span className="footer-business-name">{t("Chaman Knitwear Ltd.")}</span>
-                <span className="footer-copyright">
-                  &copy; {new Date().getFullYear()} {t("All Rights Reserved.")}
+                <span className="logo-text-group">
+                  <span className="logo-brand-name">CHAMAN KNIT</span>
+                  <span className="logo-subtext">Don't just buy, buy right!</span>
                 </span>
-              </div>
+              </a>
+              <span className="footer-copyright">
+                &copy; {new Date().getFullYear()} {t("All Rights Reserved.")}
+              </span>
             </div>
           </div>
 

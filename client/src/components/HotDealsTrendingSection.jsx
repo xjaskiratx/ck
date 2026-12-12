@@ -39,28 +39,19 @@ function DealsCarouselRow({ title, items }) {
   );
 }
 
+// Homepage shows only the Trending Now row (Hot Deals was removed in the Dec 2026 update).
 export default function HotDealsTrendingSection() {
   const { t } = useLanguage();
-  const hotDeals = useCatalogueCollection('hot-deals');
   const trending = useCatalogueCollection('trending');
-  const unavailable = hotDeals.error || trending.error;
   return (
-    <section className="deals-trending-section" id="deals">
+    <section className="deals-trending-section" id="deals" aria-label={t("Trending Now")}>
       <div className="deals-trending-container">
         <div className="deals-section-header">
-          <h2 className="deals-main-title">{t("Hot Deals & Trending Now")}</h2>
+          <h2 className="deals-main-title">{t("Trending Now")}</h2>
         </div>
 
-        <DealsCarouselRow
-          title={t("Hot Deals")}
-          items={hotDeals.products}
-        />
-
-        <DealsCarouselRow
-          title={t("Trending Now")}
-          items={trending.products}
-        />
-        {unavailable && <p role="status">{t("Some featured styles could not be loaded.")}</p>}
+        <DealsCarouselRow items={trending.products} />
+        {trending.error && <p role="status">{t("Some featured styles could not be loaded.")}</p>}
       </div>
     </section>
   );

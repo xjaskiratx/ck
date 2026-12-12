@@ -1,19 +1,30 @@
-import {
-  siteOrigin,
-  business,
-  homeHeading,
-  homeDescription,
-  homePage,
-  cataloguePage,
-} from './siteConfig.js';
+export const siteOrigin = new URL(import.meta.env?.VITE_SITE_URL || 'https://ck-final-demo.vercel.app').origin;
+export const business = {
+  name: 'Chaman Knit',
+  phone: '+919877995203',
+  displayPhone: '+91 98779 95203',
+  street: 'Near Daresi Ground, Police Station Division No. 4, Purana Bazar',
+  city: 'Ludhiana',
+  region: 'Punjab',
+  whatsapp: 'https://wa.me/919877995203?text=Please%20send%20the%20Chaman%20Knit%20wholesale%20catalogue.',
+  directions: 'https://www.google.com/maps/dir/?api=1&destination=Chaman+Knit,+Near+Daresi+Ground,+Police+Station+Division+No.+4,+Purana+Bazar,+Ludhiana,+Punjab',
+};
 
-export {
-  siteOrigin,
-  business,
-  homeHeading,
-  homeDescription,
-  homePage,
-  cataloguePage,
+// Struck-through first headline line. "5 days. 6 markets." is an example until Chaman Knit confirms the real numbers.
+export const homeHeadingStruck = '5 days. 6 markets. Away from home.';
+export const homeHeading = ['Stop running markets,', 'Start running your showroom.'];
+export const homeDescription = '500+ brands for men, women and kids, all under one roof. Better prices, quality you can trust, and a team that’s always there for you. Visit us in Ludhiana or order online. Either way, you save time, effort and money while staying close to your business and your family.';
+export const homePage = {
+  title: 'Chaman Knit – Wholesale Winter Wear for Retailers, Ludhiana',
+  description: 'Chaman Knit, Ludhiana: wholesale winter wear for men, women and kids from 500+ brands. Visit our showroom or order online. Supplying retailers in 26 states.',
+  keywords: 'chaman knit, chaman knit ludhiana, chaman knit wholesale, winter wear wholesale ludhiana, wholesale winter wear for retailers, woolen clothes wholesale ludhiana, chaman knit wholesale catalogue, chaman knit wholesale price, chamanknit.in',
+  image: '/og-image.jpg',
+};
+export const cataloguePage = {
+  title: 'Wholesale Clothing Catalogue | Chaman Knit',
+  description: 'Browse wholesale sweaters, cardigans, hoodies, thermals and more for men, women and children from Chaman Knit in Ludhiana.',
+  keywords: 'wholesale clothing catalogue, chaman knit catalogue, chaman knit wholesale catalogue, readymade garments wholesale ludhiana, bulk order garments',
+  image: '/og-image.jpg',
 };
 
 export const wholesalePages = {
@@ -34,7 +45,7 @@ export const wholesalePages = {
     link: 'Women’s Knitwear',
     title: 'Women’s Knitwear Wholesale Ludhiana – Chaman Knit',
     heading: 'Women’s Knitwear Wholesale in Ludhiana',
-    description: 'Ladies sweaters, cardigans, shrugs, hoodies, leggings and tops in bulk. Women’s knitwear wholesale from Chaman Knit Wear, Ludhiana.',
+    description: 'Ladies sweaters, cardigans, shrugs, hoodies, leggings and tops in bulk. Women’s knitwear wholesale from Chaman Knit, Ludhiana.',
     keywords: "women's knitwear wholesale ludhiana, ladies sweater wholesale ludhiana, ladies cardigan wholesale, ladies pullover wholesale, ladies shrug wholesale, ladies jacket wholesale ludhiana, ladies woolen wear wholesale, ladies hoodie wholesale, ladies sweatshirt wholesale, ladies top wholesale ludhiana, women's t-shirt wholesale, ladies thermal wholesale, ladies legging wholesale ludhiana, women's knitwear manufacturer ludhiana, ladies garments bulk supplier",
     sections: [
       ['Sweaters and woollen wear', 'Browse ladies’ sweaters, cardigans, pullovers, shrugs and winter jackets for your shop’s cold-weather range.'],
@@ -56,7 +67,7 @@ export const wholesalePages = {
   },
   '/winter-wear-wholesale-ludhiana': {
     link: 'Winter Wear',
-    title: 'Winter Wear Wholesale Ludhiana – Chaman Knit Wear',
+    title: 'Winter Wear Wholesale Ludhiana – Chaman Knit',
     heading: 'Winter Wear Wholesale in Ludhiana',
     description: 'Woolen clothes, sweaters and thermal wear wholesale for shopkeepers. New winter collection every season from Ludhiana.',
     keywords: 'winter wear wholesale ludhiana, winter clothes wholesale ludhiana, woolen clothes wholesale ludhiana, woolen garments wholesale, winter wear manufacturer ludhiana, sweater wholesale ludhiana, sweater manufacturer ludhiana, hoodie manufacturer ludhiana, jacket manufacturer ludhiana, thermal wear wholesale ludhiana, winter collection wholesale, winter wear bulk supplier, winter wear for retailers, winter wear wholesale market ludhiana, woolen wear wholesale punjab',
@@ -70,16 +81,16 @@ export const wholesalePages = {
     link: 'About Chaman Knit',
     title: 'About Chaman Knit – Hosiery Manufacturer Ludhiana',
     heading: 'Building Trust. Growing Businesses Since 1985.',
-    description: 'Know Chaman Knit Wear, a Ludhiana hosiery and knitwear maker supplying dealers in 26 states since 1985.',
+    description: 'Know Chaman Knit, a Ludhiana hosiery and knitwear maker supplying dealers in 26 states since 1985.',
     keywords: 'about chaman knit, chaman knit, chaman knit manufacturer, chaman knit hosiery, chaman knit knitwear, chaman knit dealer, chaman knit distributor, readymade garments wholesale ludhiana, garment manufacturers in ludhiana, clothing wholesaler ludhiana, knitwear wholesale ludhiana, knitwear wholesale punjab, knitwear wholesale haryana, knitwear wholesale delhi, knitwear wholesale himachal, knitwear wholesale jammu',
     sections: [
-      ['From Ludhiana since 1985', 'Chaman Knit Wear began as a Ludhiana hosiery wholesaler. Today we manufacture our own knitwear and source readymade garments across more than 500 brands for shops and showrooms.'],
+      ['From Ludhiana since 1985', 'Chaman Knit began as a Ludhiana hosiery wholesaler. Today we manufacture our own knitwear and source readymade garments across more than 500 brands for shops and showrooms.'],
       ['Supplying retailers and distributors', 'We have worked with more than 12,700 wholesale customers across 26 states. Our network includes buyers in Punjab, Haryana, Delhi, Himachal Pradesh and Jammu.'],
     ],
   },
   '/wholesale-knitwear-ludhiana': {
     link: 'Wholesale Ordering',
-    title: 'Bulk Garment Orders | Chaman Knit Wear Ludhiana',
+    title: 'Bulk Garment Orders | Chaman Knit Ludhiana',
     heading: 'Order Wholesale Knitwear and Garments',
     description: 'Request the Chaman Knit wholesale catalogue and bulk garment prices. Minimum wholesale order value is ₹75,000.',
     keywords: 'garments wholesale ludhiana, garments distributor ludhiana, wholesale garments supplier, bulk garments supplier, minimum order garments wholesale, wholesale clothing for retailers, wholesale clothes near me, bulk order garments, wholesale catalogue whatsapp',
@@ -92,8 +103,8 @@ export const wholesalePages = {
   '/contact': {
     link: 'Contact & Showroom',
     title: 'Chaman Knit Contact Number & WhatsApp – Ludhiana',
-    heading: 'Contact Chaman Knit Wear in Ludhiana',
-    description: 'Call or WhatsApp Chaman Knit Wear for the wholesale catalogue, rates and dealer enquiries. Visit our Ludhiana showroom.',
+    heading: 'Contact Chaman Knit in Ludhiana',
+    description: 'Call or WhatsApp Chaman Knit for the wholesale catalogue, rates and dealer enquiries. Visit our Ludhiana showroom.',
     keywords: 'chaman knit contact number, chaman knit whatsapp, chaman knit ludhiana, wholesale clothes near me, chamanknit.in',
     sections: [
       ['Showroom address', 'Near Daresi Ground, Police Station Division No. 4, Purana Bazar, Ludhiana, Punjab.'],
@@ -103,12 +114,20 @@ export const wholesalePages = {
   },
 };
 
+// Answers in [square brackets] are placeholders until Chaman Knit supplies the real text.
 export const wholesaleFaqs = [
-  ['Is Chaman Knit a manufacturer or a wholesaler?', 'Both. We manufacture our own knitwear and hosiery in Ludhiana and supply readymade garments from more than 500 brands.'],
+  ['What does Chaman Knit do?', 'We are a wholesale supplier of winter wear in Ludhiana. We stock 500+ brands for men, women and kids under one roof, and we supply retailers in 26 states. We also manufacture some items ourselves.'],
   ['How do I get the latest wholesale catalogue and prices?', 'Message +91 98779 95203 on WhatsApp. Our team can send the current catalogue and confirm prices, stock and dispatch dates.'],
-  ['What is the minimum wholesale order?', 'The minimum wholesale order value is ₹75,000. Production orders can have separate minimum quantities based on the style and yarn.'],
-  ['Can you supply my shop outside Punjab?', 'Yes. We supply retailers and distributors across India, including Haryana, Delhi, Himachal Pradesh and Jammu.'],
+  ['What is the minimum wholesale order?', 'The minimum order value is ₹75,000.'],
+  ['Can you supply my shop outside Punjab?', 'Yes. We supply shops in 26 states and 664 cities across India.'],
+  ['Can I order online without visiting Ludhiana?', 'Yes. You can order on this website, on WhatsApp or on a video call with our team.'],
+  ['Can I mix different brands to reach the ₹75,000 minimum?', '[ANSWER]'],
+  ['How long does delivery take to my city, and what payment options do you accept?', 'We dispatch your goods the same day your payment is confirmed. Delivery takes 1–5 business days after dispatch, depending on your city’s pin code. You can pay by UPI, NEFT/RTGS, or debit or credit card. Cash on delivery and credit are not available.'],
+  ['What if pieces arrive damaged or sizes are wrong?', 'We accept returns only for manufacturing defects.'],
 ];
+
+// Placeholder answers stay out of search-engine FAQ markup and llms.txt.
+export const answeredFaqs = wholesaleFaqs.filter(([, answer]) => !answer.startsWith('['));
 
 export function collectionUrl(page) {
   const query = page.category ? 'category=' + page.category : page.catalogueQuery;
@@ -120,9 +139,9 @@ export function productMetadata(product) {
   const brand = product.brand?.trim();
   const category = { men: 'men’s', women: 'women’s', kids: 'kids’' }[product.category];
   const label = brand && !name.toLowerCase().startsWith(brand.toLowerCase()) ? brand + ' ' + name : name;
-  const details = [`Browse ${label}, a ${category ? category + ' ' : ''}wholesale style from Chaman Knit Wear, Ludhiana.`, product.artNo && 'Style ' + product.artNo + '.'].filter(Boolean).join(' ');
+  const details = [`Browse ${label}, a ${category ? category + ' ' : ''}wholesale style from Chaman Knit, Ludhiana.`, product.artNo && 'Style ' + product.artNo + '.'].filter(Boolean).join(' ');
   return {
-    title: label + ' | Chaman Knit Wear',
+    title: label + ' | Chaman Knit',
     description: details.length > 160 ? details.slice(0, 157).trimEnd() + '…' : details,
     image: product.img || product.images?.[0],
     name: label,
@@ -184,7 +203,7 @@ export function faqSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: wholesaleFaqs.map(([question, answer]) => ({
+    mainEntity: answeredFaqs.map(([question, answer]) => ({
       '@type': 'Question',
       name: question,
       acceptedAnswer: { '@type': 'Answer', text: answer },
@@ -254,7 +273,7 @@ export function aboutPageSchema(origin = siteOrigin) {
   return {
     '@context': 'https://schema.org',
     '@type': 'AboutPage',
-    name: 'About Chaman Knit Wear',
+    name: 'About Chaman Knit',
     description: wholesalePages['/about-chaman-knit'].description,
     url: origin + '/about-chaman-knit',
     mainEntity: { '@id': origin + '/#business' },

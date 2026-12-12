@@ -24,7 +24,7 @@ export default function AboutPage({ page = wholesalePages['/about-chaman-knit'] 
     ),
 
     h('section', { id: 'about-story' },
-      h('h2', null, t('About Chaman Knit Wear')),
+      h('h2', null, t('About Chaman Knit')),
       aboutContent.storyParagraphs.map((para, idx) => h('p', { key: idx, className: 'about-para' }, para)),
     ),
 

@@ -13,17 +13,22 @@ export default function AuthModal() {
   const { t } = useLanguage();
   const {
     user,
+    otpRequired,
     isAuthModalOpen,
     closeAuthModal,
     completeLogin,
     logout,
   } = useAuth();
 
-  const [step, setStep] = useState('details'); // 'details' | 'otp'
+  const [step, setStep] = useState('details'); // 'details' | 'otp' | 'password' (staff login)
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [otpDigits, setOtpDigits] = useState(['', '', '', '', '', '']);
   const [generatedOtp, setGeneratedOtp] = useState('');
+  const [codeChannel, setCodeChannel] = useState(''); // 'whatsapp' | 'sms' | '' (shown on screen)
   const [sending, setSending] = useState(false);
   const [logoutError, setLogoutError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({ name: '', phone: '', otp: '' });
@@ -31,6 +36,7 @@ export default function AuthModal() {
   const [otpStatus, setOtpStatus] = useState('idle'); // 'idle' | 'verifying' | 'verified'
 
   const nameInputRef = useRef(null);
+  const usernameInputRef = useRef(null);
   const otpBoxRefs = useRef([]);
   const verifyTimersRef = useRef([]);
 
@@ -50,6 +56,8 @@ export default function AuthModal() {
       setResendTimer(0);
       setOtpStatus('idle');
       setLogoutError('');
+      setPassword('');
+      setShowPassword(false);
     }
     return () => clearVerifyTimers();
   }, [isAuthModalOpen]);
@@ -60,6 +68,8 @@ export default function AuthModal() {
     const timer = setTimeout(() => {
       if (step === 'details') {
         nameInputRef.current?.focus();
+      } else if (step === 'password') {
+        usernameInputRef.current?.focus();
       } else {
         otpBoxRefs.current[0]?.focus();
       }
@@ -95,6 +105,7 @@ export default function AuthModal() {
     try {
       const result = await api('/auth/otp/request', { method: 'POST', body: { phone } });
       setGeneratedOtp(result.testCode || '');
+      setCodeChannel(result.channel || '');
       setOtpDigits(['', '', '', '', '', '']);
       setFieldErrors({ name: '', phone: '', otp: '' });
       setResendTimer(result.resendAfter);
@@ -130,7 +141,59 @@ export default function AuthModal() {
       return;
     }
 
+    // OTP switched off on the server: sign straight in with name + number.
+    // The Guest demo number (0000000000) still uses the code flow.
+    if (!otpRequired && digits !== '0000000000') {
+      void quickSignIn(trimmedName, digits);
+      return;
+    }
     void requestCode();
+  };
+
+  const quickSignIn = async (trimmedName, digits) => {
+    setSending(true);
+    let needsCode = false;
+    try {
+      const { user: signedInUser } = await api('/auth/quick-signin', {
+        method: 'POST', body: { name: trimmedName, phone: digits, ...signupTracking() },
+      });
+      completeLogin(signedInUser);
+    } catch (error) {
+      // Staff/admin numbers always need a login code (sent on WhatsApp): switch to the code step.
+      if (error.status === 428) needsCode = true;
+      else setFieldErrors((prev) => ({ ...prev, phone: error.message }));
+    } finally {
+      setSending(false);
+    }
+    if (needsCode) await requestCode();
+  };
+
+  // Staff / admin: username + password (accounts are made by the admin on /staff/team).
+  const handlePasswordLogin = async (e) => {
+    e.preventDefault();
+    if (sending) return;
+    const cleanUsername = username.trim().toLowerCase();
+    if (!cleanUsername || !password) {
+      setFieldErrors((prev) => ({ ...prev, password: 'Enter your username and password.' }));
+      return;
+    }
+    setSending(true);
+    try {
+      const { user: signedInUser } = await api('/auth/password-login', {
+        method: 'POST', body: { username: cleanUsername, password },
+      });
+      setPassword('');
+      completeLogin(signedInUser);
+    } catch (error) {
+      setFieldErrors((prev) => ({ ...prev, password: error.message }));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const showStep = (next) => {
+    setFieldErrors({ name: '', phone: '', otp: '', password: '' });
+    setStep(next);
   };
 
   const handleResendOtp = () => {
@@ -267,19 +330,30 @@ export default function AuthModal() {
               <span className="auth-profile-label">{t("Full Name")}</span>
               <span className="auth-profile-val">{user.name}</span>
             </div>
-            <div className="auth-profile-row">
-              <span className="auth-profile-label">{t("PHONE NUMBER")}</span>
-              <span className="auth-profile-val">{user.phone}</span>
-            </div>
+            {user.phone && (
+              <div className="auth-profile-row">
+                <span className="auth-profile-label">{t("PHONE NUMBER")}</span>
+                <span className="auth-profile-val">{user.phone}</span>
+              </div>
+            )}
+            {user.username && (
+              <div className="auth-profile-row">
+                <span className="auth-profile-label">{t("USERNAME")}</span>
+                <span className="auth-profile-val">{user.username}</span>
+              </div>
+            )}
             <div className="auth-profile-row">
               <span className="auth-profile-label">{t("STATUS")}</span>
-              <span className="auth-verified-badge">{t("OTP Verified")}</span>
+              <span className="auth-verified-badge">{user.phoneVerified === false || !user.phone ? t("Signed in") : t("OTP Verified")}</span>
             </div>
           </div>
 
           <div className="auth-actions">
             {['staff', 'admin'].includes(user.role) && window.location.pathname !== '/staff/inquiries' && (
               <a href="/staff/inquiries" target="_blank" rel="noopener noreferrer" className="btn btn-primary auth-submit-btn">{t("Staff inquiry queue")}</a>
+            )}
+            {user.role === 'admin' && window.location.pathname !== '/staff/team' && (
+              <a href="/staff/team" className="btn btn-primary auth-submit-btn">{t("Staff accounts")}</a>
             )}
             <button
               type="button"
@@ -361,14 +435,85 @@ export default function AuthModal() {
           </div>
 
           <button type="submit" className="btn btn-primary auth-submit-btn" disabled={sending}>
-            {sending ? t("Sending…") : t("Send OTP")}
+            {otpRequired
+              ? (sending ? t("Sending…") : t("Send OTP"))
+              : (sending ? t("Signing in…") : t("Continue"))}
           </button>
 
+          <button type="button" className="auth-inline-link auth-alt-link" onClick={() => showStep('password')}>
+            {t("Staff login (username)")}
+          </button>
+        </form>
+      ) : step === 'password' ? (
+        <form key="step-password" className="auth-form auth-step-fade" onSubmit={handlePasswordLogin} noValidate>
+          <h3 className="modal-title" id="authModalTitle">{t("Staff login")}</h3>
+
+          <div className="auth-field">
+            <label htmlFor="auth-username" className="auth-label">{t("Username")}</label>
+            <input
+              ref={usernameInputRef}
+              id="auth-username"
+              type="text"
+              className="auth-input"
+              value={username}
+              onChange={(e) => {
+                setUsername(e.target.value);
+                if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: '' }));
+              }}
+              autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              required
+            />
+          </div>
+
+          <div className="auth-field">
+            <label htmlFor="auth-password" className="auth-label">{t("Password")}</label>
+            <div className="auth-password-wrap">
+              <input
+                id="auth-password"
+                type={showPassword ? 'text' : 'password'}
+                className={`auth-input ${fieldErrors.password ? 'auth-input-error' : ''}`}
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: '' }));
+                }}
+                autoComplete="current-password"
+                aria-invalid={Boolean(fieldErrors.password)}
+                required
+              />
+              <button
+                type="button"
+                className="auth-password-toggle"
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((shown) => !shown)}
+              >
+                {showPassword ? t("Hide") : t("Show")}
+              </button>
+            </div>
+            <div className={`auth-error-wrap ${fieldErrors.password ? 'is-open' : ''}`}>
+              <div className="auth-error-inner">
+                <p className="auth-error" role="alert">{t(fieldErrors.password || '')}</p>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" className="btn btn-primary auth-submit-btn" disabled={sending}>
+            {sending ? t("Signing in…") : t("Log in")}
+          </button>
+
+          <button type="button" className="auth-inline-link auth-alt-link" onClick={() => showStep('details')}>
+            {t("Customer sign-in (name + mobile)")}
+          </button>
         </form>
       ) : (
         <form key="step-otp" className="auth-form auth-step-fade" onSubmit={handleVerifyOtp} noValidate>
           <h3 className="modal-title auth-otp-merged-title" id="authModalTitle">
-            {generatedOtp ? t("Enter the 6-digit code") : `${t("Please enter the 6-digit code we sent to")} ${maskedPhone}`}
+            {generatedOtp
+              ? t("Enter the 6-digit code")
+              : `${t(codeChannel === 'whatsapp' ? "Please enter the 6-digit code we sent on WhatsApp to" : "Please enter the 6-digit code we sent to")} ${maskedPhone}`}
           </h3>
           <div className="auth-change-row">
             <button

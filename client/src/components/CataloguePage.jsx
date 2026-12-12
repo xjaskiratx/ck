@@ -77,10 +77,12 @@ function CatalogueResults({ filters, reset }) {
   );
 }
 
-export default function CataloguePage({ initialQuery = '', initialCategory, initialWeather, initialCollection, initialBrand, onFilterChange }) {
+export default function CataloguePage({ initialQuery = '', initialCategory, initialSubcategory, initialWeather, initialCollection, initialBrand, onFilterChange }) {
   const { t, language } = useLanguage();
-  const [category, setCategory] = useState(() => CATEGORIES.some(({ id }) => id === initialCategory) ? initialCategory : 'all');
-  const [subcategory, setSubcategory] = useState('all');
+  const startCategory = CATEGORIES.some(({ id }) => id === initialCategory) ? initialCategory : 'all';
+  const startSubcategory = startCategory !== 'all' && initialSubcategory ? initialSubcategory : 'all';
+  const [category, setCategory] = useState(startCategory);
+  const [subcategory, setSubcategory] = useState(startSubcategory);
 
   useEffect(() => {
     onFilterChange?.({
@@ -92,7 +94,7 @@ export default function CataloguePage({ initialQuery = '', initialCategory, init
   const [facets, setFacets] = useState(null);
   const [facetsError, setFacetsError] = useState(false);
   const [facetsRetry, setFacetsRetry] = useState(0);
-  const [openCategory, setOpenCategory] = useState('all');
+  const [openCategory, setOpenCategory] = useState(startSubcategory === 'all' ? 'all' : startCategory);
   const [brandFilter, setBrandFilter] = useState(() => initialBrand || 'all');
   const [weatherFilter, setWeatherFilter] = useState(initialWeather === 'Winter' ? 'Winter' : 'all');
   const [collection, setCollection] = useState(() => ['trending', 'hot-deals'].includes(initialCollection) ? initialCollection : 'all');
@@ -116,6 +118,10 @@ export default function CataloguePage({ initialQuery = '', initialCategory, init
   if (query.trim()) params.set('q', catalogueSearch(query));
   const filters = params.toString();
 
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const activeFilterCount = [subcategory !== 'all' || category !== 'all', brandFilter !== 'all', weatherFilter !== 'all', collection !== 'all']
+    .filter(Boolean).length;
+
   const reset = () => { setCategory('all'); setSubcategory('all'); setBrandFilter('all'); setWeatherFilter('all'); setCollection('all'); setQuery(''); setOpenCategory(null); };
   const toggleCategory = (id) => {
     setOpenCategory((current) => current === id ? null : id);
@@ -132,15 +138,31 @@ export default function CataloguePage({ initialQuery = '', initialCategory, init
     <main className="catalogue-page" id="catalogue-page">
       <h1 className="catalogue-index-heading">{t("Wholesale Clothing Catalogue")}</h1>
       <div className="catalogue-page-layout">
-        <aside className="catalogue-sidebar" aria-label={t("Catalogue categories")}>
-          <div className="catalogue-sidebar-title"><span>{t("Browse by category")}</span><button onClick={reset}>{t("Clear")}</button></div>
+        <aside className={`catalogue-sidebar${filtersOpen ? ' is-open' : ''}`} aria-label={t("Catalogue categories")}>
+          <div className="catalogue-sidebar-title">
+            <span className="catalogue-sidebar-label">{t("Browse by category")}</span>
+            {/* Phones: filters start folded so the products are on the first screen. */}
+            <button
+              type="button"
+              className="catalogue-filters-toggle"
+              aria-expanded={filtersOpen}
+              aria-controls="catalogue-filter-list"
+              onClick={() => setFiltersOpen((open) => !open)}
+            >
+              <span>{t("Filters")}{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
+              <i className="catalogue-chevron" aria-hidden="true" />
+            </button>
+            <button onClick={reset}>{t("Clear")}</button>
+          </div>
           {facetsError && (
             <button type="button" onClick={() => { setFacetsError(false); setFacetsRetry((value) => value + 1); }}>
               {t("Retry loading filters")}
             </button>
           )}
-          <div className="catalogue-accordion-list" data-lenis-prevent onClick={(event) => {
+          <div id="catalogue-filter-list" className="catalogue-accordion-list" data-lenis-prevent onClick={(event) => {
             if (event.target.closest('button')) trackEvent('filter_change');
+            // Picking a final option folds the phone filter panel so the results show.
+            if (event.target.closest('.catalogue-accordion-body button')) setFiltersOpen(false);
           }}>
             {categoryItems.map((item) => {
               const isOpen = openCategory === item.id;

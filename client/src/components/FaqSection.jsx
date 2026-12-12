@@ -1,40 +1,9 @@
 import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useState } from 'react';
-import { wholesaleFaqs } from '../data/seoPages';
+// Only FAQs with a real answer (FAQ 6 is still "[ANSWER]" until Chaman Knit confirms it).
+import { answeredFaqs as wholesaleFaqs } from '../data/seoPages';
 
-const FAQS = [
-  ...wholesaleFaqs.map(([question, answer], index) => ({ id: `wholesale-${index + 1}`, question, answer })),
-  {
-    id: 'faq-1',
-    question: 'What are your Minimum Order Quantities (MOQ) for wholesale & private label?',
-    answer:
-      'Our baseline production MOQ starts at 500 units per style (across custom size gradations: S–3XL) for in-stock combed cotton and blended yarns. For custom yarn spinning, bespoke multi-gauge jacquards, or exclusive Pantone-dyed fibers, our production run MOQ is 1,200 units per colorway.'
-  },
-  {
-    id: 'faq-2',
-    question: 'How quickly can you deliver prototype samples and tech pack strike-offs?',
-    answer:
-      'Proto samples and gauge tension swatches are knitted and dispatched within 48 to 72 hours from tech pack approval. Complete pre-production (PP) fit samples with customized trim packages, woven labels, and retail hangtags typically ship within 7–10 working days via international express courier.'
-  },
-  {
-    id: 'faq-3',
-    question: 'Can you match custom Pantone shade references and develop custom yarn blends?',
-    answer:
-      'Yes. Our in-house spectrophotometry lab and automated dyeing plant match PMS swatches within a strict ΔE < 0.5 tolerance. We develop and knit 100% Merino wool, cashmere-cotton, combed organic cotton, alpaca, and recycled poly blends across 3-gauge heavy knits up to 16-gauge ultra-fine computerized bays.'
-  },
-  {
-    id: 'faq-4',
-    question: 'What are your export terms, standard lead times, and FOB logistics ports?',
-    answer:
-      'Bulk production lead times range between 30 and 45 days post-PP approval. We operate on FOB Incoterms via Ludhiana ICD Dry Port (with dedicated container rail transit to Nhava Sheva / JNPT Mumbai) or CIF air freight via Delhi (DEL) / Amritsar (ATQ) airports for expedited capsule drops.'
-  },
-  {
-    id: 'faq-5',
-    question: 'What quality control and pre-shrunk standards are applied to bulk shipments?',
-    answer:
-      'Every production batch undergoes automated steam-tunnel conditioning, pre-shrunk dimensional stabilization (guaranteeing < 3% residual shrinkage), and four-point fabric inspection. All finished garments are needle-detector scanned, barcode verified, moisture-barrier sealed, and palletized for export container transit.'
-  }
-];
+const FAQS = wholesaleFaqs.map(([question, answer], index) => ({ id: `wholesale-${index + 1}`, question, answer }));
 
 export default function FaqSection() {
   const { t } = useLanguage();
@@ -62,7 +31,7 @@ export default function FaqSection() {
           <h2 className="category-heading">{t("FREQUENTLY ASKED QUESTIONS")}</h2>
         </div>
         <p className="faq-sub">
-          {t("Essential details on minimum orders, prototyping, yarn development & FOB export logistics")}
+          {t("Answers to common questions from retailers")}
         </p>
 
         {/* Left-Flush FAQ Items */}

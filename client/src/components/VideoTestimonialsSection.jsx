@@ -25,6 +25,15 @@ export default function VideoTestimonialsSection() {
   const hasFocusRef = useRef(false);
   const dialogRef = useRef(null);
   const playButtonRef = useRef(null);
+  const dialogVideoRef = useRef(null);
+
+  // Skip back/forward in the site's own player (YouTube videos use YouTube's controls).
+  const seekBy = (seconds) => {
+    const video = dialogVideoRef.current;
+    if (!video) return;
+    const end = Number.isFinite(video.duration) ? video.duration : video.currentTime + Math.max(0, seconds);
+    video.currentTime = Math.min(Math.max(0, video.currentTime + seconds), end);
+  };
 
   const [isDragging, setIsDragging] = useState(false);
   const [activeVideo, setActiveVideo] = useState(null);
@@ -249,7 +258,7 @@ export default function VideoTestimonialsSection() {
       <div className="testimonials-container">
         {/* Centered Heading */}
         <div className="category-title-row testimonials-title-row">
-          <h2 className="category-heading">{t("TESTIMONIALS")}</h2>
+          <h2 className="category-heading">{t("Hear it from retailers like you")}</h2>
         </div>
 
         {/* 9:16 Vertical Cards Pendulum Carousel */}
@@ -278,7 +287,7 @@ export default function VideoTestimonialsSection() {
           >
             <div className="testimonials-track" ref={trackRef}>
               {TESTIMONIALS.map((item) => (
-                <article key={item.src} className="vtest-card">
+                <article key={item.youtubeId || item.src} className="vtest-card">
                   <button
                     type="button"
                     className="vtest-media-box vtest-play-button"
@@ -318,7 +327,13 @@ export default function VideoTestimonialsSection() {
           </button>
         </div>
       </div>
-      <dialog ref={dialogRef} className="vtest-dialog" aria-labelledby="testimonial-video-title" onClose={() => {
+      <dialog ref={dialogRef} className="vtest-dialog" aria-labelledby="testimonial-video-title" onKeyDown={(event) => {
+        // ← / → skip 10 seconds in the site's own player; a focused <video> keeps the browser's own keys.
+        if (!activeVideo || activeVideo.youtubeId || event.target === dialogVideoRef.current) return;
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        seekBy(event.key === 'ArrowLeft' ? -10 : 10);
+      }} onClose={() => {
         setActiveVideo(null);
         playButtonRef.current?.focus({ preventScroll: true });
       }}>
@@ -328,33 +343,36 @@ export default function VideoTestimonialsSection() {
               <h3 id="testimonial-video-title">{t(activeVideo.title)}</h3>
               <button type="button" className="drawer-mini-btn" onClick={() => dialogRef.current.close()}>{t("Close")}</button>
             </div>
-            <div className="vtest-video-stage">
-              <video
-                ref={backdropVideoRef}
-                className="vtest-video-backdrop"
-                src={activeVideo.src}
-                poster={activeVideo.poster}
-                muted
-                playsInline
-                autoPlay
-                preload="metadata"
-                aria-hidden="true"
-                tabIndex={-1}
+            {activeVideo.youtubeId ? (
+              <iframe
+                className="vtest-dialog-player"
+                src={`https://www.youtube-nocookie.com/embed/${activeVideo.youtubeId}?autoplay=1&rel=0&playsinline=1`}
+                title={t(activeVideo.title)}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
               />
-              <video
-                className="vtest-video-main"
-                src={activeVideo.src}
-                poster={activeVideo.poster}
-                controls
-                playsInline
-                autoPlay
-                preload="metadata"
-                onPlay={(e) => syncBackdrop('play', e.currentTarget)}
-                onPause={(e) => syncBackdrop('pause', e.currentTarget)}
-                onSeeked={(e) => syncBackdrop('seek', e.currentTarget)}
-                onRateChange={(e) => syncBackdrop('rate', e.currentTarget)}
-              />
-            </div>
+            ) : (
+              <>
+                <video ref={dialogVideoRef} className="vtest-dialog-player" src={activeVideo.src} poster={activeVideo.poster} controls playsInline autoPlay preload="metadata" />
+                <div className="vtest-seek-row">
+                  <button type="button" className="vtest-seek-btn" onClick={() => seekBy(-10)} aria-label={t("Back 10 seconds")}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M3 12a9 9 0 1 0 2.64-6.36L3 8" />
+                      <polyline points="3 3 3 8 8 8" />
+                    </svg>
+                    <span aria-hidden="true">10s</span>
+                  </button>
+                  <button type="button" className="vtest-seek-btn" onClick={() => seekBy(10)} aria-label={t("Forward 10 seconds")}>
+                    <span aria-hidden="true">10s</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
+                      <polyline points="21 3 21 8 16 8" />
+                    </svg>
+                  </button>
+                </div>
+              </>
+            )}
           </>
         )}
       </dialog>
