@@ -350,7 +350,19 @@ export default function CartDrawer({ standaloneLinks = false }) {
                     const displayTitle = item.brand ? `${item.brand} — ${itemTitle}` : itemTitle;
                     return (
                       <div key={item.id} className={`drawer-item ${isRemoving ? 'is-removing' : ''}`}>
-                        <img src={item.img} alt={displayTitle} className="drawer-item-img" width="64" height="80" loading="lazy" decoding="async" />
+                        <img
+                          src={item.img || '/men1.webp'}
+                          alt={displayTitle}
+                          className="drawer-item-img"
+                          width="64"
+                          height="80"
+                          loading="lazy"
+                          decoding="async"
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = '/men1.webp';
+                          }}
+                        />
                         <div className="drawer-item-info">
                           <h5>{displayTitle}</h5>
                           <span className="drawer-item-meta">

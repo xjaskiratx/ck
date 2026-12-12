@@ -171,6 +171,7 @@ html {
   width: 100%;
   min-height: 100%;
   overflow-x: hidden;
+  overflow-x: clip;
   overscroll-behavior-y: contain;
   -webkit-text-size-adjust: 100%;
 }
@@ -3994,6 +3995,9 @@ a.location-clean-val:hover {
     flex: 0 0 auto;
     text-align: center;
   }
+  .logo-text-group {
+    display: none;
+  }
   .tools {
     flex: 0 0 auto;
     width: auto;
@@ -4071,7 +4075,6 @@ a.location-clean-val:hover {
     width: 100%;
     padding: 10px 0 14px;
     margin: 0;
-    scroll-snap-type: x proximity;
   }
   .category-cards-grid::after {
     content: none;

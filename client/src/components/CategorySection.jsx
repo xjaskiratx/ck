@@ -49,10 +49,12 @@ function CategorySection({ category, tiles }) {
 
     let paused = false;
     let previousTime = performance.now();
+    let scrollPos = grid.scrollLeft;
     let frameId;
     const pause = () => { paused = true; };
     const resume = () => {
       paused = false;
+      scrollPos = grid.scrollLeft;
       previousTime = performance.now();
     };
     const tick = (now) => {
@@ -60,8 +62,9 @@ function CategorySection({ category, tiles }) {
       previousTime = now;
       if (!paused && grid.scrollWidth > grid.clientWidth) {
         const maxScroll = grid.scrollWidth - grid.clientWidth;
-        const nextScroll = grid.scrollLeft + elapsed * 0.012;
-        grid.scrollLeft = nextScroll >= maxScroll ? 0 : nextScroll;
+        scrollPos += elapsed * 0.016;
+        if (scrollPos >= maxScroll) scrollPos = 0;
+        grid.scrollLeft = scrollPos;
       }
       frameId = requestAnimationFrame(tick);
     };
@@ -70,6 +73,10 @@ function CategorySection({ category, tiles }) {
     grid.addEventListener('pointerleave', resume);
     grid.addEventListener('pointerdown', pause);
     grid.addEventListener('pointerup', resume);
+    grid.addEventListener('pointercancel', resume);
+    grid.addEventListener('touchstart', pause, { passive: true });
+    grid.addEventListener('touchend', resume, { passive: true });
+    grid.addEventListener('touchcancel', resume, { passive: true });
     grid.addEventListener('focusin', pause);
     grid.addEventListener('focusout', resume);
     frameId = requestAnimationFrame(tick);
@@ -80,6 +87,10 @@ function CategorySection({ category, tiles }) {
       grid.removeEventListener('pointerleave', resume);
       grid.removeEventListener('pointerdown', pause);
       grid.removeEventListener('pointerup', resume);
+      grid.removeEventListener('pointercancel', resume);
+      grid.removeEventListener('touchstart', pause);
+      grid.removeEventListener('touchend', resume);
+      grid.removeEventListener('touchcancel', resume);
       grid.removeEventListener('focusin', pause);
       grid.removeEventListener('focusout', resume);
     };
