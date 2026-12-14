@@ -10,6 +10,7 @@ import { navigateTo } from '../utils/pageNavigation';
 import InquiryHistory from './InquiryHistory';
 import { INQUIRY_STATUS } from '../data/inquiries';
 import { visitHeaders } from '../utils/visitAnalytics';
+import { goToThankYou } from '../utils/thankYou';
 
 function SlotQuantity({ value }) {
   const prevRef = useRef(value);
@@ -203,6 +204,14 @@ export default function CartDrawer({ standaloneLinks = false }) {
         body,
       });
       setReceipt({ ...saved, accountId: user.id });
+      setIsCartOpen(false);
+      goToThankYou({
+        event: 'inquiry',
+        conversionId: saved.reference || saved.inquiryId,
+        reference: saved.reference || '',
+        itemCount: body.items.length,
+        returnTo: window.location.pathname + window.location.search,
+      });
     } catch (error) {
       setSubmitError(error.message);
     } finally {

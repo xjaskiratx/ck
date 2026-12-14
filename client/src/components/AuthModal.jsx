@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../utils/api';
 import { signupTracking } from '../utils/visitAnalytics';
+import { goToThankYou } from '../utils/thankYou';
 
 function normalizePhone(input) {
   const digits = input.replace(/\D/g, '');
@@ -158,6 +159,11 @@ export default function AuthModal() {
         method: 'POST', body: { name: trimmedName, phone: digits, ...signupTracking() },
       });
       completeLogin(signedInUser);
+      goToThankYou({
+        event: 'signin',
+        conversionId: signedInUser?.id || digits,
+        returnTo: window.location.pathname + window.location.search,
+      });
     } catch (error) {
       // Staff/admin numbers always need a login code (sent on WhatsApp): switch to the code step.
       if (error.status === 428) needsCode = true;
@@ -224,6 +230,11 @@ export default function AuthModal() {
         && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const timer = setTimeout(() => {
         completeLogin(verifiedUser);
+        goToThankYou({
+          event: 'signin',
+          conversionId: verifiedUser?.id || phone,
+          returnTo: window.location.pathname + window.location.search,
+        });
       }, reducedMotion ? 180 : 950);
       verifyTimersRef.current.push(timer);
     } catch (error) {

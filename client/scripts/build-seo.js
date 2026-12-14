@@ -116,6 +116,7 @@ for (const [path, title] of [
   ['/staff/reports/session-analytics', 'Session Analytics'],
   ['/staff/reports/buyer-demographics', 'Buyer Demographics'],
   ['/manage/catalogue', 'Manage Catalogue'],
+  ['/thank-you', 'Thank You'],
 ]) {
   await writePage(path, { title: title + ' | Chaman Knit', description: title }, { noindex: true });
 }

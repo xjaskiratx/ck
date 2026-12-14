@@ -40,6 +40,10 @@
       "destination": "/api/dispatch"
     },
     {
+      "source": "/thank-you",
+      "destination": "/"
+    },
+    {
       "source": "/product/:id",
       "destination": "/"
     },

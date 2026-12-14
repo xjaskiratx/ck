@@ -37,6 +37,7 @@ const StaffInquiriesPage = lazy(() => import('./components/StaffInquiriesPage'))
 const StaffReportsPage = lazy(() => import('./components/StaffReportsPage'));
 const CatalogueManagementPage = lazy(() => import('./components/CatalogueManagementPage'));
 const StaffTeamPage = lazy(() => import('./components/StaffTeamPage'));
+const ThankYouPage = lazy(() => import('./components/ThankYouPage'));
 
 function DeferredSection({ id, minHeight = 420, forceLoad = false, children }) {
   const [ready, setReady] = useState(forceLoad);
@@ -602,9 +603,39 @@ function AboutRedirect() {
   return <a href="/about-chaman-knit">About Chaman Knit</a>;
 }
 
+const thankYouPageMeta = {
+  title: 'Thank You | Chaman Knit',
+  description: 'Thank you for connecting with Chaman Knit wholesale knitwear.',
+  noindex: true,
+};
+
+function ThankYouLanding() {
+  usePageMetadata({ page: thankYouPageMeta, missing: true });
+  useEffect(() => { trackPage('thank_you'); }, []);
+  useEffect(() => attachPageVerticalRubberBand(), []);
+  const openCataloguePage = (query = '') => {
+    const search = query.trim();
+    if (search) trackEvent('catalogue_search');
+    navigateTo(search ? '/catalogue?' + new URLSearchParams({ q: search }) : '/catalogue');
+  };
+  return (
+    <>
+      <Header openCataloguePage={openCataloguePage} />
+      <Suspense fallback={null}>
+        <ThankYouPage />
+        <Footer />
+        <CartDrawer standaloneLinks />
+        <AuthModal />
+        <AssistantWidget />
+      </Suspense>
+    </>
+  );
+}
+
 export default function App() {
   const path = window.location.pathname.replace(/\/$/, '');
   if (path === '/about') return <AboutRedirect />;
+  const isThankYou = path === '/thank-you';
   const isAbout = path === '/about-chaman-knit';
   const isWholesaleLanding = WHOLESALE_PATHS.has(path);
   const isStaffPage = path === '/staff/inquiries';
@@ -628,7 +659,7 @@ export default function App() {
             <AuthModal />
           </Suspense>
         </CartProvider>
-      ) : <CartProvider>{isWholesaleLanding ? <WholesaleLanding path={path} isAbout={isAbout} /> : <MainApp />}</CartProvider>}
+      ) : <CartProvider>{isThankYou ? <ThankYouLanding /> : isWholesaleLanding ? <WholesaleLanding path={path} isAbout={isAbout} /> : <MainApp />}</CartProvider>}
     </AuthProvider>
   );
 }
