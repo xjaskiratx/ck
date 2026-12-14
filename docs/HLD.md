@@ -89,6 +89,7 @@ TTLs are 14400 s (4 h), so a DNS change can take up to 4 hours to reach everyone
 | **Catalogue** (`/catalogue`) | Browse 1,066 products. Filter by category, sub-category, brand, weather or collection, and search. On phones, the filters sit behind a "Filters" button. | **Yes** (OTP) |
 | **Product pages** | Photos, wholesale price, specifications, related items. | Yes |
 | **Wishlist and inquiry bag** | Save items; send a wholesale inquiry. | Yes |
+| **Thank-you page** (`/thank-you`, 14-Dec) | Where a buyer lands after signing in or sending an inquiry: confirmation, the inquiry reference, buttons to continue (back to the product they tapped), home or WhatsApp. It is the "conversion" page for Google Ads and Meta ads; it is hidden from Google search. Staff/admin logins do not go there. | Buyer |
 | **Inquiries** | Buyers send inquiries; staff work through them in a queue (`/staff/inquiries`). | Buyer / staff |
 | **Meetings** | Book a showroom visit, video call or phone call (through the assistant). | Yes |
 | **AI assistant** | Chat bubble (bottom-right). It answers in this order: **1. the WhatsApp bots' own training data** (543 Q&As, 53 keyword rules, 717 Hinglish synonyms, price ranges and brands per category, at no cost); **2. product search** in the catalogue; **3. Gemini 2.5 Flash-Lite** only when nothing else answers (needs `GEMINI_API_KEY`). It also adds or removes wishlist and bag items and books meetings. Unanswered questions are logged for staff (`/api/assistant/misses`). | Partly |
@@ -241,11 +242,20 @@ Security:
 - Fixed while merging: `siteConfig.js` still had "Chaman Knit Wear" and the old headline; its landing-page list missed `/contact` and `/winter-wear-wholesale-ludhiana` (the build now stops if that list is wrong); hero buttons and `/#section` links landed under the header once sections loaded lazily (they now load all sections first).
 - Tested locally: all server tests (Jaskirat's 6 + WhatsApp 15 + staff 30 + chat 15), phone checks in English and Hindi at 360/390px, every landing page, hero animation.
 
+**Live: Jaskirat's Android fixes and the thank-you page (14-Dec)**
+- On 12-Dec Jaskirat merged the December branch into `main` himself and added an Android-fix commit; on 14-Dec he added `/thank-you`. His `main` merge had brought back the old `siteConfig.js` ("Chaman Knit Wear", old headline, landing-page list without Contact/Winter wear) and dropped the chat-link guard, so `main` was **not** deployed as is. Instead his two new commits were merged into `live-site-dec-2026` on top of the 12-Dec merge (commits `c831d30`, `c394b45`) and that went live.
+- What visitors get: Android scrolling fixes (no sideways page scroll, carousels stop while a finger is on them, sections fade in a little earlier), image fallbacks, stronger API security headers, and the thank-you page.
+- Changed on top of his work: staff/admin logins skip the thank-you page and are not counted as ad leads; "Continue" returns the buyer to the product they tapped; the WhatsApp button's message was broken (two `?text=`), fixed; "Signed in" instead of "Account verified" (buyers use no code); Hindi text; long inquiry references wrap on phones; the visit counter accepts the page (it was refused).
+- Not taken from his Android commit: `viewport-fit=cover` (removed on 11-Dec for the iPhone notch) and hiding "CHAMAN KNIT" in the header at 601–768px (phones already hide it).
+- Tested: server tests 6/6, staff API 30/30, chat 15 cases, phone checks 17/17 in English and Hindi at 360/390px, the thank-you flow (sign-in, inquiry, reload, staff) locally; on the live site the phone checks and the thank-you page.
+- The ad conversions are pushed to `dataLayer`, but **no Google Ads / Meta Pixel tag is installed yet**, so nothing is counted by the ad platforms until those tags (IDs from the ads accounts) are added.
+
 ### Next steps (in priority order)
 
 | # | Task | Why | Owner |
 |---|---|---|---|
-| 1 | **Put the merged branch live and onto `main`** (12-Dec): the December work is on GitHub branch `live-site-dec-2026`, merged with Jaskirat's 7 newer `main` commits and tested locally (see "Merge with Jaskirat's work" below). Next: deploy it, then open a pull request into `main` | Until then the live site and GitHub `main` are two different versions | Dev |
+| 1 | **Get the live version onto GitHub `main`** (14-Dec): the live site is branch `live-site-dec-2026` (merged with all of Jaskirat's work up to `f8ac5c3`, deployed 14-Dec). Push the branch, then open a pull request into `main`, so Jaskirat builds on the live version and his next merge does not bring back "Chaman Knit Wear" or the short landing-page list | `main` still has those old values; deploying `main` as is would undo live fixes | Dev |
+| 1b | **Add the Google Ads / Meta Pixel tags** (IDs from the ads accounts), so the thank-you page's `sign_up` / `generate_lead` events are counted | The page is ready, but without the tags no ad platform sees the conversions | Chaman Knit + Dev |
 | 2 | **Daily MongoDB backup** (`mongodump` + copy off the server) | Nothing backs up the database today: accounts, inquiries and meetings would be lost | Dev |
 | 3 | **Make the first admin**: run `C:\BAILEY\Chaman Knit Admin Password.bat` (type the admin username and password there), sign in through "Staff login (username)", then add staff on `/staff/team`. Later, decide whether customers also get WhatsApp codes (`SIGNIN_WITHOUT_OTP=false`) | No admin or staff account exists on the live site yet, so nobody can open the staff queue, reports or the Staff accounts page. | Chaman Knit |
 | 4 | **Turn on Gemini**: create a key at aistudio.google.com (billing on), then run `C:\BAILEY\Chaman Knit Gemini Key.bat` | Until then, questions outside the bots' data get a generic reply. About ₹18 per 1,000 AI replies. | Chaman Knit |

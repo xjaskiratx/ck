@@ -104,14 +104,13 @@ Below-the-fold sections, pages and modals load lazily with `React.lazy`.
 | `Footer.jsx` | Link columns (two columns on phones) and the registered name "Chaman Knit". |
 | `CataloguePage.jsx` | Filters (accordion; on phones behind a "Filters (n)" button), product grid, search, paging. |
 | `ProductPage.jsx` / `ProductModal.jsx` | Product detail and related items. |
-| `AuthModal.jsx` | Sign-in window: customer name + mobile (Continue), WhatsApp code step, and "Staff login (username)" with username + password. The account card links admins to `/staff/team`. |
+| `AuthModal.jsx` | Sign-in window: customer name + mobile (Continue), WhatsApp code step, and "Staff login (username)" with username + password. The account card links admins to `/staff/team`. After a **buyer** signs in (`finishSignIn`) the page goes to `/thank-you`; staff/admin logins stay where they are. |
+| `ThankYouPage.jsx` (+ `ThankYouLanding` in `App.jsx`) | `/thank-you` (Jaskirat, 14-Dec): the page after a buyer signs in or sends an inquiry bag, for Google Ads / Meta conversions. Reads `sessionStorage.ck_thank_you_context` (event, conversion id, inquiry reference, item count, return path; no phone or name in the URL). Buttons: Continue (back to the product the buyer tapped, or the page they were on; else the catalogue), Home, WhatsApp (text carries the inquiry reference). Never refreshes itself. `noindex, nofollow`. |
 | `StaffTeamPage.jsx` | `/staff/team`, admin only: add staff, edit / reset password, disable / enable access. |
 | `CartDrawer.jsx`, `InterestModal.jsx`, `InquiryHistory.jsx` | Wishlist / inquiry bag, inquiry form, past inquiries. |
 | `AssistantWidget.jsx` | Chat bubble UI for `/api/assistant/chat`. |
-| `WhatsAppWidget.jsx` | WhatsApp hand-off button. |
 | `Staff*Page.jsx`, `CatalogueManagementPage.jsx`, `StaffDateFilter.jsx` | Staff and vendor tools. |
 | `SectionDotsTracker.jsx` | Side dots showing the current section. |
-| `PromotionalBanner.jsx` | Promo carousel. It is commented out in `App.jsx`, so it is not on the homepage. |
 | `AboutPage.js`, `WholesalePage.js` | Written with `createElement` (not JSX) so `build-seo.js` can render them in Node. |
 
 ### 2.3 Data files (`client/src/data`)
@@ -123,8 +122,7 @@ Below-the-fold sections, pages and modals load lazily with `React.lazy`.
 | `homeCategories.js` | Category tiles: men 5, women 15, kids 27. Covers come from `public/category_covers` (400px copies) or the old site's `_th.webp`. |
 | `brands.js` | Brand logo file lists (shown as `.webp`). |
 | `testimonialMedia.js` | Testimonials. Covers come from `public/testimonial_covers` (400px copies). |
-| `catalogueCategories.json`, `dealsMap.json`, `products.json` | Client-side catalogue helpers and a product snapshot. |
-| `useCatalogueCollection.js`, `products.js`, `inquiries.js` | Data hooks and helpers. |
+| `useCatalogueCollection.js`, `products.js`, `inquiries.js` | Data hooks and helpers (the old `products.json` / `dealsMap.json` snapshots were removed in the 12-Dec merge; products come from the API). |
 
 ### 2.4 Utilities (`client/src/utils`)
 - `api.js`: fetch wrapper (credentials, errors).
@@ -132,7 +130,8 @@ Below-the-fold sections, pages and modals load lazily with `React.lazy`.
 - `productUrl.js`: product paths.
 - `pageMetadata.js`: titles and meta tags.
 - `visitAnalytics.js`: page and conversion events.
-- `carouselWheel.js`: horizontal wheel and drag for carousels, plus `attachAutoScroll(el, { speed })` (Jaskirat): slow auto-drift that keeps a sub-pixel position and pauses off-screen, on a hidden tab, on touch/hover/focus and for reduced motion. Category tiles use speed 0.012.
+- `thankYou.js`: `goToThankYou()` stores the context and opens `/thank-you`; `fireAdConversionOnce()` pushes `sign_up` / `generate_lead` to `window.dataLayer` and calls `gtag` / `fbq` **if those tags are on the page** (they are not installed yet), at most once per conversion id per tab (`sessionStorage.ck_thank_you_fired`), so a reload does not count twice.
+- `carouselWheel.js`: horizontal wheel and drag for carousels, plus `attachAutoScroll(el, { speed })` (Jaskirat): slow auto-drift that keeps a sub-pixel position and pauses off-screen, on a hidden tab, on hover/focus and for reduced motion. **A finger on the carousel holds it still** (touchstart → pause; resume 1.2 s after touchend so a fling can finish). Pointer events alone are not enough: the browser fires `pointercancel` as a swipe starts, which used to restart the drift mid-swipe on Android. Category tiles use speed 0.016 (14-Dec, was 0.012).
 - **Deferred home sections** (`App.jsx`, `DeferredSection`): Trending, categories, gallery, testimonials, location, FAQ and footer render when the visitor comes within 500px; until then an empty `<section id=… data-deferred-placeholder>` holds the place. Jumping to a section (hero buttons, header links, `/#id` links) sets `loadAllSections`, waits in `whenSectionsSettled` until no placeholder is left and the page height is steady, then scrolls. Cart, login, interest form and chat mount after the page is idle (~1.2 s) or at once when opened.
 - `rubberBand.js`: edge bounce.
 - `scrollReveal.js`: animations.
@@ -140,7 +139,7 @@ Below-the-fold sections, pages and modals load lazily with `React.lazy`.
 
 ### 2.5 Animations (`utils/scrollReveal.js` + end of `index.css`)
 - **How it works:**
-  - One `IntersectionObserver` (threshold 0.01, bottom margin −6%).
+  - One `IntersectionObserver` (threshold 0.01, root margin `80px 0px -2% 0px`: blocks start revealing just before they scroll in; 14-Dec Android fix, was bottom −6%).
   - A `MutationObserver` on `#root` tags matching blocks with `data-reveal`.
   - It reacts only to added elements, not text changes, so the count-up does not trigger rescans.
 - **What animates:**
@@ -167,15 +166,16 @@ If a key is missing, the English text is shown. The language is stored in `local
 
 ### 2.7 Styling notes
 - Everything is in `index.css`. Many older mobile rules are scattered through it. The **last blocks** ("Phone polish", "Catalogue on phones", "Smooth animations") hold the current phone rules and win by order.
-- **Do not set `overflow-x: hidden` on `body`.** It made `body` a scroll box and, with `overscroll-behavior: contain`, phones could not scroll. `body` uses `overflow-x: clip`.
+- **Do not set `overflow-x: hidden` on `body`.** It made `body` a scroll box and, with `overscroll-behavior: contain`, phones could not scroll. `body` uses `overflow-x: clip`, and since 14-Dec `html` too (`hidden` first as a fallback for old browsers, then `clip`).
+- The header's "CHAMAN KNIT" name hides at ≤600px (`.header .logo-text-group`); between 601 and 768px it stays (Jaskirat's 16e7b74 hid it there too; not taken, the search bar has room).
 - Main breakpoints: 1024, 900, 768 (phone header), 600 (phone layout), 480, 430.
-- **iPhone edges (11-Dec-2026):** `index.html` has no `viewport-fit=cover`, so iPhone Safari keeps the page inside the safe area. Do not add it back without also padding the fixed header with `env(safe-area-inset-*)`. Phone side margins come from `--mobile-content-gutter` (20px at ≤600px; set in the last "iPhone edges" block); the header uses 16px and staff pages 16px.
+- **iPhone edges (11-Dec-2026):** `index.html` has no `viewport-fit=cover`, so iPhone Safari keeps the page inside the safe area. Do not add it back without also padding the fixed header with `env(safe-area-inset-*)`. (Jaskirat's Android commit 16e7b74 re-added it; it was taken out again on 14-Dec, commit c394b45.) Phone side margins come from `--mobile-content-gutter` (20px at ≤600px; set in the last "iPhone edges" block); the header uses 16px and staff pages 16px.
 
 ### 2.8 Build (`npm run build` in `client/`)
 1. `vite build` builds into `client/dist`. Chunks: `index`, `vendor-react`, `vendor-lenis`, and lazy pages.
 2. `scripts/build-seo.js` then writes:
    - `index.html` with the static `homeShell` (header logo + hero) and SEO links;
-   - static HTML for `/catalogue`, the wholesale pages and `/about-chaman-knit`;
+   - static HTML for `/catalogue`, the wholesale pages and `/about-chaman-knit`, plus `noindex` shells for staff pages and `/thank-you` (`thank-you.html`, served by Caddy's `try_files {path}.html`);
    - canonical and OG tags, JSON-LD (business, website, FAQ, breadcrumbs);
    - `sitemap.xml`, `robots.txt`, `llms.txt`.
 3. **Set `VITE_SITE_URL=https://chamanknit.com`** when building for production. It is used for canonical URLs and the sitemap.
@@ -185,8 +185,8 @@ If a key is missing, the English text is shown. The language is stored in `local
 ## 3. Back end (server)
 
 ### 3.1 Request pipeline (`app.js`)
-1. `trust proxy = loopback`: the visitor IP comes from Caddy's `X-Forwarded-For`, so rate limits are counted per visitor.
-2. `/api`: request id, `nosniff`, and an **origin check** (the `Origin` must be in `CLIENT_URL`, comma-separated).
+1. `trust proxy = 1` (14-Dec, was `loopback`): exactly one proxy sits in front (Caddy on the server, which replaces `X-Forwarded-For`; or Vercel's edge for Jaskirat's demo), so the visitor IP is taken from that one hop and rate limits count per visitor. Safe here because Node listens on 127.0.0.1 only.
+2. `/api`: request id, security headers (`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Content-Security-Policy: default-src 'none'`), and an **origin check** (the `Origin` must be in `CLIENT_URL`, comma-separated; live: `https://chamanknit.com,https://www.chamanknit.com,https://45-199-139-121.sslip.io`). Rate-limit counters reset when a window ends or 10,000 addresses are held.
 3. CORS (credentials), then JSON body (64 KB max).
 4. `GET /api/health` → `{"status":"healthy"}`, or 503 when the database is down.
 5. Database-ready guard, then the routes (§3.2), then a 404, then `errorHandler`.
@@ -208,7 +208,7 @@ If a key is missing, the English text is shown. The language is stored in `local
 | `GET /api/staff/inquiries` · `PATCH /:id` | staff/admin | Inquiry queue, status updates |
 | `POST /api/assistant/chat` | public | Chat assistant (§3.5), 60 per minute |
 | `POST/GET /api/assistant/meetings` | user | Book / list meetings |
-| `POST /api/analytics/events` · `GET /reports` | public / staff | Visit tracking, reports |
+| `POST /api/analytics/events` · `GET /reports` | public / staff | Visit tracking, reports. A `page_view` must name a known page type (`services/visitAnalytics.js` `pageTypes`: home, catalogue, product, wholesale_guide, contact, thank_you), otherwise 400. Add the type there when a new page calls `trackPage()`. |
 | `/api/manage/catalogue/vendors|brands|categories|products` | vendor/admin | Vendor-owned catalogue CRUD |
 
 ### 3.3 Data model (MongoDB database `chamanknit`)
@@ -405,12 +405,26 @@ rm -rf dist.prev && mv dist dist.prev && mv dist.new dist
 chown -R chamanknit:chamanknit dist
 ```
 
-**Roll back:** `mv dist dist.bad && mv dist.prev dist`.
+**Roll back:** `mv dist dist.bad && mv dist.prev dist`. The site as it was before the 14-Dec deploy is kept in `client/dist.before-20261214`.
 
 ### 4.2 Deploy the server code
-1. Copy `server/` without `node_modules` and `.env`.
-2. Run `sudo -u chamanknit npm ci --omit=dev` in `/srv/chamanknit/app/server`.
-3. Run `systemctl restart chamanknit` and check `curl 127.0.0.1:4010/api/health`.
+The server folder is **not a git checkout** (so `git pull` does not apply there); it is a copy of `server/` from a commit, plus `.env` and the gitignored bot-knowledge source.
+```bash
+# on the dev PC, in ck: only tracked files, so no .env, node_modules or bank/bot source
+git archive --format=tar.gz -o ck-server.tar.gz <commit> server
+scp ck-server.tar.gz linux:/tmp/
+# on the server
+cd /srv/chamanknit/app
+tar -czf /srv/chamanknit/backups/server-before-$(date +%Y%m%d-%H%M%S).tgz --exclude=server/node_modules server
+mkdir -p /tmp/ck-new && tar -xzf /tmp/ck-server.tar.gz -C /tmp/ck-new && cp -a /tmp/ck-new/server/. server/
+chown -R chamanknit:chamanknit server
+# only when package-lock.json changed:
+sudo -u chamanknit npm ci --omit=dev --prefix server
+systemctl restart chamanknit && curl 127.0.0.1:4010/api/health
+```
+New Mongoose indexes are built by the app on start (non-unique, a second or two for this catalogue). **Roll back:** extract the backup `.tgz` over `server/` and restart. Last backup: `server-before-20261214-094912.tgz` (the December server, before Jaskirat's merged code went live).
+
+To see which files a deploy will change, compare md5 sums with line endings stripped (the server copy has some CRLF files from the Windows checkout): `tr -d '\r' < file | md5sum` on both sides.
 
 ### 4.3 Day-to-day commands
 
@@ -450,6 +464,7 @@ systemctl reload caddy                   # after editing the Caddyfile (validate
 | Issue | Impact | Fix |
 |---|---|---|
 | No database backups | Data loss if the disk or database fails | §8.2 |
+| The inquiry bag is not emptied after an inquiry is sent (seen while testing `/thank-you` on 14-Dec; same before) | A buyer's next inquiry repeats the earlier items unless they remove them | Decide with Chaman Knit; if wanted, clear the saved `cart` items after `POST /api/inquiries` succeeds |
 | Product photos hot-linked from `catelog.chamanknit.in` | The catalogue breaks if the old site goes down | §8.4 |
 | Buyers sign in without a code (`SIGNIN_WITHOUT_OTP=true`); WhatsApp codes are used only for staff/admin/vendor | Customer numbers are not proven: leads may be fake, and anyone can use a number's wishlist/bag | When ready, set `SIGNIN_WITHOUT_OTP=false` (customers then get WhatsApp codes too; consider raising `OTP_WHATSAPP_HOURLY_LIMIT`) |
 | WhatsApp codes depend on bot3003 and miles | If bot3003 is logged out or miles is down, staff cannot sign in (502) | Check bot3003 in the Bot Manager; an SMS webhook can be added as a second channel |
