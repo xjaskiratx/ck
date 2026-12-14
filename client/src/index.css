@@ -171,6 +171,7 @@ html {
   width: 100%;
   min-height: 100%;
   overflow-x: hidden;
+  overflow-x: clip;
   overscroll-behavior-y: contain;
   -webkit-text-size-adjust: 100%;
 }
@@ -3995,6 +3996,8 @@ a.location-clean-val:hover {
     flex: 0 0 auto;
     text-align: center;
   }
+  /* The logo name hides at phone width further down (.header .logo-text-group). Between 601 and
+     768px it stays: the search bar has room there, and the live header shows "CHAMAN KNIT". */
   .tools {
     flex: 0 0 auto;
     width: auto;
@@ -8583,4 +8586,135 @@ html.page-scrolled .header {
   padding: 12px;
   border-radius: 10px;
   background: var(--creme-bg);
+}
+
+/* ==========================================================================
+   Thank You Page (Lead Capture for Google Ads & Meta Ads)
+   ========================================================================== */
+.thank-you-page {
+  min-height: calc(100vh - var(--nav-height) - 180px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--nav-top) + var(--nav-height) + 40px) 16px 56px;
+}
+
+.thank-you-card {
+  width: 100%;
+  max-width: 620px;
+  background: #ffffff;
+  border: 1px solid var(--blue-border);
+  border-radius: 20px;
+  padding: clamp(28px, 5vw, 48px) clamp(20px, 4.5vw, 44px);
+  text-align: center;
+  box-shadow: 0 18px 46px rgba(8, 21, 66, 0.08);
+}
+
+.thank-you-badge {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #dff3e4;
+  color: #1b5e20;
+}
+
+.thank-you-eyebrow {
+  margin: 0 0 8px;
+  font: 700 12.5px var(--font-outfit);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #8a5f2c;
+}
+
+.thank-you-title {
+  margin: 0 0 14px;
+  font: 700 clamp(24px, 4vw, 34px)/1.2 var(--font-lora);
+  color: var(--blue-deep);
+}
+
+.thank-you-desc {
+  margin: 0 auto 24px;
+  max-width: 48ch;
+  font: 400 16px/1.6 var(--font-outfit);
+  color: var(--blue-primary);
+}
+
+.thank-you-ref-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 0 auto 26px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: var(--creme-bg);
+  border: 1px dashed var(--blue-border);
+}
+
+.thank-you-ref-label {
+  font: 600 12px var(--font-outfit);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--blue-muted);
+}
+
+.thank-you-ref-code {
+  /* References run to ~28 characters (RFQ-6B1F…): shrink on phones and break rather than spill out. */
+  font: 700 clamp(16px, 4.6vw, 22px) var(--font-outfit);
+  color: var(--blue-deep);
+  letter-spacing: 0.4px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.thank-you-ref-meta {
+  font: 500 13.5px var(--font-outfit);
+  color: var(--blue-primary);
+}
+
+.thank-you-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.thank-you-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 9999px;
+  font: 600 15px var(--font-outfit);
+  text-decoration: none;
+}
+
+/* The plain .btn-primary has no colour of its own on this page; same gold as the other page buttons. */
+.thank-you-btn-primary {
+  background: #fcb800;
+  color: var(--blue-deep);
+  border: 1px solid #fcb800;
+}
+
+.thank-you-btn-secondary {
+  background: var(--creme-bg);
+  color: var(--blue-deep);
+  border: 1px solid var(--blue-border);
+}
+
+.thank-you-btn-whatsapp {
+  background: #25d366;
+  color: #081542;
+}
+
+.thank-you-note {
+  margin: 0;
+  font: 400 13px/1.5 var(--font-outfit);
+  color: var(--blue-muted);
 }

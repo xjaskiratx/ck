@@ -251,6 +251,12 @@ export function attachAutoScroll(el, { speed = 0.022 } = {}) {
     frameId = requestAnimationFrame(tick);
   };
 
+  // A finger on the carousel holds it still. The browser fires pointercancel as soon as a swipe
+  // starts, so pointer events alone would restart the drift mid-swipe and fight the finger
+  // (the Android bug from 16e7b74). Wait a moment after the finger lifts so a fling can finish.
+  let touching = false;
+  let touchResumeTimer = null;
+
   const pause = () => {
     paused = true;
     stopLoop();
@@ -259,8 +265,21 @@ export function attachAutoScroll(el, { speed = 0.022 } = {}) {
     if (e.pointerType === 'mouse') pause();
   };
   const resume = () => {
+    if (touching) return;
     paused = false;
     startLoop();
+  };
+  const handleTouchStart = () => {
+    clearTimeout(touchResumeTimer);
+    touching = true;
+    pause();
+  };
+  const handleTouchEnd = () => {
+    clearTimeout(touchResumeTimer);
+    touchResumeTimer = setTimeout(() => {
+      touching = false;
+      resume();
+    }, 1200);
   };
 
   const tick = (now) => {
@@ -318,10 +337,17 @@ export function attachAutoScroll(el, { speed = 0.022 } = {}) {
   el.addEventListener('pointercancel', resume);
   el.addEventListener('focusin', pause);
   el.addEventListener('focusout', resume);
+  el.addEventListener('touchstart', handleTouchStart, { passive: true });
+  el.addEventListener('touchend', handleTouchEnd, { passive: true });
+  el.addEventListener('touchcancel', handleTouchEnd, { passive: true });
   document.addEventListener('visibilitychange', handleVisibility);
 
   return () => {
     stopLoop();
+    clearTimeout(touchResumeTimer);
+    el.removeEventListener('touchstart', handleTouchStart);
+    el.removeEventListener('touchend', handleTouchEnd);
+    el.removeEventListener('touchcancel', handleTouchEnd);
     observer?.disconnect();
     resizeObserver?.disconnect();
     el.removeEventListener('pointerenter', pauseOnMouse);

@@ -5,7 +5,8 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{1
 export const publicEvents = new Set([
   'page_view', 'engaged', 'catalogue_search', 'filter_change', 'wishlist_add', 'bag_add', 'whatsapp_click',
 ]);
-export const pageTypes = new Set(['home', 'catalogue', 'product', 'wholesale_guide', 'contact']);
+// thank_you: the /thank-you page after a buyer signs in or sends an inquiry (ThankYouPage.jsx).
+export const pageTypes = new Set(['home', 'catalogue', 'product', 'wholesale_guide', 'contact', 'thank_you']);
 
 export function readAttribution(input) {
   if (!input || typeof input !== 'object') return undefined;

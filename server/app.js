@@ -14,6 +14,9 @@ import { isDatabaseReady } from './config/db.js';
 
 export function createApp() {
   const app = express();
+  // One proxy sits in front: Caddy on this machine (which replaces X-Forwarded-For) or Vercel's edge.
+  // Take the visitor IP from that one hop, so rate limits are per visitor.
+  app.set('trust proxy', 1);
   const origins = new Set(
     (process.env.CLIENT_URL || 'http://localhost:3001,http://127.0.0.1:3001')
       .split(',')
@@ -24,8 +27,6 @@ export function createApp() {
     if (host) origins.add(`https://${host.replace(/^https?:\/\//, '')}`);
   }
   app.disable('x-powered-by');
-  // Behind a reverse proxy on the same machine (Caddy), take the visitor IP from X-Forwarded-For so rate limits are per visitor.
-  app.set('trust proxy', 'loopback');
   app.use('/api', (req, res, next) => {
     req.id = randomUUID();
     res.set({

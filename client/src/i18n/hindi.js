@@ -629,5 +629,17 @@ export default {
   "customers shopping": "ख़रीदारी करते ग्राहक",
   "our office": "हमारा ऑफ़िस",
   "accounts team": "अकाउंट्स टीम",
-  "around the showroom": "शोरूम की झलक"
+  "around the showroom": "शोरूम की झलक",
+  "thank you for signing in to chaman knit!": "चमन निट में प्रवेश करने के लिए धन्यवाद!",
+  "thank you! your wholesale inquiry has been submitted.": "धन्यवाद! आपकी थोक पूछताछ भेज दी गई है।",
+  "our merchandising desk has received your inquiry bag and will connect with you shortly with wholesale pricing and dispatch details.": "हमारी टीम को आपकी पूछताछ की थैली मिल गई है। वे जल्द ही थोक दाम और भेजने की जानकारी के साथ आपसे संपर्क करेंगे।",
+  "you now have full access to our wholesale catalogue, pricing details, wishlist, and inquiry bag.": "अब आप हमारी पूरी थोक वस्त्र सूची, दाम, पसंदीदा वस्त्र और पूछताछ की थैली देख सकते हैं।",
+  "inquiry reference": "पूछताछ संख्या",
+  "style included": "डिज़ाइन शामिल",
+  "styles included": "डिज़ाइन शामिल",
+  "continue where you left off": "जहाँ छोड़ा था वहीं से आगे बढ़ें",
+  "browse full catalogue": "पूरी वस्त्र सूची देखें",
+  "back to home": "मुख्य पेज पर जाएँ",
+  "chat on whatsapp": "व्हाट्सऐप पर बात करें",
+  "this page will not refresh automatically. use the buttons above whenever you are ready to continue.": "यह पेज अपने-आप नहीं बदलेगा। जब तैयार हों, ऊपर के बटन से आगे बढ़ें।"
 };

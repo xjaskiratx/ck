@@ -126,8 +126,13 @@ function ProductCard({
             fetchpriority="low"
             draggable="false"
             onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = '/men1.webp';
+              const img = e.currentTarget;
+              if (product.img && img.getAttribute('src') !== product.img) {
+                img.src = product.img;
+                return;
+              }
+              img.onerror = null;
+              img.src = '/men1.webp';
             }}
           />
         </a>

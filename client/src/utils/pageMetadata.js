@@ -13,8 +13,8 @@ export function usePageMetadata({ product, catalogue = false, locked = false, pe
       const path = product?.url || (page || locked ? window.location.pathname.replace(/\/$/, '') : catalogue ? '/catalogue' : '/');
       const canonical = new URL(path, siteOrigin).href;
       const image = new URL(metadata.image || '/og-image.jpg', siteOrigin).href;
-      const robots = missing ? 'noindex, nofollow' : 'index, follow';
-      document.title = missing ? 'Product unavailable | Chaman Knit' : metadata.title;
+      const robots = missing || page?.noindex ? 'noindex, nofollow' : 'index, follow';
+      document.title = page?.noindex ? metadata.title : missing ? 'Product unavailable | Chaman Knit' : metadata.title;
 
       function update(selector, tagName, attributes) {
         let tag = document.head.querySelector(selector);

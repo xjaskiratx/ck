@@ -47,8 +47,8 @@ function CategorySection({ category, tiles }) {
     const grid = gridRef.current;
     if (!grid) return undefined;
     // Shared helper: pauses off-screen, on a hidden tab, on touch/hover/focus; skips reduced motion.
-    // 0.012 px/ms keeps the slow drift the category tiles had before.
-    return attachAutoScroll(grid, { speed: 0.012 });
+    // 0.016 px/ms: the category drift speed Jaskirat set in the Android fix (16e7b74).
+    return attachAutoScroll(grid, { speed: 0.016 });
   }, [tiles.length]);
 
   return (

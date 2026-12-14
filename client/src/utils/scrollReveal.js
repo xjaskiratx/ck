@@ -55,7 +55,7 @@ export function installScrollReveal() {
       setTimeout(() => finish(el), delay + DURATION_MS + 150);
     });
     // threshold ~0: carousel cards that only peek in at the edge (the "swipe for more" hint) must show too.
-  }, { threshold: 0.01, rootMargin: '0px 0px -6% 0px' });
+  }, { threshold: 0.01, rootMargin: '80px 0px -2% 0px' });
 
   let scheduled = false;
   const scan = () => {

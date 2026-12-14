@@ -3,6 +3,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../utils/api';
 import { signupTracking } from '../utils/visitAnalytics';
+import { goToThankYou } from '../utils/thankYou';
+import { getProductPath } from '../utils/productUrl';
 
 function normalizePhone(input) {
   const digits = input.replace(/\D/g, '');
@@ -18,7 +20,17 @@ export default function AuthModal() {
     closeAuthModal,
     completeLogin,
     logout,
+    pendingProduct,
   } = useAuth();
+
+  // Buyer sign-in → /thank-you (the ad conversion page); "Continue" there goes back to the product
+  // they tapped, or to the page they were on. Staff and admin logins are not leads: they stay put.
+  const finishSignIn = (signedInUser, fallbackId) => {
+    const returnTo = pendingProduct ? getProductPath(pendingProduct) : window.location.pathname + window.location.search;
+    completeLogin(signedInUser);
+    if (['staff', 'admin'].includes(signedInUser?.role)) return;
+    goToThankYou({ event: 'signin', conversionId: signedInUser?.id || fallbackId, returnTo });
+  };
 
   const [step, setStep] = useState('details'); // 'details' | 'otp' | 'password' (staff login)
   const [username, setUsername] = useState('');
@@ -157,7 +169,7 @@ export default function AuthModal() {
       const { user: signedInUser } = await api('/auth/quick-signin', {
         method: 'POST', body: { name: trimmedName, phone: digits, ...signupTracking() },
       });
-      completeLogin(signedInUser);
+      finishSignIn(signedInUser, digits);
     } catch (error) {
       // Staff/admin numbers always need a login code (sent on WhatsApp): switch to the code step.
       if (error.status === 428) needsCode = true;
@@ -223,7 +235,7 @@ export default function AuthModal() {
       const reducedMotion = typeof window !== 'undefined'
         && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const timer = setTimeout(() => {
-        completeLogin(verifiedUser);
+        finishSignIn(verifiedUser, phone);
       }, reducedMotion ? 180 : 950);
       verifyTimersRef.current.push(timer);
     } catch (error) {
