@@ -218,7 +218,7 @@ If a key is missing, the English text is shown. The language is stored in `local
 
 | Model | Purpose |
 |---|---|
-| `Product` | 1,066 catalogue items (brand, title, art no, category/subcategory, price, `img` URL on `catelog.chamanknit.in`, merchandising tags) |
+| `Product` | 1,066 catalogue items (brand, title, art no, category/subcategory, price, `img`/`images` paths under `/product_images/` (local copies since 14-Dec; before that URLs on `catelog.chamanknit.in`), merchandising tags) |
 | `User` | Accounts: phone, name, role (`buyer`, `staff`, `admin`, `vendor`), verifiedAt, demo expiry. Staff login fields: `username` (unique, sparse, lowercase), `passwordHash` (scrypt, `select: false`), `failedLogins`, `lockedUntil`, `lastLoginAt`, `disabled`. Username-only accounts keep the placeholder phone `login:<username>` (shown as empty). |
 | `Session` | Session token hash + expiry (cookie `ck_session`, HTTP-only) |
 | `OtpChallenge` | Pending OTP: HMAC digest, attempts (5), resend time, expiry |
@@ -411,7 +411,7 @@ rm -rf dist.prev && mv dist dist.prev && mv dist.new dist
 chown -R chamanknit:chamanknit dist
 ```
 
-**Roll back:** `mv dist dist.bad && mv dist.prev dist`. The site as it was before the 14-Dec deploy is kept in `client/dist.before-20261214`.
+**Roll back:** `mv dist dist.bad && mv dist.prev dist`. The site as it was before the 14-Dec deploy is kept in `client/dist.before-20261214`. For the photo deploy (14-Dec, 22:52) the old `dist` was renamed to `client/dist.before-photos-20261214-225213` instead of using `dist.prev`, so nothing was deleted.
 
 ### 4.2 Deploy the server code
 The server folder is **not a git checkout** (so `git pull` does not apply there); it is a copy of `server/` from a commit, plus `.env` and the gitignored bot-knowledge source.
@@ -428,7 +428,7 @@ chown -R chamanknit:chamanknit server
 sudo -u chamanknit npm ci --omit=dev --prefix server
 systemctl restart chamanknit && curl 127.0.0.1:4010/api/health
 ```
-New Mongoose indexes are built by the app on start (non-unique, a second or two for this catalogue). **Roll back:** extract the backup `.tgz` over `server/` and restart. Last backup: `server-before-20261214-094912.tgz` (the December server, before Jaskirat's merged code went live).
+New Mongoose indexes are built by the app on start (non-unique, a second or two for this catalogue). **Roll back:** extract the backup `.tgz` over `server/` and restart. Last backup: `server-before-20261214-225213.tgz` (before the photo-switch scripts were added, d010e97). The one before: `server-before-20261214-094912.tgz` (the December server, before Jaskirat's merged code went live).
 
 To see which files a deploy will change, compare md5 sums with line endings stripped (the server copy has some CRLF files from the Windows checkout): `tr -d '\r' < file | md5sum` on both sides.
 
@@ -471,7 +471,7 @@ systemctl reload caddy                   # after editing the Caddyfile (validate
 |---|---|---|
 | No database backups | Data loss if the disk or database fails | §8.2 |
 | The inquiry bag is not emptied after an inquiry is sent (seen while testing `/thank-you` on 14-Dec; same before) | A buyer's next inquiry repeats the earlier items unless they remove them | Decide with Chaman Knit; if wanted, clear the saved `cart` items after `POST /api/inquiries` succeeds |
-| Product photos hot-linked from `catelog.chamanknit.in` | The catalogue breaks if the old site goes down | Local copies, card thumbnails and the switch script are ready (14-Dec, branch `feature/product-thumbnails`); not yet switched on live. §8.4 |
+| Home page "Shop by Category" tiles still hot-linked from `catelog.chamanknit.in` | Those 37 tile pictures break if the old site goes down | Product photos were switched to the local copies on 14-Dec (§8.4). The tiles in `client/src/data/homeCategories.js` still point at the old site's `_th.webp` files; all 37 have a local copy in `product_images/thumbs/`, so they can be pointed there. |
 | Buyers sign in without a code (`SIGNIN_WITHOUT_OTP=true`); WhatsApp codes are used only for staff/admin/vendor | Customer numbers are not proven: leads may be fake, and anyone can use a number's wishlist/bag | When ready, set `SIGNIN_WITHOUT_OTP=false` (customers then get WhatsApp codes too; consider raising `OTP_WHATSAPP_HOURLY_LIMIT`) |
 | WhatsApp codes depend on bot3003 and miles | If bot3003 is logged out or miles is down, staff cannot sign in (502) | Check bot3003 in the Bot Manager; an SMS webhook can be added as a second channel |
 | Nothing from December committed to git | Work can be lost; no history | Commit |
@@ -567,10 +567,10 @@ Backups on the server: `.env.bak-20261211-143958` and `routes/accountRoutes.js.b
 
 At ~1,650 tokens per AI reply, 10,000 AI replies a month cost roughly ₹115 (Qwen-flash) or ₹180 (Flash-Lite). Most questions are expected to be answered from the training data at no cost.
 
-### 8.4 Switch product photos to the local copies (prepared 14-Dec-2026; not yet run on live)
+### 8.4 Switch product photos to the local copies (done on live 14-Dec-2026, 22:52 IST)
 **Where things stand:**
 - `client/public/product_images/` has all 1,253 photos of the 1,066 products, 640px WebP, named `<productId>_<hash>.webp` (Jaskirat, 12-Dec). `server/data/products.json` points at them.
-- The live database still points at `https://catelog.chamanknit.in/uploads/products/<productId>/<hash>_lg.webp`.
+- Until 14-Dec the live database pointed at `https://catelog.chamanknit.in/uploads/products/<productId>/<hash>_lg.webp`. Since the switch it points at the local copies (see "Live run" below).
 - `client/public/product_images/thumbs/` has a 400px copy of each (quality 75, ~23 KB on average, 28 MB in all), made by `client/scripts/make-product-thumbs.py`. Run it again (`--check` only reports) whenever photos are added.
 
 **Mapping check (14-Dec):** the live database (read only) was compared with `products.json` and the files.
@@ -608,6 +608,20 @@ At ~1,650 tokens per AI reply, 10,000 AI replies a month cost roughly ₹115 (Qw
   - a missing small copy falls back to the full photo.
 
   Also passed: the 17 home-page checks, the 19 sign-in/inquiry/thank-you/staff-code checks, and server tests 7/7.
+
+**Live run (14-Dec-2026, from `main` = d010e97 after PR #1 was merged):**
+- Front end deployed (§4.1). The old site was kept as `client/dist.before-photos-20261214-225213`.
+- Server code deployed (§4.2). The live server files were first compared with d010e97 (line endings ignored): the only difference was the three new files. Backup: `server-before-20261214-225213.tgz`. No `npm ci` and no restart were needed, because no file the app loads had changed.
+- Database backup: `/srv/chamanknit/backups/mongo-chamanknit-before-photo-switch-20261214-225225.gz` (`mongodump --gzip`, all 15 collections; root-only file).
+- Dry run: 1,066 to switch, none left alone.
+- Apply: 1,066 of 1,066 switched. Old URLs: `/srv/chamanknit/backups/product-images-before-20261214-172253.json` (the name is in UTC). A fingerprint of every other product field was identical before and after. A second dry run found nothing left to do.
+- Checks after the switch:
+  - all 2,506 photo and thumbnail URLs return 200 `image/webp`, the same size as the build, with the 30-day cache header;
+  - phone checks (360/390px, English/Hindi): 21/21 (cards use the 400px copy, ~23 KB each; no full-size photo fetched for cards; a blocked thumbnail falls back to the full photo; no errors; nothing wider than the screen);
+  - home page checks: 17/17 in both EN 390 and HI 360;
+  - signed in (owner's Chrome, staff account): catalogue 24/24 cards on the small copy, product page shows the 640px photo, search suggestions use the small copy.
+  - Not checked on live: the bag drawer, because no buyer account was used (it was checked on the local copy).
+- Undo, if ever needed: `node scripts/switchProductImages.js --rollback /srv/chamanknit/backups/product-images-before-20261214-172253.json`.
 
 Caddy already sends `Cache-Control: public, max-age=2592000` for `.webp`, so no Caddy change is needed. File names carry the photo hash, so a changed photo gets a new name.
 

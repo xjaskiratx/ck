@@ -39,7 +39,7 @@ flowchart LR
   end
 
   subgraph EXT[External services]
-    IMG["catelog.chamanknit.in<br/>(old PHP site on Hostinger)<br/>product photos"]
+    IMG["catelog.chamanknit.in<br/>(old PHP site on Hostinger)<br/>home category tile photos"]
     YT[YouTube<br/>showroom + testimonial videos]
     GF[Google Fonts]
     WA[WhatsApp<br/>wa.me links]
@@ -74,7 +74,7 @@ The website was removed from miles on 11-Dec-2026. Its bots' `training.json` and
 | `chamanknit.com` | webhostbox nameservers (old hosting cPanel, "Zone Editor") | A → `45.199.139.121` | **Main website** |
 | `www.chamanknit.com` | same | CNAME → `chamanknit.com` | Redirects to main |
 | `new.chamanknit.in` | Hostinger hPanel | A → `45.199.139.121` | Old test name; redirects to main |
-| `catelog.chamanknit.in` | Hostinger | Hostinger hosting | Old PHP catalogue. **Still serves all product photos.** |
+| `catelog.chamanknit.in` | Hostinger | Hostinger hosting | Old PHP catalogue. Product photos moved to chamanknit.com on 14-Dec; it still serves the 37 "Shop by Category" tile pictures on the home page. |
 | `chamanknit.com` MX | webhostbox | Google Workspace | Email (`info@chamanknit.com`). **Do not change.** |
 
 TTLs are 14400 s (4 h), so a DNS change can take up to 4 hours to reach everyone.
@@ -254,14 +254,14 @@ Security:
 
 | # | Task | Why | Owner |
 |---|---|---|---|
-| 1 | **Get the live version onto GitHub `main`** (14-Dec): the live site is branch `live-site-dec-2026` (merged with all of Jaskirat's work up to `f8ac5c3`, deployed 14-Dec). Push the branch, then open a pull request into `main`, so Jaskirat builds on the live version and his next merge does not bring back "Chaman Knit Wear" or the short landing-page list | `main` still has those old values; deploying `main` as is would undo live fixes | Dev |
+| 1 | ~~Get the live version onto GitHub `main`~~ **Done 14-Dec**: `main` was brought up to the live version (31b78ef), then PR #1 (d010e97) was merged and deployed, so `main` = live. From now on every change goes through a feature branch and a PR into `main` | Keeps Jaskirat's next merge from bringing back old values | Dev |
 | 1b | **Add the Google Ads / Meta Pixel tags** (IDs from the ads accounts), so the thank-you page's `sign_up` / `generate_lead` events are counted | The page is ready, but without the tags no ad platform sees the conversions | Chaman Knit + Dev |
 | 2 | **Daily MongoDB backup** (`mongodump` + copy off the server) | Nothing backs up the database today: accounts, inquiries and meetings would be lost | Dev |
 | 3 | **Make the first admin**: run `C:\BAILEY\Chaman Knit Admin Password.bat` (type the admin username and password there), sign in through "Staff login (username)", then add staff on `/staff/team`. Later, decide whether customers also get WhatsApp codes (`SIGNIN_WITHOUT_OTP=false`) | No admin or staff account exists on the live site yet, so nobody can open the staff queue, reports or the Staff accounts page. | Chaman Knit |
 | 4 | **Turn on Gemini**: create a key at aistudio.google.com (billing on), then run `C:\BAILEY\Chaman Knit Gemini Key.bat` | Until then, questions outside the bots' data get a generic reply. About ₹18 per 1,000 AI replies. | Chaman Knit |
 | 5 | **Confirm Sunday hours**: the bots say **8 AM–2 PM**, the website says **7 AM–2 PM** | The chat (bot data) and the page disagree | Chaman Knit |
 | 5b | Keep the bot data in step: after the bots' training changes, re-copy `training.json` / `auto_replies.json` and run `node scripts/importBotKnowledge.js`, then deploy (an automatic nightly copy is possible) | The website would otherwise answer from older data | Dev |
-| 6 | **Switch product photos to the local copies** | Prepared and tested on 14-Dec on branch `feature/product-thumbnails`, **not yet run on live**. All 1,253 local photos were checked against the live database and the old site's pictures: every one matches. 400px card copies were made in `product_images/thumbs/`; phones need ~400px, so 400 rather than ~320. Cards, bag, search and chat now use the small copy. The switch script changes only the photo links, keeps a backup and can undo. Steps: deploy, back up the database, dry run, apply, phone check (LLD §8.4). Note: the product page goes from the old 1086px photo to the 640px copy (slightly softer close up). | Dev |
+| 6 | ~~Switch product photos to the local copies~~ **Done on live 14-Dec-2026** (PR #1, d010e97) | All 1,066 products now use the photos on chamanknit.com: cards, bag, search and chat use the 400px copy, the product page the 640px copy (slightly softer close up than the old 1086px photo). Database backed up first; the switch can be undone. Details and backups: LLD §8.4. Left: point the 37 home page category tiles at the local copies too (LLD §6). | Dev |
 | 7 | **Fill the remaining content gaps**: FAQ 6 ("mix brands to reach ₹75,000?"); confirm "5 days. 6 markets."; testimonial names/cities; old-FAQ conflicts (founding year, customer count, Sunday hours, WhatsApp number) | Placeholder or unconfirmed text | Chaman Knit |
 | 9 | Uptime monitoring and alerts (site down, certificate, disk) | Nobody is told if the site goes down | Dev |
 | 10 | Clean-ups: delete unused PNG logos and old Vercel files, and reseed or retire the old Vercel/Atlas copy | Less confusion | Dev |
