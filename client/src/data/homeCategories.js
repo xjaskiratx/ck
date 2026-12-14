@@ -1,12 +1,22 @@
 // Homepage "Shop by Category" tiles, taken from catelog.chamanknit.in/category-grid.php (Dec 2026).
 // `subcategory` must match the catalogue filter value exactly. `img` is the category's uploaded
 // cover photo where one exists, otherwise the photo the old site shows for that category.
+// The paths below are the old site's; every picture is now served from this site:
+// - category covers (/uploads/categories/…): 400px copies in public/category_covers;
+// - product photos (/uploads/products/<id>/<hash>_th.webp): the product's own 400px copy in
+//   public/product_images/thumbs (made by scripts/make-product-thumbs.py), with the 640px photo as `full`
+//   so a missing small copy falls back to it.
 const SOURCE = 'https://catelog.chamanknit.in';
+const OLD_PRODUCT_TH = /^\/uploads\/products\/(\d+)\/([0-9a-f]+)_th\.webp$/;
 
-// Category covers on the old site are full size (up to 115 KB); 400px copies live in public/category_covers.
-const coverUrl = (path) => (path.startsWith('/uploads/categories/') ? `/category_covers/${path.split('/').pop()}` : SOURCE + path);
+function cover(path) {
+  if (path.startsWith('/uploads/categories/')) return { img: `/category_covers/${path.split('/').pop()}` };
+  const photo = OLD_PRODUCT_TH.exec(path);
+  if (photo) return { img: `/product_images/thumbs/${photo[1]}_${photo[2]}.webp`, full: `/product_images/${photo[1]}_${photo[2]}.webp` };
+  return { img: SOURCE + path };
+}
 
-const tile = (title, subcategory, path) => ({ title, subcategory: subcategory || title, img: coverUrl(path) });
+const tile = (title, subcategory, path) => ({ title, subcategory: subcategory || title, ...cover(path) });
 
 export const HOME_CATEGORIES = {
   men: [

@@ -121,7 +121,7 @@ Below-the-fold sections, pages and modals load lazily with `React.lazy`.
 |---|---|
 | `siteConfig.js` | **Small site facts used on every page** (from Jaskirat's 6-Dec split, content updated 12-Dec): `business`, `siteOrigin` (default `https://chamanknit.com`), hero text (`homeHeadingStruck`, `homeHeading`, `homeDescription`), `homePage`/`cataloguePage` titles, and `WHOLESALE_PATHS` (must equal the `wholesalePages` keys; `build-seo.js` stops the build otherwise). Kept small so the main bundle need not load `seoPages.js`. |
 | `seoPages.js` | Long copy: wholesale landing pages, About content, FAQs, JSON-LD schema builders. Re-exports everything from `siteConfig.js`. Loaded lazily by `App.jsx` (landing pages) and `pageMetadata.js`. |
-| `homeCategories.js` | Category tiles: men 5, women 15, kids 27. Covers come from `public/category_covers` (400px copies) or the old site's `_th.webp`. |
+| `homeCategories.js` | Category tiles: men 5, women 15, kids 27. The paths are the old site's, but every picture is served locally: 10 category covers from `public/category_covers` (400px copies), 37 product photos from `product_images/thumbs/` (400px), falling back to the 640px photo, then `/men1.webp`. |
 | `brands.js` | Brand logo file lists (shown as `.webp`). |
 | `testimonialMedia.js` | Testimonials. Covers come from `public/testimonial_covers` (400px copies). |
 | `useCatalogueCollection.js`, `products.js`, `inquiries.js` | Data hooks and helpers (the old `products.json` / `dealsMap.json` snapshots were removed in the 12-Dec merge; products come from the API). |
@@ -471,7 +471,7 @@ systemctl reload caddy                   # after editing the Caddyfile (validate
 |---|---|---|
 | No database backups | Data loss if the disk or database fails | §8.2 |
 | The inquiry bag is not emptied after an inquiry is sent (seen while testing `/thank-you` on 14-Dec; same before) | A buyer's next inquiry repeats the earlier items unless they remove them | Decide with Chaman Knit; if wanted, clear the saved `cart` items after `POST /api/inquiries` succeeds |
-| Home page "Shop by Category" tiles still hot-linked from `catelog.chamanknit.in` | Those 37 tile pictures break if the old site goes down | Product photos were switched to the local copies on 14-Dec (§8.4). The tiles in `client/src/data/homeCategories.js` still point at the old site's `_th.webp` files; all 37 have a local copy in `product_images/thumbs/`, so they can be pointed there. |
+| Pictures hot-linked from `catelog.chamanknit.in` | The site broke if the old site went down | Fixed. Product photos were switched to the local copies on 14-Dec (§8.4), and the 37 home page category tiles that used the old site's `_th.webp` files now use the same local 400px copies (branch `feature/category-tiles-local`). The site loads no pictures from the old site. |
 | Buyers sign in without a code (`SIGNIN_WITHOUT_OTP=true`); WhatsApp codes are used only for staff/admin/vendor | Customer numbers are not proven: leads may be fake, and anyone can use a number's wishlist/bag | When ready, set `SIGNIN_WITHOUT_OTP=false` (customers then get WhatsApp codes too; consider raising `OTP_WHATSAPP_HOURLY_LIMIT`) |
 | WhatsApp codes depend on bot3003 and miles | If bot3003 is logged out or miles is down, staff cannot sign in (502) | Check bot3003 in the Bot Manager; an SMS webhook can be added as a second channel |
 | Nothing from December committed to git | Work can be lost; no history | Commit |

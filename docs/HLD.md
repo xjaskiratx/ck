@@ -39,7 +39,6 @@ flowchart LR
   end
 
   subgraph EXT[External services]
-    IMG["catelog.chamanknit.in<br/>(old PHP site on Hostinger)<br/>home category tile photos"]
     YT[YouTube<br/>showroom + testimonial videos]
     GF[Google Fonts]
     WA[WhatsApp<br/>wa.me links]
@@ -48,7 +47,6 @@ flowchart LR
   end
 
   P --> D1 & D2 --> C
-  P -.images.-> IMG
   P -.video.-> YT
   P -.fonts.-> GF
   P -.chat.-> WA
@@ -74,7 +72,7 @@ The website was removed from miles on 11-Dec-2026. Its bots' `training.json` and
 | `chamanknit.com` | webhostbox nameservers (old hosting cPanel, "Zone Editor") | A → `45.199.139.121` | **Main website** |
 | `www.chamanknit.com` | same | CNAME → `chamanknit.com` | Redirects to main |
 | `new.chamanknit.in` | Hostinger hPanel | A → `45.199.139.121` | Old test name; redirects to main |
-| `catelog.chamanknit.in` | Hostinger | Hostinger hosting | Old PHP catalogue. Product photos moved to chamanknit.com on 14-Dec; it still serves the 37 "Shop by Category" tile pictures on the home page. |
+| `catelog.chamanknit.in` | Hostinger | Hostinger hosting | Old PHP catalogue. Product photos moved to chamanknit.com on 14-Dec, and the home page category tiles followed, so chamanknit.com no longer loads anything from it. |
 | `chamanknit.com` MX | webhostbox | Google Workspace | Email (`info@chamanknit.com`). **Do not change.** |
 
 TTLs are 14400 s (4 h), so a DNS change can take up to 4 hours to reach everyone.
@@ -261,7 +259,7 @@ Security:
 | 4 | **Turn on Gemini**: create a key at aistudio.google.com (billing on), then run `C:\BAILEY\Chaman Knit Gemini Key.bat` | Until then, questions outside the bots' data get a generic reply. About ₹18 per 1,000 AI replies. | Chaman Knit |
 | 5 | **Confirm Sunday hours**: the bots say **8 AM–2 PM**, the website says **7 AM–2 PM** | The chat (bot data) and the page disagree | Chaman Knit |
 | 5b | Keep the bot data in step: after the bots' training changes, re-copy `training.json` / `auto_replies.json` and run `node scripts/importBotKnowledge.js`, then deploy (an automatic nightly copy is possible) | The website would otherwise answer from older data | Dev |
-| 6 | ~~Switch product photos to the local copies~~ **Done on live 14-Dec-2026** (PR #1, d010e97) | All 1,066 products now use the photos on chamanknit.com: cards, bag, search and chat use the 400px copy, the product page the 640px copy (slightly softer close up than the old 1086px photo). Database backed up first; the switch can be undone. Details and backups: LLD §8.4. Left: point the 37 home page category tiles at the local copies too (LLD §6). | Dev |
+| 6 | ~~Switch product photos to the local copies~~ **Done on live 14-Dec-2026** (PR #1, d010e97) | All 1,066 products now use the photos on chamanknit.com: cards, bag, search and chat use the 400px copy, the product page the 640px copy (slightly softer close up than the old 1086px photo). Database backed up first; the switch can be undone. Details and backups: LLD §8.4. The 37 home page category tiles were then moved to the same local copies (branch `feature/category-tiles-local`), so nothing loads from the old site any more. | Dev |
 | 7 | **Fill the remaining content gaps**: FAQ 6 ("mix brands to reach ₹75,000?"); confirm "5 days. 6 markets."; testimonial names/cities; old-FAQ conflicts (founding year, customer count, Sunday hours, WhatsApp number) | Placeholder or unconfirmed text | Chaman Knit |
 | 9 | Uptime monitoring and alerts (site down, certificate, disk) | Nobody is told if the site goes down | Dev |
 | 10 | Clean-ups: delete unused PNG logos and old Vercel files, and reseed or retire the old Vercel/Atlas copy | Less confusion | Dev |

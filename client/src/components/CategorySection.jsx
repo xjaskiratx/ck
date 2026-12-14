@@ -2,6 +2,7 @@ import { useLanguage } from '../i18n/LanguageProvider.js';
 import React, { useRef, useEffect } from 'react';
 import { attachAutoScroll, attachHorizontalWheelLock } from '../utils/carouselWheel';
 import { catalogueLabel } from '../i18n/catalogueLanguage';
+import { productImageFallback } from '../utils/productImage';
 
 // One category tile: its title image and name, linking to the catalogue filtered to that category.
 function CategoryTile({ gender, tile }) {
@@ -19,10 +20,7 @@ function CategoryTile({ gender, tile }) {
           loading="lazy"
           decoding="async"
           draggable="false"
-          onError={(e) => {
-            e.currentTarget.onerror = null;
-            e.currentTarget.src = '/men1.webp';
-          }}
+          onError={productImageFallback(tile.full)}
         />
       </span>
       <span className="category-tile-body">
