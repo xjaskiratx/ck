@@ -5,6 +5,7 @@ import { useLanguage } from '../i18n/LanguageProvider.js';
 import { api } from '../utils/api';
 import { business } from '../data/siteConfig';
 import { trackEvent } from '../utils/visitAnalytics';
+import { productThumb, productImageFallback } from '../utils/productImage';
 
 const TIME_SLOTS = ['10:00 AM', '11:30 AM', '01:00 PM', '03:00 PM', '05:00 PM', '06:30 PM'];
 
@@ -345,11 +346,12 @@ export default function AssistantWidget() {
                               }}
                             >
                               <img
-                                src={prod.img || '/men1.webp'}
+                                src={productThumb(prod.img) || '/men1.webp'}
                                 alt={`${prod.brand || ''} ${prod.title || ''}`.trim()}
                                 width="44"
                                 height="56"
                                 loading="lazy"
+                                onError={productImageFallback(prod.img)}
                               />
                               <div className="assistant-product-meta">
                                 <span className="assistant-product-brand">{prod.brand}</span>

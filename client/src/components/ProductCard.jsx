@@ -4,9 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { getProductPath } from '../utils/productUrl';
-
-// Cards are small, so use the old catalogue's 400px thumbnail (~36 KB) instead of the 1086px photo (~230 KB).
-const cardImage = (src) => (typeof src === 'string' ? src.replace(/_lg\.webp$/, '_th.webp') : src);
+import { productThumb, productImageFallback } from '../utils/productImage';
 
 function formatDiscount(discountVal) {
   if (!discountVal) return null;
@@ -117,7 +115,7 @@ function ProductCard({
           aria-label={`View ${brandName} ${productName}`}
         >
           <img
-            src={cardImage(product.img)}
+            src={productThumb(product.img)}
             alt={`${brandName} ${productName}`}
             width="400"
             height="380"
@@ -125,15 +123,7 @@ function ProductCard({
             decoding="async"
             fetchpriority="low"
             draggable="false"
-            onError={(e) => {
-              const img = e.currentTarget;
-              if (product.img && img.getAttribute('src') !== product.img) {
-                img.src = product.img;
-                return;
-              }
-              img.onerror = null;
-              img.src = '/men1.webp';
-            }}
+            onError={productImageFallback(product.img)}
           />
         </a>
       </div>

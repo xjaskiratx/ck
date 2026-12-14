@@ -13,7 +13,9 @@ ck/
 ├── client/                    React 18 + Vite front end
 │   ├── index.html             Page shell: fonts (non-blocking), hero image preloads
 │   ├── scripts/build-seo.js   After `vite build`: static HTML pages, sitemap, robots, llms.txt
+│   ├── scripts/make-product-thumbs.py   400px card copies of the product photos (Python + Pillow; §8.4)
 │   ├── public/                Static files served as-is (images, videos, logos)
+│   │   └── product_images/    1,253 product photos, 640px (73 MB); thumbs/ = 400px card copies (28 MB)
 │   └── src/
 │       ├── main.jsx           Entry: page navigation, scroll-reveal, LanguageProvider, <App/>
 │       ├── App.jsx            Page switching, homepage sections, scrolling, modals
@@ -96,7 +98,7 @@ Below-the-fold sections, pages and modals load lazily with `React.lazy`.
 | `BrandsSection.jsx` | Men/Women/Kids logo carousels (`data/brands.js`, WebP logos). |
 | `HotDealsTrendingSection.jsx` | "Trending Now" product row (`useCatalogueCollection('trending')`). |
 | `CatalogueOverlay.jsx` + `CategorySection.jsx` | Shop by Category tiles (`data/homeCategories.js`), linking to `/catalogue?category=&subcategory=`. |
-| `ProductCard.jsx` | Product card. It uses the old site's `_th.webp` thumbnail (400px) instead of `_lg.webp` (1086px). |
+| `ProductCard.jsx` | Product card. Shows the 400px copy via `productThumb()` (`utils/productImage.js`): `/product_images/thumbs/…` for local photos, the old site's `_th.webp` for `catelog.chamanknit.in` photos. If that fails it tries the full photo, then `/men1.webp`. |
 | `GallerySection.jsx` | Showroom photo carousel (`public/facility_photos`, with `-720.webp` phone copies). |
 | `VideoTestimonialsSection.jsx` | 31 retailer videos (`data/testimonialMedia.js`): 2 site MP4s and 29 YouTube. The dialog player has ±10 s seek buttons. |
 | `LocationSection.jsx` | Map, phone, address, `info@chamanknit.com`, hours. |
@@ -128,6 +130,7 @@ Below-the-fold sections, pages and modals load lazily with `React.lazy`.
 - `api.js`: fetch wrapper (credentials, errors).
 - `pageNavigation.js`: in-app links.
 - `productUrl.js`: product paths.
+- `productImage.js` (14-Dec): `productThumb(src)` gives the 400px copy of a product photo (local `/product_images/x.webp` → `/product_images/thumbs/x.webp`; old site `_lg.webp` → `_th.webp`; any other URL unchanged). `productImageFallback(full)` is the `onError`: full photo once, then `/men1.webp`. Used by product cards, the bag/wishlist drawer, header search results and chat product cards (the last three used to load the 1086px photo for a 44–64px picture). The product page itself shows the full photo.
 - `pageMetadata.js`: titles and meta tags.
 - `visitAnalytics.js`: page and conversion events.
 - `thankYou.js`: `goToThankYou()` stores the context and opens `/thank-you`; `fireAdConversionOnce()` pushes `sign_up` / `generate_lead` to `window.dataLayer` and calls `gtag` / `fbq` **if those tags are on the page** (they are not installed yet), at most once per conversion id per tab (`sessionStorage.ck_thank_you_fired`), so a reload does not count twice.
@@ -341,7 +344,10 @@ server/data/merchandising.js ─→ scripts/seedMerchandising.js ─→ trending
 scripts/setAccountRole.js   set staff/admin/vendor role for a phone number (creates the account when a name is given)
 scripts/setPassword.js      create an admin/staff username + password account, or set its password (password on stdin)
 scripts/analyticsReport.js  print analytics report
+scripts/switchProductImages.js  point live products' img/images at the local photos (dry run by default; --apply, --rollback; §8.4)
 ```
+
+**Do not run `seedCatalogue.js` on the live database to change photos.** It `$set`s every field from `products.json`, so it would overwrite prices, ranks and staff edits made since seeding. Use `switchProductImages.js`, which changes only `img` and `images`.
 
 ### 3.7 Environment (`server/.env`, never commit it)
 
@@ -465,7 +471,7 @@ systemctl reload caddy                   # after editing the Caddyfile (validate
 |---|---|---|
 | No database backups | Data loss if the disk or database fails | §8.2 |
 | The inquiry bag is not emptied after an inquiry is sent (seen while testing `/thank-you` on 14-Dec; same before) | A buyer's next inquiry repeats the earlier items unless they remove them | Decide with Chaman Knit; if wanted, clear the saved `cart` items after `POST /api/inquiries` succeeds |
-| Product photos hot-linked from `catelog.chamanknit.in` | The catalogue breaks if the old site goes down | §8.4 |
+| Product photos hot-linked from `catelog.chamanknit.in` | The catalogue breaks if the old site goes down | Local copies, card thumbnails and the switch script are ready (14-Dec, branch `feature/product-thumbnails`); not yet switched on live. §8.4 |
 | Buyers sign in without a code (`SIGNIN_WITHOUT_OTP=true`); WhatsApp codes are used only for staff/admin/vendor | Customer numbers are not proven: leads may be fake, and anyone can use a number's wishlist/bag | When ready, set `SIGNIN_WITHOUT_OTP=false` (customers then get WhatsApp codes too; consider raising `OTP_WHATSAPP_HOURLY_LIMIT`) |
 | WhatsApp codes depend on bot3003 and miles | If bot3003 is logged out or miles is down, staff cannot sign in (502) | Check bot3003 in the Bot Manager; an SMS webhook can be added as a second channel |
 | Nothing from December committed to git | Work can be lost; no history | Commit |
@@ -487,7 +493,7 @@ systemctl reload caddy                   # after editing the Caddyfile (validate
    - The static `homeShell` in `build-seo.js` has the same span, so the cut starts before React loads. `HeroSection.jsx` reads the static span's animation time (`getAnimations()`) before React replaces it and passes it as `--strike-head` (negative delay), so the cut continues instead of restarting. It plays once per page load (`is-done` afterwards).
    - `prefers-reduced-motion: reduce` shows the finished state. Windows with "Show animations" off reports reduced motion, so test with puppeteer `emulateMediaFeatures` set to `no-preference` (scratchpad `shooter/strikeanim.mjs`).
 3. **Images:**
-   - Cards need 400px thumbnails; section photos need 720px phone copies.
+   - Cards need 400px thumbnails (a phone card is 128–152 CSS px at 2.6–3x density); section photos need 720px phone copies.
    - Always set `width` and `height` and use `loading="lazy"` below the fold.
 4. No render-blocking third-party CSS or JS in `<head>`.
 5. After a UI change, re-run Lighthouse mobile. If Performance drops below 90, find out why before shipping.
@@ -561,11 +567,49 @@ Backups on the server: `.env.bak-20261211-143958` and `routes/accountRoutes.js.b
 
 At ~1,650 tokens per AI reply, 10,000 AI replies a month cost roughly ₹115 (Qwen-flash) or ₹180 (Flash-Lite). Most questions are expected to be answered from the training data at no cost.
 
-### 8.4 Copy product photos to the new server
-1. Write a script that downloads each product's `_th.webp` and `_lg.webp` from `catelog.chamanknit.in` into `/srv/chamanknit/media/products/<id>/` (about 1,066 × 2 files; size TBD).
-2. Serve them through Caddy at `/media/*` with long cache headers.
-3. Rewrite `Product.img` (and `products.json`) to `/media/...`.
-4. Keep the old URLs as a fallback in `onError`.
+### 8.4 Switch product photos to the local copies (prepared 14-Dec-2026; not yet run on live)
+**Where things stand:**
+- `client/public/product_images/` has all 1,253 photos of the 1,066 products, 640px WebP, named `<productId>_<hash>.webp` (Jaskirat, 12-Dec). `server/data/products.json` points at them.
+- The live database still points at `https://catelog.chamanknit.in/uploads/products/<productId>/<hash>_lg.webp`.
+- `client/public/product_images/thumbs/` has a 400px copy of each (quality 75, ~23 KB on average, 28 MB in all), made by `client/scripts/make-product-thumbs.py`. Run it again (`--check` only reports) whenever photos are added.
+
+**Mapping check (14-Dec):** the live database (read only) was compared with `products.json` and the files.
+- Same 1,066 product ids; every live photo URL has the same product id and hash, in the same order, as its local file. All 1,253 files are used, none is missing.
+- Each local photo was compared with the old site's `_th` picture of the same URL (difference hash and pixel difference): all 1,253 are the same picture (worst 12 of 256 hash bits, mean pixel difference under 2/255). Aspect ratios match.
+
+**Size choice:** the memo asked for ~320px. Measured on the live site, a phone card photo is 128 CSS px (360px phone) to 152 CSS px (412px phone), and phones are 2.6–3x dense, so it needs 384–426 real pixels. 320px would look soft on most phones, so the thumbnails are 400px, the same as the old site's `_th` files that cards use today. They are about 20% smaller than those `_th` files and less than half the size of the 640px copies.
+
+**What changes on the product page:** it shows the full photo. Today that is the old site's 1086px `_lg` file. After the switch it is the 640px local copy, which a 3x phone shows at about 1,070 real pixels. Side by side at real pixels it is slightly softer (fine text printed on a photo, hair edges); at normal phone viewing it is hard to tell. To keep full sharpness, copy the 1086px `_lg` originals to the server (outside git, ~290 MB) later and point `images` at them.
+
+**Switch on live (in this order):**
+1. Deploy the front end from this branch (§4.1). It works with both the old and the local URLs, so it can go first; `dist/product_images/thumbs/` must be there.
+2. Deploy the server code (§4.2). This adds `scripts/switchProductImages.js` and `services/productImageSwitch.js`; the API itself does not change.
+3. Back up the database (`mongodump`, §8.2).
+4. Dry run on the server, from `/srv/chamanknit/app/server`:
+   ```bash
+   node scripts/switchProductImages.js --dist ../client/dist
+   ```
+   Expect "to switch: 1066" (fewer if staff changed photos since seeding; those are listed and left alone).
+5. Apply:
+   ```bash
+   node scripts/switchProductImages.js --dist ../client/dist --apply --backup-dir /srv/chamanknit/backups
+   ```
+   It writes `product-images-before-<UTC time>.json` with the old URLs first, then updates each product only if its photo is still the planned one. Only `img` and `images` change.
+6. Check on a phone: catalogue cards load `/product_images/thumbs/…`, the product page loads `/product_images/…`, no broken pictures, bag and search pictures load.
+7. Undo if needed: `node scripts/switchProductImages.js --rollback /srv/chamanknit/backups/product-images-before-<time>.json`. It puts the old URLs back only where the photo is still the local one, so an edit made after the switch is kept.
+
+**Tested 14-Dec on a local copy of the live photo URLs** (`ck_thumbs_test`, with one product changed as a staff edit and one added after seeding):
+- The dry run planned 1,065 and left the two alone. A missing thumbnail stops that product from being switched.
+- `--apply` changed 1,065 products and no other field. A second run found nothing to do.
+- `--rollback` restored the database exactly, except one product edited after the switch, which kept its edit.
+- Phone checks (360/390px, English/Hindi) before and after the switch:
+  - cards use the small copy; nothing is wider than the screen; no console errors;
+  - the product page shows the full photo; bag and search use small copies;
+  - a missing small copy falls back to the full photo.
+
+  Also passed: the 17 home-page checks, the 19 sign-in/inquiry/thank-you/staff-code checks, and server tests 7/7.
+
+Caddy already sends `Cache-Control: public, max-age=2592000` for `.webp`, so no Caddy change is needed. File names carry the photo hash, so a changed photo gets a new name.
 
 ### 8.5 Other small items
 - **SMS OTP (optional now that WhatsApp codes work):** as a second channel, pick a provider (e.g. MSG91 or Fast2SMS with a DLT-registered template). Build a tiny webhook that accepts `{phone, code}` and sends the SMS, then set `OTP_WEBHOOK_URL` and `OTP_WEBHOOK_TOKEN`. WhatsApp is tried first.
