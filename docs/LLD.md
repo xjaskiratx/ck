@@ -411,7 +411,7 @@ rm -rf dist.prev && mv dist dist.prev && mv dist.new dist
 chown -R chamanknit:chamanknit dist
 ```
 
-**Roll back:** `mv dist dist.bad && mv dist.prev dist`. The site as it was before the 14-Dec deploy is kept in `client/dist.before-20261214`. For the photo deploy (14-Dec, 22:52) the old `dist` was renamed to `client/dist.before-photos-20261214-225213` instead of using `dist.prev`, so nothing was deleted.
+**Roll back:** `mv dist dist.bad && mv dist.prev dist`. The site as it was before the 14-Dec deploy is kept in `client/dist.before-20261214`. For the photo deploy (14-Dec, 22:52) the old `dist` was renamed to `client/dist.before-photos-20261214-225213` instead of using `dist.prev`, so nothing was deleted. The same was done for the category tiles deploy (15-Dec, 14:04): the old `dist` is `client/dist.before-tiles-20261215-140456`.
 
 ### 4.2 Deploy the server code
 The server folder is **not a git checkout** (so `git pull` does not apply there); it is a copy of `server/` from a commit, plus `.env` and the gitignored bot-knowledge source.
@@ -471,7 +471,7 @@ systemctl reload caddy                   # after editing the Caddyfile (validate
 |---|---|---|
 | No database backups | Data loss if the disk or database fails | §8.2 |
 | The inquiry bag is not emptied after an inquiry is sent (seen while testing `/thank-you` on 14-Dec; same before) | A buyer's next inquiry repeats the earlier items unless they remove them | Decide with Chaman Knit; if wanted, clear the saved `cart` items after `POST /api/inquiries` succeeds |
-| Pictures hot-linked from `catelog.chamanknit.in` | The site broke if the old site went down | Fixed. Product photos were switched to the local copies on 14-Dec (§8.4), and the 37 home page category tiles that used the old site's `_th.webp` files now use the same local 400px copies (branch `feature/category-tiles-local`). The site loads no pictures from the old site. |
+| Pictures hot-linked from `catelog.chamanknit.in` | The site broke if the old site went down | Fixed. Product photos were switched to the local copies on 14-Dec (§8.4), and the 37 home page category tiles that used the old site's `_th.webp` files now use the same local 400px copies (PR #2, ccaf246, live since 15-Dec). The site loads no pictures from the old site. |
 | Buyers sign in without a code (`SIGNIN_WITHOUT_OTP=true`); WhatsApp codes are used only for staff/admin/vendor | Customer numbers are not proven: leads may be fake, and anyone can use a number's wishlist/bag | When ready, set `SIGNIN_WITHOUT_OTP=false` (customers then get WhatsApp codes too; consider raising `OTP_WHATSAPP_HOURLY_LIMIT`) |
 | WhatsApp codes depend on bot3003 and miles | If bot3003 is logged out or miles is down, staff cannot sign in (502) | Check bot3003 in the Bot Manager; an SMS webhook can be added as a second channel |
 | Nothing from December committed to git | Work can be lost; no history | Commit |
@@ -622,6 +622,12 @@ At ~1,650 tokens per AI reply, 10,000 AI replies a month cost roughly ₹115 (Qw
   - signed in (owner's Chrome, staff account): catalogue 24/24 cards on the small copy, product page shows the 640px photo, search suggestions use the small copy.
   - Not checked on live: the bag drawer, because no buyer account was used (it was checked on the local copy).
 - Undo, if ever needed: `node scripts/switchProductImages.js --rollback /srv/chamanknit/backups/product-images-before-20261214-172253.json`.
+
+**Home page category tiles (15-Dec-2026, from `main` = ccaf246 after PR #2 was merged):**
+- Front end only (§4.1); no server change, no restart, no database change. Before the swap the new build was compared with live: only the HTML pages, `sitemap.xml` (date) and the renamed JS files differed, no picture. The old site was kept as `client/dist.before-tiles-20261215-140456`.
+- Checks on live, on a phone (EN 390 and HI 360):
+  - tile checks 10/10: all 47 tile pictures are local (37 product thumbs, 10 category covers) and load at 400px; nothing is requested from `catelog.chamanknit.in`; no errors; a missing small copy shows the 640px photo, and a missing photo shows `/men1.webp`;
+  - home page checks: 17/17 in both.
 
 Caddy already sends `Cache-Control: public, max-age=2592000` for `.webp`, so no Caddy change is needed. File names carry the photo hash, so a changed photo gets a new name.
 
