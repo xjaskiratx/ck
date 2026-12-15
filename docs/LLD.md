@@ -133,7 +133,7 @@ Below-the-fold sections, pages and modals load lazily with `React.lazy`.
 - `productImage.js` (14-Dec): `productThumb(src)` gives the 400px copy of a product photo (local `/product_images/x.webp` → `/product_images/thumbs/x.webp`; old site `_lg.webp` → `_th.webp`; any other URL unchanged). `productImageFallback(full)` is the `onError`: full photo once, then `/men1.webp`. Used by product cards, the bag/wishlist drawer, header search results and chat product cards (the last three used to load the 1086px photo for a 44–64px picture). The product page itself shows the full photo.
 - `pageMetadata.js`: titles and meta tags.
 - `visitAnalytics.js`: page and conversion events.
-- `thankYou.js`: `goToThankYou()` stores the context and opens `/thank-you`; `fireAdConversionOnce()` pushes `sign_up` / `generate_lead` to `window.dataLayer` and calls `gtag` / `fbq` **if those tags are on the page** (they are not installed yet), at most once per conversion id per tab (`sessionStorage.ck_thank_you_fired`), so a reload does not count twice.
+- `thankYou.js`: `goToThankYou()` stores the context and opens `/thank-you`; `fireAdConversionOnce()` pushes `sign_up` / `generate_lead` to `window.dataLayer` and calls `gtag` / `fbq` if those are on the page (since 15-Dec `fbq` is, `gtag` is not; GTM reads the `dataLayer` copy, §2.9), at most once per conversion id per tab (`sessionStorage.ck_thank_you_fired`), so a reload does not count twice.
 - `carouselWheel.js`: horizontal wheel and drag for carousels, plus `attachAutoScroll(el, { speed })` (Jaskirat): slow auto-drift that keeps a sub-pixel position and pauses off-screen, on a hidden tab, on hover/focus and for reduced motion. **A finger on the carousel holds it still** (touchstart → pause; resume 1.2 s after touchend so a fling can finish). Pointer events alone are not enough: the browser fires `pointercancel` as a swipe starts, which used to restart the drift mid-swipe on Android. Category tiles use speed 0.016 (14-Dec, was 0.012).
 - **Deferred home sections** (`App.jsx`, `DeferredSection`): Trending, categories, gallery, testimonials, location, FAQ and footer render when the visitor comes within 500px; until then an empty `<section id=… data-deferred-placeholder>` holds the place. Jumping to a section (hero buttons, header links, `/#id` links) sets `loadAllSections`, waits in `whenSectionsSettled` until no placeholder is left and the page height is steady, then scrolls. Cart, login, interest form and chat mount after the page is idle (~1.2 s) or at once when opened.
 - `rubberBand.js`: edge bounce.
@@ -184,6 +184,42 @@ If a key is missing, the English text is shown. The language is stored in `local
 3. **Set `VITE_SITE_URL=https://chamanknit.com`** when building for production. It is used for canonical URLs and the sitemap.
 
 ---
+
+### 2.9 Ad tags (live 15-Dec-2026)
+One inline script at the end of `<head>` in `index.html`, so every page `build-seo.js` writes has it:
+- **Google Tag Manager `GTM-MZ63Q6T7`.** The Google Ads tags are set up inside GTM (tagmanager.google.com), not in the code.
+- **Meta Pixel `1158584696927296`** (code from Konnect Media): `PageView` on every page load.
+- **Not on `/staff`, `/admin` or `/manage` pages:** no `dataLayer` and no `fbq` there.
+- `dataLayer` (with the `gtm.js` start event) and the `fbq` queue are created at once, so nothing pushed early is lost. `gtm.js` and `fbevents.js` are only added after the page's `load` event, to keep them out of the first paint.
+- **No `gtag()` on the page.** GTM reads the `dataLayer` events, and a gtag copy of the same event could count a lead twice. The snippet first sent for Google Ads was the gtag style (`gtag('js', …)` plus a `gtm.js` link); the standard GTM start event is used instead.
+- No `<noscript>` image/iframe fallbacks. The conversions need JavaScript anyway, and without JavaScript those fallbacks would mostly count bots.
+
+Conversions are sent from `/thank-you` by `utils/thankYou.js`, once per conversion id per tab:
+
+| What the buyer did | `dataLayer` event (GTM trigger) | Meta event |
+|---|---|---|
+| Sent an inquiry bag | `generate_lead`; `lead_type: inquiry`, `transaction_id` = inquiry reference | `Lead`, event id = conversion id |
+| Signed in | `sign_up`; `lead_type: signin`, `transaction_id` | `CompleteRegistration` |
+
+**Still to set up in GTM.** Google Ads counts nothing until this is done and the container is published; on 15-Dec the container (version 1) had no tags:
+- a Conversion Linker tag on All Pages;
+- one Google Ads Conversion Tracking tag per conversion action (Conversion ID + Label from Google Ads), on a Custom Event trigger (`generate_lead` or `sign_up`), with Transaction ID = Data Layer Variable `transaction_id`.
+
+**Meta settings, not site code** (Events Manager → the pixel → Settings): "Automatic events" sends button clicks and page data; "Automatic advanced matching" sends hashed phone numbers typed into forms. Decide whether to keep them on.
+
+**Checks (15-Dec).** Ad hits were answered locally by the test browser, so nothing was sent to Meta or Google.
+- On a copy of the live setup:
+  - ad checks 27/27:
+    - home, catalogue and a wholesale page: GTM loads, one Meta `PageView`, both scripts start after `load`, no `gtag`, no errors;
+    - staff, admin and manage pages: no tags;
+    - thank-you (inquiry and sign-in): one `dataLayer` event and one Meta event with the event id, none again on reload;
+  - home page checks 17/17 in EN 390 and HI 360;
+  - thank-you flows 18/19. The one miss: the test buyer's bag still held an item from an earlier run, the "bag not emptied" item in §6.
+- On live after the deploy: ad checks 20/20 (the thank-you part was not run on live, so no test lead reached the staff reports); home page 17/17 in EN 390 and HI 360; category tiles 10/10.
+
+**Speed.** Home page, 4x slower CPU, ~4G, median of 3 runs:
+- LCP 3.76 s with the tags and 3.75 s without.
+- After `load`, the two scripts add about 0.8 s of main-thread work: blocking time 1.41 s with the tags, 0.58 s without. GTM grows as tags are added to it.
 
 ## 3. Back end (server)
 
@@ -411,7 +447,7 @@ rm -rf dist.prev && mv dist dist.prev && mv dist.new dist
 chown -R chamanknit:chamanknit dist
 ```
 
-**Roll back:** `mv dist dist.bad && mv dist.prev dist`. The site as it was before the 14-Dec deploy is kept in `client/dist.before-20261214`. For the photo deploy (14-Dec, 22:52) the old `dist` was renamed to `client/dist.before-photos-20261214-225213` instead of using `dist.prev`, so nothing was deleted. The same was done for the category tiles deploy (15-Dec, 14:04): the old `dist` is `client/dist.before-tiles-20261215-140456`.
+**Roll back:** `mv dist dist.bad && mv dist.prev dist`. The site as it was before the 14-Dec deploy is kept in `client/dist.before-20261214`. For the photo deploy (14-Dec, 22:52) the old `dist` was renamed to `client/dist.before-photos-20261214-225213` instead of using `dist.prev`, so nothing was deleted. The same was done for the category tiles deploy (15-Dec, 14:04): the old `dist` is `client/dist.before-tiles-20261215-140456`. For the ad tags deploy (15-Dec, 15:17) the old `dist` is `client/dist.before-adtags-20261215-151739`. On 15-Dec the older copies (`dist.before-20261214`, `dist.prev`, `dist.before-photos-20261214-225213`) were deleted.
 
 ### 4.2 Deploy the server code
 The server folder is **not a git checkout** (so `git pull` does not apply there); it is a copy of `server/` from a commit, plus `.env` and the gitignored bot-knowledge source.
