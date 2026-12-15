@@ -33,6 +33,31 @@
     <noscript>
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" />
     </noscript>
+    <!-- Ad tags: Google Tag Manager (GTM-MZ63Q6T7, holds the Google Ads tags) and Meta Pixel (1158584696927296).
+         Not on staff/admin pages. `dataLayer` and the `fbq` queue exist at once, so the thank-you page's
+         conversions (utils/thankYou.js) are never lost; the two scripts themselves load after the page's
+         `load` event so they do not slow the first paint on phones. No `gtag()` here: GTM reads the
+         `dataLayer` events, and a second gtag copy of each event could count a lead twice. -->
+    <script>
+      (function (w, d) {
+        if (/^\/(staff|admin|manage)(\/|\.html|$)/.test(location.pathname)) return;
+        w.dataLayer = w.dataLayer || [];
+        w.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+        if (!w.fbq) {
+          var n = w.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+          if (!w._fbq) w._fbq = n;
+          n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+        }
+        w.fbq('init', '1158584696927296');
+        w.fbq('track', 'PageView');
+        function add(src) { var s = d.createElement('script'); s.async = true; s.src = src; d.head.appendChild(s); }
+        function load() {
+          add('https://www.googletagmanager.com/gtm.js?id=GTM-MZ63Q6T7');
+          add('https://connect.facebook.net/en_US/fbevents.js');
+        }
+        if (d.readyState === 'complete') load(); else w.addEventListener('load', load, { once: true });
+      })(window, document);
+    </script>
   </head>
   <body>
     <div id="root"></div>
