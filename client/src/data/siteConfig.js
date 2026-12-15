@@ -42,4 +42,5 @@ export const WHOLESALE_PATHS = new Set([
   '/about-chaman-knit',
   '/wholesale-knitwear-ludhiana',
   '/contact',
+  '/privacy-policy',
 ]);

@@ -97,6 +97,14 @@ export const wholesalePages = {
     ],
     contact: true,
   },
+  '/privacy-policy': {
+    link: 'Privacy Policy',
+    title: 'Privacy Policy | Chaman Knit',
+    heading: 'Privacy Policy',
+    description: 'Privacy Policy for Chaman Knit (Ludhiana): what information we collect on our wholesale catalog, how we use it, cookies, analytics, and your rights.',
+    keywords: 'chaman knit privacy policy, chamanknit privacy policy, chaman knit ludhiana',
+    sections: [],
+  },
 };
 
 // Answers in [square brackets] are placeholders until Chaman Knit supplies the real text.

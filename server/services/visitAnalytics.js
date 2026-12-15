@@ -6,7 +6,7 @@ export const publicEvents = new Set([
   'page_view', 'engaged', 'catalogue_search', 'filter_change', 'wishlist_add', 'bag_add', 'whatsapp_click',
 ]);
 // thank_you: the /thank-you page after a buyer signs in or sends an inquiry (ThankYouPage.jsx).
-export const pageTypes = new Set(['home', 'catalogue', 'product', 'wholesale_guide', 'contact', 'thank_you']);
+export const pageTypes = new Set(['home', 'catalogue', 'product', 'wholesale_guide', 'contact', 'thank_you', 'privacy_policy']);
 
 export function readAttribution(input) {
   if (!input || typeof input !== 'object') return undefined;

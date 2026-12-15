@@ -8718,3 +8718,35 @@ html.page-scrolled .header {
   font: 400 13px/1.5 var(--font-outfit);
   color: var(--blue-muted);
 }
+
+/* ==========================================================================
+   Privacy Policy Page
+   ========================================================================== */
+.privacy-updated {
+  margin: 10px 0 0;
+  font: 600 13.5px var(--font-outfit);
+  color: var(--blue-muted);
+}
+
+.privacy-contact-card {
+  margin-top: 10px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid var(--blue-border);
+}
+
+.privacy-contact-card p {
+  margin: 0 0 6px;
+}
+
+.privacy-contact-card p:last-child {
+  margin-bottom: 0;
+}
+
+.privacy-inline-link {
+  color: var(--blue-deep);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

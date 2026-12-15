@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { loadEnv } from 'vite';
 import WholesalePage, { WholesaleLinks } from '../src/components/WholesalePage.js';
 import AboutPage from '../src/components/AboutPage.js';
+import PrivacyPolicyPage from '../src/components/PrivacyPolicyPage.js';
 import {
   aboutPageSchema, answeredFaqs, breadcrumbSchema, business, businessSchema, cataloguePage, faqSchema, homeDescription,
   homeHeading, homeHeadingStruck, homePage, siteOrigin, websiteSchema, wholesalePages, WHOLESALE_PATHS,
@@ -104,8 +105,9 @@ await writePage('/catalogue', cataloguePage, {
 
 for (const [path, page] of Object.entries(wholesalePages)) {
   const isAbout = path === '/about-chaman-knit';
+  const isPrivacy = path === '/privacy-policy';
   await writePage(path, page, {
-    body: isAbout ? h(AboutPage, { page }) : h(WholesalePage, { page }),
+    body: isAbout ? h(AboutPage, { page }) : isPrivacy ? h(PrivacyPolicyPage, { page }) : h(WholesalePage, { page }),
     schemas: [
       breadcrumbSchema(path, page, origin),
       ...(isAbout ? [aboutPageSchema(origin), businessSchema(origin)] : page.contact ? [businessSchema(origin)] : []),

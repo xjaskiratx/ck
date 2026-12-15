@@ -21,6 +21,7 @@ import { attachPageVerticalRubberBand } from './utils/rubberBand';
 const CataloguePage = lazy(() => import('./components/CataloguePage'));
 const WholesalePage = lazy(() => import('./components/WholesalePage'));
 const AboutPage = lazy(() => import('./components/AboutPage'));
+const PrivacyPolicyPage = lazy(() => import('./components/PrivacyPolicyPage'));
 const HotDealsTrendingSection = lazy(() => import('./components/HotDealsTrendingSection'));
 const CatalogueOverlay = lazy(() => import('./components/CatalogueOverlay'));
 const GallerySection = lazy(() => import('./components/GallerySection'));
@@ -583,7 +584,7 @@ function MainApp() {
   );
 }
 
-function WholesaleLanding({ path, isAbout = false }) {
+function WholesaleLanding({ path, isAbout = false, isPrivacy = false }) {
   const [page, setPage] = useState(null);
   useEffect(() => {
     let active = true;
@@ -595,8 +596,8 @@ function WholesaleLanding({ path, isAbout = false }) {
 
   usePageMetadata({ page, isAbout, pending: !page });
   useEffect(() => {
-    if (page) trackPage(page.contact ? 'contact' : 'wholesale_guide');
-  }, [page]);
+    if (page) trackPage(isPrivacy ? 'privacy_policy' : page.contact ? 'contact' : 'wholesale_guide');
+  }, [isPrivacy, page]);
   useEffect(() => attachPageVerticalRubberBand(), []);
   const openCataloguePage = (query = '') => {
     const search = query.trim();
@@ -608,7 +609,7 @@ function WholesaleLanding({ path, isAbout = false }) {
       <Header openCataloguePage={openCataloguePage} />
       {page && (
         <Suspense fallback={null}>
-          {isAbout ? <AboutPage page={page} /> : <WholesalePage page={page} />}
+          {isAbout ? <AboutPage page={page} /> : isPrivacy ? <PrivacyPolicyPage page={page} /> : <WholesalePage page={page} />}
           <Footer />
           <CartDrawer standaloneLinks />
           <AuthModal />
@@ -668,6 +669,7 @@ export default function App() {
   if (path === '/about') return <AboutRedirect />;
   const isThankYou = path === '/thank-you';
   const isAbout = path === '/about-chaman-knit';
+  const isPrivacy = path === '/privacy-policy';
   const isWholesaleLanding = WHOLESALE_PATHS.has(path);
   const isStaffPage = path === '/staff/inquiries';
   const reportRoute = reportsRoute.exec(path);
@@ -690,7 +692,7 @@ export default function App() {
             <AuthModal />
           </Suspense>
         </CartProvider>
-      ) : <CartProvider>{isThankYou ? <ThankYouLanding /> : isWholesaleLanding ? <WholesaleLanding path={path} isAbout={isAbout} /> : <MainApp />}</CartProvider>}
+      ) : <CartProvider>{isThankYou ? <ThankYouLanding /> : isWholesaleLanding ? <WholesaleLanding path={path} isAbout={isAbout} isPrivacy={isPrivacy} /> : <MainApp />}</CartProvider>}
     </AuthProvider>
   );
 }

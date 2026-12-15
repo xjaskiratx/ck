@@ -129,6 +129,11 @@ export default function Footer({ scrollToSection, scrollToCategory }) {
                   {t("Best Sellers")}
                 </a>
               </li>
+              <li>
+                <a href="/privacy-policy">
+                  {t("Privacy Policy")}
+                </a>
+              </li>
             </ul>
           </div>
 
