@@ -207,7 +207,7 @@ function resolveReferencedProduct(rawMessage, lastProducts = []) {
 async function maybeGeminiReply({ message, language, products, cart, wishlist, history, isAuthenticated, userName, knowledge = [] }) {
   if (!aiEnabled()) return null;
   const system = [
-    `You are Chaman Knit's wholesale assistant on the website chamanknit.com. Chaman Knit: Ludhiana, since 1985; manufacturer and wholesaler; 500+ brands of men's, women's and kids' winter wear; 12,700+ retailers in 26 states and 664 cities; minimum wholesale order ₹75,000; GSTIN 03AAOFC1105C1ZA; showroom near Daresi Ground, Police Station Division No. 4, Purana Bazar, Ludhiana; Mon–Sat 9 AM–8 PM, Sunday till 2 PM; WhatsApp ${WHATSAPP_DISPLAY}.`,
+    `You are Chaman Knit's wholesale assistant on the website chamanknit.com. Chaman Knit: Ludhiana, since 1985; manufacturer and wholesaler; 500+ brands of men's, women's and kids' winter wear; 12,700+ retailers in 26 states and 664 cities; minimum wholesale order ₹75,000; GSTIN 03AAOFC1105C1ZA; showroom address B III 316, Near Daresi Ground, Purana Bazar, Ludhiana, Punjab - 141008; Mon–Sat 9 AM–8 PM, Sunday till 2 PM; WhatsApp ${WHATSAPP_DISPLAY}.`,
     'Reply in the customer\'s style: Hinglish (Roman Hindi) if they write Hinglish, English if English, Hindi (Devanagari) if Hindi.'
       + (language === 'hinglish' ? ' This customer writes Hinglish: answer in simple Hinglish (Roman Hindi), like a friendly Ludhiana shop.'
         : language === 'hi' ? ' This customer writes Hindi: answer in Hindi (Devanagari).' : ' This customer writes English: answer in English.'),
@@ -447,9 +447,9 @@ function getConversationalTopicReply(rawMessage, { tr, isAuth, cart, wishlist })
   // MOQ, Address, Hours, Contact
   if (/\b(moq|minimum|order|address|location|hours|timing|ludhiana|contact|phone|showroom|visit|न्यूनतम|पता|समय|शोरूम)\b/i.test(msg)) {
     return tr(
-      'Chaman Knit (Ludhiana, est. 1985): Minimum wholesale order is ₹75,000. Showroom: Near Daresi Ground, Police Station Division No. 4, Purana Bazar, Ludhiana (Mon–Sat 9 AM–8 PM, Sun 7 AM–2 PM). You can book a visit right here or message us on WhatsApp (+91 98779 95203)!',
-      'चमन निट (लुधियाना, 1985 से): न्यूनतम थोक ऑर्डर ₹75,000 है। पता: दरेसी ग्राउंड के पास, पुलिस स्टेशन डिवीजन नं. 4, पुराना बाज़ार, लुधियाना। समय: सोम–शनि 9 AM – 8 PM, रवि 7 AM – 2 PM। मीटिंग बुक करें या व्हाट्सऐप (+91 98779 95203) पर संपर्क करें!',
-      'Chaman Knit (Ludhiana, 1985 se): minimum wholesale order ₹75,000 hai. Showroom: Daresi Ground ke paas, Police Station Division No. 4, Purana Bazar, Ludhiana. Timing: Somvaar–Shanivaar 9 AM–8 PM, Ravivaar 7 AM–2 PM. Yahin meeting book karein ya WhatsApp (+91 98779 95203) karein.',
+      'Chaman Knit (Ludhiana, est. 1985): Minimum wholesale order is ₹75,000. Showroom: B III 316, Near Daresi Ground, Purana Bazar, Ludhiana, Punjab - 141008 (Mon–Sat 9 AM–8 PM, Sun 7 AM–2 PM). You can book a visit right here or message us on WhatsApp (+91 98779 95203)!',
+      'चमन निट (लुधियाना, 1985 से): न्यूनतम थोक ऑर्डर ₹75,000 है। पता: B III 316, दरेसी ग्राउंड के पास, पुराना बाज़ार, लुधियाना, पंजाब - 141008। समय: सोम–शनि 9 AM – 8 PM, रवि 7 AM – 2 PM। मीटिंग बुक करें या व्हाट्सऐप (+91 98779 95203) पर संपर्क करें!',
+      'Chaman Knit (Ludhiana, 1985 se): minimum wholesale order ₹75,000 hai. Showroom: B III 316, Daresi Ground ke paas, Purana Bazar, Ludhiana, Punjab - 141008. Timing: Somvaar–Shanivaar 9 AM–8 PM, Ravivaar 7 AM–2 PM. Yahin meeting book karein ya WhatsApp (+91 98779 95203) karein.',
     );
   }
 

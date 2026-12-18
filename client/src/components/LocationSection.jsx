@@ -46,7 +46,7 @@ export default function LocationSection() {
             <div className="location-clean-item">
               <span className="location-clean-label">{t("Address")}</span>
               <p className="location-clean-val">
-                {business.name}, {business.street}, {business.city}, {business.region}
+                {business.name}, {business.postalAddress}
               </p>
             </div>
 

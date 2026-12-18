@@ -7,13 +7,16 @@ export const business = {
   phone: '+919877995203',
   displayPhone: '+91 98779 95203',
   email: 'info@chamanknit.com',
-  // Full postal address as Chaman Knit writes it (18-Dec-2026). Used on the privacy policy.
+  // Full postal address as Chaman Knit writes it (18-Dec-2026), shown on the location section, contact and
+  // privacy pages.
   // Non-breaking spaces (\u00a0) and a word joiner after the hyphen (\u2060) keep "B III 316" and "Punjab - 141008" on one line on phones.
   postalAddress: 'B\u00a0III\u00a0316, Near Daresi Ground, Purana Bazar, Ludhiana, Punjab\u00a0-\u2060\u00a0141008',
-  street: 'Near Daresi Ground, Police Station Division No. 4, Purana Bazar',
+  street: 'B III 316, Near Daresi Ground, Purana Bazar',
+  postalCode: '141008',
   city: 'Ludhiana',
   region: 'Punjab',
   whatsapp: 'https://wa.me/919877995203?text=Please%20send%20the%20Chaman%20Knit%20wholesale%20catalogue.',
+  // The map pin and directions keep the old search text so Google Maps finds the same place.
   directions: 'https://www.google.com/maps/dir/?api=1&destination=Chaman+Knit,+Near+Daresi+Ground,+Police+Station+Division+No.+4,+Purana+Bazar,+Ludhiana,+Punjab',
 };
 

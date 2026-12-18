@@ -157,7 +157,7 @@ await writeFile(join(output, 'llms.txt'), [
   '',
   `> ${homeDescription}`,
   '',
-  `- Location: ${business.street}, ${business.city}, ${business.region}, India`,
+  `- Location: ${business.street}, ${business.city}, ${business.region} - ${business.postalCode}, India`,
   `- Phone / WhatsApp: ${business.displayPhone}`,
   '- Minimum wholesale order value: ₹75,000',
   '- Hours: Monday–Saturday 9:00 AM – 8:00 PM, Sunday 7:00 AM – 2:00 PM',

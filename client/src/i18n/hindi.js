@@ -396,7 +396,7 @@ export default {
   "we supply readymade garments and knitwear in bulk for retailers, wholesalers, dealers and distributors. contact us to discuss supply and terms for your area. gstin 03aaofc1105c1za.": "हम खुदरा और थोक विक्रेताओं, व्यापारियों तथा वितरकों को तैयार और बुने वस्त्र बड़ी मात्रा में देते हैं। अपने क्षेत्र की आपूर्ति और शर्तों के लिए संपर्क करें। जीएसटी संख्या 03AAOFC1105C1ZA।",
   "call or whatsapp +91 98779 95203 for the wholesale catalogue, prices and dealer enquiries. visit our showroom near daresi ground, ludhiana.": "थोक सूची, दाम और व्यापारिक पूछताछ के लिए +91 98779 95203 पर दूरभाष करें या व्हाट्सऐप संदेश भेजें। लुधियाना में दरेसी मैदान के पास हमारा प्रदर्शनी कक्ष देखें।",
   "showroom address": "प्रदर्शनी कक्ष का पता",
-  "near daresi ground, police station division no. 4, purana bazar, ludhiana, punjab.": "दरेसी मैदान के पास, थाना प्रभाग संख्या 4, पुराना बाज़ार, लुधियाना, पंजाब।",
+  "b\u00a0iii\u00a0316, near daresi ground, purana bazar, ludhiana, punjab\u00a0-\u2060\u00a0141008.": "B\u00a0III\u00a0316, दरेसी मैदान के पास, पुराना बाज़ार, लुधियाना, पंजाब\u00a0-\u2060\u00a0141008।",
   "monday to saturday, 9 am to 8 pm. sunday, 7 am to 2 pm.": "सोमवार से शनिवार प्रातः 9 बजे से रात्रि 8 बजे तक। रविवार प्रातः 7 बजे से दोपहर 2 बजे तक।",
   "how do i get the latest wholesale catalogue and prices?": "मुझे नवीनतम थोक सूची और दाम कैसे मिलेंगे?",
   "message +91 98779 95203 on whatsapp. our team can send the current catalogue and confirm prices, stock and dispatch dates.": "व्हाट्सऐप पर +91 98779 95203 को संदेश भेजें। हमारा विभाग वर्तमान सूची, दाम, उपलब्धता और प्रेषण तिथि बता सकता है।",

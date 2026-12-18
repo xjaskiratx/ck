@@ -18,7 +18,8 @@
 //     become buttons (Men / Women / Kids catalogue, or Catalogue).
 //   - Left out: bank account details (not shown on a public website), old-site password/login
 //     answers (the site uses OTP), and the bots' own greetings (the website has its own).
-//   - FACT_OVERRIDES fix bot answers that contradict the owner-approved website facts.
+//   - FACT_OVERRIDES fix bot answers that contradict the owner-approved website facts, and every
+//     form of the shop address becomes the postal address (ADDRESS).
 
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -37,6 +38,14 @@ const FACT_OVERRIDES = [
   ['10,700 wholesalers', '12,700 wholesalers'],
 ];
 
+// The bots write the address several ways ("Police Station Div No 4", "Divison", short forms); the website
+// shows the postal address Chaman Knit gave on 18-Dec-2026. The pattern also matches the new address, so a
+// second run changes nothing.
+const ADDRESS = 'B III 316, Near Daresi Ground, Purana Bazar, Ludhiana, Punjab - 141008';
+// The Google-rating answer has the old registered form instead.
+const OLD_ADDRESS_ROAD = '316, Daresi Road, Street No. 4, near Police Station Div 4, Ludhiana — 141008';
+const OLD_ADDRESS = /(?:B III 316, )?Near Daresi Ground, (?:Police station Div(?:ision|ison)?\.? No\.? 4, )?Purana bazar, Ludhiana(?:, Punjab(?: - 141008)?)?/gi;
+
 const CATALOGUE = 'chamanknit.com/catalogue';
 const SECTION_LINKS = [
   { label: 'Gents', labelHi: 'पुरुष', href: '/catalogue?category=men' },
@@ -52,6 +61,7 @@ const COMMAND_LINE = /(\*(?:design|designs|catalog|catalogue|photo|photos)\*\s*(
 function adapt(text) {
   let s = String(text || '').replace(/\r/g, '');
   for (const [from, to] of FACT_OVERRIDES) s = s.split(from).join(to);
+  s = s.replace(OLD_ADDRESS, ADDRESS).split(OLD_ADDRESS_ROAD).join(ADDRESS);
   s = s
     .replace(/\*?(?:https?:\/\/)?(?:www\.)?catelog\.chamanknit\.in\/?\*?/gi, CATALOGUE)
     .replace(/\*?(?:https?:\/\/)?www\.chamanknit\.in\/?\*?/gi, CATALOGUE);
