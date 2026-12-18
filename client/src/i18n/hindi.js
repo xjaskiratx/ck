@@ -643,5 +643,5 @@ export default {
   "chat on whatsapp": "व्हाट्सऐप पर बात करें",
   "this page will not refresh automatically. use the buttons above whenever you are ready to continue.": "यह पेज अपने-आप नहीं बदलेगा। जब तैयार हों, ऊपर के बटन से आगे बढ़ें।",
   "privacy policy": "गोपनीयता नीति",
-  "last updated: 1 october 2026": "अंतिम अपडेट: 1 अक्टूबर 2026"
+  "last updated: 18 december 2026": "अंतिम अपडेट: 18 दिसंबर 2026"
 };

@@ -6,6 +6,7 @@ export const business = {
   name: 'Chaman Knit',
   phone: '+919877995203',
   displayPhone: '+91 98779 95203',
+  email: 'info@chamanknit.com',
   street: 'Near Daresi Ground, Police Station Division No. 4, Purana Bazar',
   city: 'Ludhiana',
   region: 'Punjab',
