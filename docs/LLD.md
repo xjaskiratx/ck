@@ -448,7 +448,7 @@ rm -rf dist.prev && mv dist dist.prev && mv dist.new dist
 chown -R chamanknit:chamanknit dist
 ```
 
-**Roll back:** `mv dist dist.bad && mv dist.prev dist`. The site as it was before the 14-Dec deploy is kept in `client/dist.before-20261214`. For the photo deploy (14-Dec, 22:52) the old `dist` was renamed to `client/dist.before-photos-20261214-225213` instead of using `dist.prev`, so nothing was deleted. The same was done for the category tiles deploy (15-Dec, 14:04): the old `dist` is `client/dist.before-tiles-20261215-140456`. For the ad tags deploy (15-Dec, 15:17) the old `dist` is `client/dist.before-adtags-20261215-151739`. On 15-Dec the older copies (`dist.before-20261214`, `dist.prev`, `dist.before-photos-20261214-225213`) were deleted. For the privacy policy deploy (18-Dec, 10:34) the old `dist` is `client/dist.before-privacy-20261218-103403`.
+**Roll back:** `mv dist dist.bad && mv dist.prev dist`. The site as it was before the 14-Dec deploy is kept in `client/dist.before-20261214`. For the photo deploy (14-Dec, 22:52) the old `dist` was renamed to `client/dist.before-photos-20261214-225213` instead of using `dist.prev`, so nothing was deleted. The same was done for the category tiles deploy (15-Dec, 14:04): the old `dist` is `client/dist.before-tiles-20261215-140456`. For the ad tags deploy (15-Dec, 15:17) the old `dist` is `client/dist.before-adtags-20261215-151739`. On 15-Dec the older copies (`dist.before-20261214`, `dist.prev`, `dist.before-photos-20261214-225213`) were deleted. For the privacy policy deploy (18-Dec, 10:34) the old `dist` is `client/dist.before-privacy-20261218-103403`, and for the privacy text fix (18-Dec, 10:45) `client/dist.before-privacytext-20261218-104501`.
 
 ### 4.2 Deploy the server code
 The server folder is **not a git checkout** (so `git pull` does not apply there); it is a copy of `server/` from a commit, plus `.env` and the gitignored bot-knowledge source.
@@ -685,9 +685,13 @@ Caddy already sends `Cache-Control: public, max-age=2592000` for `.webp`, so no 
   - privacy page on a phone (EN/HI at 360 and 390px) 37/37: heading in the right language, 9 sections, contact card, footer link (also from the home page), the visit is accepted (204, no 400), no errors, no failed requests, nothing wider than the screen, one Meta `PageView`;
   - ad tag checks 20/20; home page checks 17/17 in EN 390 and HI 360.
   - The same checks passed on the local copy first (privacy 37/37, ad tags 28/28 including the thank-you conversions).
-- **Text to check (Chaman Knit):**
-  - "a hashed (scrambled) form of your IP address": the site stores no IP address at all;
-  - section 7 says "or email us, using the details below", but the contact card has no email (`info@chamanknit.com` is on the location section);
-  - the address 316, Daresi Road, Street Number 4 (probably the GST address) differs from the showroom address on other pages;
-  - "Last updated: 1 October 2026" is the date from catelog.chamanknit.in;
-  - "We do not send your name or mobile number to these analytics tools": true only while Meta's "Automatic advanced matching" stays off (§2.9).
+- **Text corrected the same day** (branch `fix/privacy-policy-text`, 8e13e17, PR #5, built on PR #4; front end deployed 10:45 IST, old `dist` kept as `client/dist.before-privacytext-20261218-104501`). The text from catelog.chamanknit.in did not match this site:
+  - it said a hashed IP address is kept: the site keeps none; visit records (`Visit`) use a random ID and are deleted after 3 months (`analyticsWindow.js`);
+  - it listed city, first-order budget, "whether you visit Ludhiana", and an account address and order history: now it lists what the forms really ask (sign-in: name and mobile; buying preferences: business type, categories, budget range; enquiry: name, company, email, notes; call/visit booking);
+  - new item: chat questions (Gemini fallback; unanswered ones kept 6 months by `AssistantMiss`, phone numbers masked);
+  - cookies: the sign-in cookie plus browser storage, and GTM and the Meta Pixel as installed;
+  - section 7 asked buyers to email, but no email was shown: the contact card now shows `info@chamanknit.com` (`business.email` in `siteConfig.js`);
+  - "Last updated: 18 December 2026" (Hindi key updated).
+  - Unchanged: the address 316, Daresi Road, Street Number 4, near Police Station Div (other pages say "near Daresi Ground, Police Station Division No. 4, Purana Bazar"; Chaman Knit to confirm both are right). The policy text stays English only.
+  - Checks: privacy page 37/37 locally and on live (now also: email link present, no "hashed" text); ad checks 20/20 and home page 17/17 (EN 390, HI 360) on live.
+- The policy says no name, mobile number or email is sent to the ad tools: true only while Meta's "Automatic advanced matching" stays off (§2.9).
