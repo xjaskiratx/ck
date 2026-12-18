@@ -84,7 +84,7 @@ export default function PrivacyPolicyPage({ page = wholesalePages['/privacy-poli
     h('p', { className: 'wholesale-lede' },
       'This website is run by ',
       h('strong', null, business.name),
-      ', a Partnership Firm (GSTIN 03AAOFC1105C1ZA), 316, Daresi Road, Street Number 4, near Police Station Div, Ludhiana, Punjab 141008, India ("we", "us"). This policy explains what information we collect when you use our wholesale catalog, and how we use it. By using the website you agree to this policy.',
+      `, a Partnership Firm (GSTIN 03AAOFC1105C1ZA), ${business.postalAddress} ("we", "us"). This policy explains what information we collect when you use our wholesale catalog, and how we use it. By using the website you agree to this policy.`,
     ),
 
     ...SECTIONS.map((sec) => h('section', { key: sec.id, id: sec.id },
@@ -104,7 +104,7 @@ export default function PrivacyPolicyPage({ page = wholesalePages['/privacy-poli
       sec.contactCard && h('div', { className: 'privacy-contact-card' },
         h('p', null, h('strong', null, business.name), ' (Partnership Firm)'),
         h('p', null, 'GSTIN: 03AAOFC1105C1ZA'),
-        h('p', null, '316, Daresi Road, Street Number 4, near Police Station Div, Ludhiana, Punjab 141008, India'),
+        h('p', null, business.postalAddress),
         h('p', null,
           'Phone / WhatsApp: ',
           h('a', { href: `tel:${business.phone}`, className: 'privacy-inline-link' }, business.displayPhone),

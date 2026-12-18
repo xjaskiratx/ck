@@ -7,6 +7,9 @@ export const business = {
   phone: '+919877995203',
   displayPhone: '+91 98779 95203',
   email: 'info@chamanknit.com',
+  // Full postal address as Chaman Knit writes it (18-Dec-2026). Used on the privacy policy.
+  // Non-breaking spaces (\u00a0) and a word joiner after the hyphen (\u2060) keep "B III 316" and "Punjab - 141008" on one line on phones.
+  postalAddress: 'B\u00a0III\u00a0316, Near Daresi Ground, Purana Bazar, Ludhiana, Punjab\u00a0-\u2060\u00a0141008',
   street: 'Near Daresi Ground, Police Station Division No. 4, Purana Bazar',
   city: 'Ludhiana',
   region: 'Punjab',
