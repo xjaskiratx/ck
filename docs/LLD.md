@@ -114,6 +114,7 @@ Below-the-fold sections, pages and modals load lazily with `React.lazy`.
 | `Staff*Page.jsx`, `CatalogueManagementPage.jsx`, `StaffDateFilter.jsx` | Staff and vendor tools. |
 | `SectionDotsTracker.jsx` | Side dots showing the current section. |
 | `AboutPage.js`, `WholesalePage.js` | Written with `createElement` (not JSX) so `build-seo.js` can render them in Node. |
+| `PrivacyPolicyPage.js` | `/privacy-policy` (Jaskirat, b81004c, live 18-Dec), also written with `createElement`: shown by `WholesaleLanding` in `App.jsx` and pre-rendered by `build-seo.js`; page type `privacy_policy`; linked in the footer. The policy text is English only (the heading, date and buttons have Hindi). See §8.6. |
 
 ### 2.3 Data files (`client/src/data`)
 
@@ -133,7 +134,7 @@ Below-the-fold sections, pages and modals load lazily with `React.lazy`.
 - `productImage.js` (14-Dec): `productThumb(src)` gives the 400px copy of a product photo (local `/product_images/x.webp` → `/product_images/thumbs/x.webp`; old site `_lg.webp` → `_th.webp`; any other URL unchanged). `productImageFallback(full)` is the `onError`: full photo once, then `/men1.webp`. Used by product cards, the bag/wishlist drawer, header search results and chat product cards (the last three used to load the 1086px photo for a 44–64px picture). The product page itself shows the full photo.
 - `pageMetadata.js`: titles and meta tags.
 - `visitAnalytics.js`: page and conversion events.
-- `thankYou.js`: `goToThankYou()` stores the context and opens `/thank-you`; `fireAdConversionOnce()` pushes `sign_up` / `generate_lead` to `window.dataLayer` and calls `gtag` / `fbq` **if those tags are on the page** (they are not installed yet), at most once per conversion id per tab (`sessionStorage.ck_thank_you_fired`), so a reload does not count twice.
+- `thankYou.js`: `goToThankYou()` stores the context and opens `/thank-you`; `fireAdConversionOnce()` pushes `sign_up` / `generate_lead` to `window.dataLayer` and calls `gtag` / `fbq` if those are on the page (since 15-Dec `fbq` is, `gtag` is not; GTM reads the `dataLayer` copy, §2.9), at most once per conversion id per tab (`sessionStorage.ck_thank_you_fired`), so a reload does not count twice.
 - `carouselWheel.js`: horizontal wheel and drag for carousels, plus `attachAutoScroll(el, { speed })` (Jaskirat): slow auto-drift that keeps a sub-pixel position and pauses off-screen, on a hidden tab, on hover/focus and for reduced motion. **A finger on the carousel holds it still** (touchstart → pause; resume 1.2 s after touchend so a fling can finish). Pointer events alone are not enough: the browser fires `pointercancel` as a swipe starts, which used to restart the drift mid-swipe on Android. Category tiles use speed 0.016 (14-Dec, was 0.012).
 - **Deferred home sections** (`App.jsx`, `DeferredSection`): Trending, categories, gallery, testimonials, location, FAQ and footer render when the visitor comes within 500px; until then an empty `<section id=… data-deferred-placeholder>` holds the place. Jumping to a section (hero buttons, header links, `/#id` links) sets `loadAllSections`, waits in `whenSectionsSettled` until no placeholder is left and the page height is steady, then scrolls. Cart, login, interest form and chat mount after the page is idle (~1.2 s) or at once when opened.
 - `rubberBand.js`: edge bounce.
@@ -185,6 +186,42 @@ If a key is missing, the English text is shown. The language is stored in `local
 
 ---
 
+### 2.9 Ad tags (live 15-Dec-2026)
+One inline script at the end of `<head>` in `index.html`, so every page `build-seo.js` writes has it:
+- **Google Tag Manager `GTM-MZ63Q6T7`.** The Google Ads tags are set up inside GTM (tagmanager.google.com), not in the code.
+- **Meta Pixel `1158584696927296`** (code from Konnect Media): `PageView` on every page load.
+- **Not on `/staff`, `/admin` or `/manage` pages:** no `dataLayer` and no `fbq` there.
+- `dataLayer` (with the `gtm.js` start event) and the `fbq` queue are created at once, so nothing pushed early is lost. `gtm.js` and `fbevents.js` are only added after the page's `load` event, to keep them out of the first paint.
+- **No `gtag()` on the page.** GTM reads the `dataLayer` events, and a gtag copy of the same event could count a lead twice. The snippet first sent for Google Ads was the gtag style (`gtag('js', …)` plus a `gtm.js` link); the standard GTM start event is used instead.
+- No `<noscript>` image/iframe fallbacks. The conversions need JavaScript anyway, and without JavaScript those fallbacks would mostly count bots.
+
+Conversions are sent from `/thank-you` by `utils/thankYou.js`, once per conversion id per tab:
+
+| What the buyer did | `dataLayer` event (GTM trigger) | Meta event |
+|---|---|---|
+| Sent an inquiry bag | `generate_lead`; `lead_type: inquiry`, `transaction_id` = inquiry reference | `Lead`, event id = conversion id |
+| Signed in | `sign_up`; `lead_type: signin`, `transaction_id` | `CompleteRegistration` |
+
+**Still to set up in GTM.** Google Ads counts nothing until this is done and the container is published; on 15-Dec the container (version 1) had no tags:
+- a Conversion Linker tag on All Pages;
+- one Google Ads Conversion Tracking tag per conversion action (Conversion ID + Label from Google Ads), on a Custom Event trigger (`generate_lead` or `sign_up`), with Transaction ID = Data Layer Variable `transaction_id`.
+
+**Meta settings, not site code** (Events Manager → the pixel → Settings): "Automatic events" sends button clicks and page data; "Automatic advanced matching" sends hashed phone numbers typed into forms. Decide whether to keep them on.
+
+**Checks (15-Dec).** Ad hits were answered locally by the test browser, so nothing was sent to Meta or Google.
+- On a copy of the live setup:
+  - ad checks 27/27:
+    - home, catalogue and a wholesale page: GTM loads, one Meta `PageView`, both scripts start after `load`, no `gtag`, no errors;
+    - staff, admin and manage pages: no tags;
+    - thank-you (inquiry and sign-in): one `dataLayer` event and one Meta event with the event id, none again on reload;
+  - home page checks 17/17 in EN 390 and HI 360;
+  - thank-you flows 18/19. The one miss: the test buyer's bag still held an item from an earlier run, the "bag not emptied" item in §6.
+- On live after the deploy: ad checks 20/20 (the thank-you part was not run on live, so no test lead reached the staff reports); home page 17/17 in EN 390 and HI 360; category tiles 10/10.
+
+**Speed.** Home page, 4x slower CPU, ~4G, median of 3 runs:
+- LCP 3.76 s with the tags and 3.75 s without.
+- After `load`, the two scripts add about 0.8 s of main-thread work: blocking time 1.41 s with the tags, 0.58 s without. GTM grows as tags are added to it.
+
 ## 3. Back end (server)
 
 ### 3.1 Request pipeline (`app.js`)
@@ -211,7 +248,7 @@ If a key is missing, the English text is shown. The language is stored in `local
 | `GET /api/staff/inquiries` · `PATCH /:id` | staff/admin | Inquiry queue, status updates |
 | `POST /api/assistant/chat` | public | Chat assistant (§3.5), 60 per minute |
 | `POST/GET /api/assistant/meetings` | user | Book / list meetings |
-| `POST /api/analytics/events` · `GET /reports` | public / staff | Visit tracking, reports. A `page_view` must name a known page type (`services/visitAnalytics.js` `pageTypes`: home, catalogue, product, wholesale_guide, contact, thank_you), otherwise 400. Add the type there when a new page calls `trackPage()`. |
+| `POST /api/analytics/events` · `GET /reports` | public / staff | Visit tracking, reports. A `page_view` must name a known page type (`services/visitAnalytics.js` `pageTypes`: home, catalogue, product, wholesale_guide, contact, thank_you, privacy_policy), otherwise 400. Add the type there when a new page calls `trackPage()`. |
 | `/api/manage/catalogue/vendors|brands|categories|products` | vendor/admin | Vendor-owned catalogue CRUD |
 
 ### 3.3 Data model (MongoDB database `chamanknit`)
@@ -323,6 +360,7 @@ Response fields used by `AssistantWidget.jsx`:
   - old site links become `chamanknit.com/catalogue`;
   - WhatsApp number menus become Men/Women/Kids buttons;
   - "*designs* likhein" commands become a catalogue button;
+  - every form of the shop address ("Police Station Div No 4", "Divison", the short form, "316, Daresi Road") becomes the postal address `ADDRESS` (since 18-Dec-2026);
   - call-back promises become a WhatsApp button.
 - Left out: the bank account answer, the old-site login answers and the bots' greetings.
 - `FACT_OVERRIDES` align numbers with the website: since 1985, 40+ years, 12,700+ customers.
@@ -411,7 +449,7 @@ rm -rf dist.prev && mv dist dist.prev && mv dist.new dist
 chown -R chamanknit:chamanknit dist
 ```
 
-**Roll back:** `mv dist dist.bad && mv dist.prev dist`. The site as it was before the 14-Dec deploy is kept in `client/dist.before-20261214`. For the photo deploy (14-Dec, 22:52) the old `dist` was renamed to `client/dist.before-photos-20261214-225213` instead of using `dist.prev`, so nothing was deleted.
+**Roll back:** `mv dist dist.bad && mv dist.prev dist`. The site as it was before the 14-Dec deploy is kept in `client/dist.before-20261214`. For the photo deploy (14-Dec, 22:52) the old `dist` was renamed to `client/dist.before-photos-20261214-225213` instead of using `dist.prev`, so nothing was deleted. The same was done for the category tiles deploy (15-Dec, 14:04): the old `dist` is `client/dist.before-tiles-20261215-140456`. For the ad tags deploy (15-Dec, 15:17) the old `dist` is `client/dist.before-adtags-20261215-151739`. On 15-Dec the older copies (`dist.before-20261214`, `dist.prev`, `dist.before-photos-20261214-225213`) were deleted. For the privacy policy deploy (18-Dec, 10:34) the old `dist` is `client/dist.before-privacy-20261218-103403`, for the privacy text fix (18-Dec, 10:45) `client/dist.before-privacytext-20261218-104501`, for the address fix (18-Dec, 11:01) `client/dist.before-address-20261218-110135`, and for the address on every page (18-Dec, 11:14) `client/dist.before-address2-20261218-111403`. On 18-Dec the two 15-Dec copies (`dist.before-tiles-20261215-140456`, `dist.before-adtags-20261215-151739`) were deleted at the owner's request; the four 18-Dec copies are kept.
 
 ### 4.2 Deploy the server code
 The server folder is **not a git checkout** (so `git pull` does not apply there); it is a copy of `server/` from a commit, plus `.env` and the gitignored bot-knowledge source.
@@ -428,7 +466,7 @@ chown -R chamanknit:chamanknit server
 sudo -u chamanknit npm ci --omit=dev --prefix server
 systemctl restart chamanknit && curl 127.0.0.1:4010/api/health
 ```
-New Mongoose indexes are built by the app on start (non-unique, a second or two for this catalogue). **Roll back:** extract the backup `.tgz` over `server/` and restart. Last backup: `server-before-20261214-225213.tgz` (before the photo-switch scripts were added, d010e97). The one before: `server-before-20261214-094912.tgz` (the December server, before Jaskirat's merged code went live).
+New Mongoose indexes are built by the app on start (non-unique, a second or two for this catalogue). **Roll back:** extract the backup `.tgz` over `server/` and restart. Last backup: `server-before-20261218-112335.tgz` (before the chat address change, d521cea). Before that: `server-before-20261218-103357.tgz` (before the `privacy_policy` page type, b81004c), `server-before-20261214-225213.tgz` (before the photo-switch scripts were added, d010e97), and `server-before-20261214-094912.tgz` (the December server, before Jaskirat's merged code went live).
 
 To see which files a deploy will change, compare md5 sums with line endings stripped (the server copy has some CRLF files from the Windows checkout): `tr -d '\r' < file | md5sum` on both sides.
 
@@ -471,7 +509,7 @@ systemctl reload caddy                   # after editing the Caddyfile (validate
 |---|---|---|
 | No database backups | Data loss if the disk or database fails | §8.2 |
 | The inquiry bag is not emptied after an inquiry is sent (seen while testing `/thank-you` on 14-Dec; same before) | A buyer's next inquiry repeats the earlier items unless they remove them | Decide with Chaman Knit; if wanted, clear the saved `cart` items after `POST /api/inquiries` succeeds |
-| Pictures hot-linked from `catelog.chamanknit.in` | The site broke if the old site went down | Fixed. Product photos were switched to the local copies on 14-Dec (§8.4), and the 37 home page category tiles that used the old site's `_th.webp` files now use the same local 400px copies (branch `feature/category-tiles-local`). The site loads no pictures from the old site. |
+| Pictures hot-linked from `catelog.chamanknit.in` | The site broke if the old site went down | Fixed. Product photos were switched to the local copies on 14-Dec (§8.4), and the 37 home page category tiles that used the old site's `_th.webp` files now use the same local 400px copies (PR #2, ccaf246, live since 15-Dec). The site loads no pictures from the old site. |
 | Buyers sign in without a code (`SIGNIN_WITHOUT_OTP=true`); WhatsApp codes are used only for staff/admin/vendor | Customer numbers are not proven: leads may be fake, and anyone can use a number's wishlist/bag | When ready, set `SIGNIN_WITHOUT_OTP=false` (customers then get WhatsApp codes too; consider raising `OTP_WHATSAPP_HOURLY_LIMIT`) |
 | WhatsApp codes depend on bot3003 and miles | If bot3003 is logged out or miles is down, staff cannot sign in (502) | Check bot3003 in the Bot Manager; an SMS webhook can be added as a second channel |
 | Nothing from December committed to git | Work can be lost; no history | Commit |
@@ -623,9 +661,41 @@ At ~1,650 tokens per AI reply, 10,000 AI replies a month cost roughly ₹115 (Qw
   - Not checked on live: the bag drawer, because no buyer account was used (it was checked on the local copy).
 - Undo, if ever needed: `node scripts/switchProductImages.js --rollback /srv/chamanknit/backups/product-images-before-20261214-172253.json`.
 
+**Home page category tiles (15-Dec-2026, from `main` = ccaf246 after PR #2 was merged):**
+- Front end only (§4.1); no server change, no restart, no database change. Before the swap the new build was compared with live: only the HTML pages, `sitemap.xml` (date) and the renamed JS files differed, no picture. The old site was kept as `client/dist.before-tiles-20261215-140456`.
+- Checks on live, on a phone (EN 390 and HI 360):
+  - tile checks 10/10: all 47 tile pictures are local (37 product thumbs, 10 category covers) and load at 400px; nothing is requested from `catelog.chamanknit.in`; no errors; a missing small copy shows the 640px photo, and a missing photo shows `/men1.webp`;
+  - home page checks: 17/17 in both.
+
 Caddy already sends `Cache-Control: public, max-age=2592000` for `.webp`, so no Caddy change is needed. File names carry the photo hash, so a changed photo gets a new name.
 
 ### 8.5 Other small items
 - **SMS OTP (optional now that WhatsApp codes work):** as a second channel, pick a provider (e.g. MSG91 or Fast2SMS with a DLT-registered template). Build a tiny webhook that accepts `{phone, code}` and sends the SMS, then set `OTP_WEBHOOK_URL` and `OTP_WEBHOOK_TOKEN`. WhatsApp is tried first.
 - **Uptime check:** an external monitor (e.g. UptimeRobot) on `https://chamanknit.com/api/health`, alerting by WhatsApp or email.
 - **Hindi static hero:** in `build-seo.js`, also write the Hindi hero. An inline script picks it from `localStorage.ck_language` before first paint.
+
+### 8.6 Privacy policy page (live 18-Dec-2026, 10:34 IST)
+- Jaskirat's commit b81004c on `main`: `/privacy-policy` (`PrivacyPolicyPage.js`), the footer link, the sitemap entry, and the `privacy_policy` page type in `server/services/visitAnalytics.js` (without it the page's visit would get a 400).
+- `main` did not have the ad tags (PR #4 was not merged yet), so deploying `main` alone would have removed GTM and the Meta Pixel from live. Instead `main` was merged into `feature/ad-tags` (36f5a73, a clean merge) and that was deployed. Server files are the same as b81004c.
+- Before the swap:
+  - live front end = the 15-Dec ad tags build (same files, same `index.html`);
+  - live server files compared with b81004c (line endings ignored): the only difference was `visitAnalytics.js`, and the live copy was the ccaf246 version.
+- Deploy: server first (§4.2, backup `server-before-20261218-103357.tgz`, restart, health 200 in 1 s), then the front end (§4.1, old `dist` kept as `client/dist.before-privacy-20261218-103403`). No `npm ci`, no database change.
+- Checks on live:
+  - `/api/health` 200 healthy; `/privacy-policy` 200 with `no-cache`; listed in `sitemap.xml`;
+  - privacy page on a phone (EN/HI at 360 and 390px) 37/37: heading in the right language, 9 sections, contact card, footer link (also from the home page), the visit is accepted (204, no 400), no errors, no failed requests, nothing wider than the screen, one Meta `PageView`;
+  - ad tag checks 20/20; home page checks 17/17 in EN 390 and HI 360.
+  - The same checks passed on the local copy first (privacy 37/37, ad tags 28/28 including the thank-you conversions).
+- **Text corrected the same day** (branch `fix/privacy-policy-text`, 8e13e17, PR #5, built on PR #4; front end deployed 10:45 IST, old `dist` kept as `client/dist.before-privacytext-20261218-104501`). The text from catelog.chamanknit.in did not match this site:
+  - it said a hashed IP address is kept: the site keeps none; visit records (`Visit`) use a random ID and are deleted after 3 months (`analyticsWindow.js`);
+  - it listed city, first-order budget, "whether you visit Ludhiana", and an account address and order history: now it lists what the forms really ask (sign-in: name and mobile; buying preferences: business type, categories, budget range; enquiry: name, company, email, notes; call/visit booking);
+  - new item: chat questions (Gemini fallback; unanswered ones kept 6 months by `AssistantMiss`, phone numbers masked);
+  - cookies: the sign-in cookie plus browser storage, and GTM and the Meta Pixel as installed;
+  - section 7 asked buyers to email, but no email was shown: the contact card now shows `info@chamanknit.com` (`business.email` in `siteConfig.js`);
+  - "Last updated: 18 December 2026" (Hindi key updated).
+  - Address (11:01, as Chaman Knit gave it): **B III 316, Near Daresi Ground, Purana Bazar, Ludhiana, Punjab - 141008**, from `business.postalAddress` in `siteConfig.js` (no-break spaces and a word joiner keep "B III 316" and "Punjab - 141008" on one line on phones). It replaced "316, Daresi Road, Street Number 4, near Police Station Div". The policy text stays English only.
+  - Same day, 11:14, at the owner's request, the address went on every page (commit d521cea): `business.street` = "B III 316, Near Daresi Ground, Purana Bazar" and `business.postalCode` = 141008, so the location section, the contact page (EN + HI), the Google business schema (`streetAddress`, `postalCode`) and `llms.txt` show it. The map pin and the directions link keep the old search text ("... Police Station Division No. 4 ...") so Google Maps finds the same place.
+  - Chat (same commit): the AI prompt and the built-in replies (EN/HI/Hinglish) use the new address, and `importBotKnowledge.js` turns every form of the address in the bots' training into it (§3.5). Live 18-Dec 11:23 with the owner's OK: server code from d521cea (§4.2, backup `server-before-20261218-112335.tgz`, restart, health 200 in 1 s). On live the chat answered 7 address questions (EN, HI, Hinglish) with the new address, and the 15-case chat test still passes. The WhatsApp bots themselves (miles server) still send the old address; their training is not changed from here.
+  - Checks on live after the front end swap: address on `/`, `/contact`, `/privacy-policy` in EN 390 and HI 360, no old form, no errors: 18/18; privacy page 37/37; ad checks 20/20; home page 17/17 in EN 390 and HI 360. Locally the chat answered 7 address questions with the new address (25/25 with the pages).
+  - Checks: privacy page 37/37 locally and on live (now also: email link present, no "hashed" text); ad checks 20/20 and home page 17/17 (EN 390, HI 360) on live.
+- The policy says no name, mobile number or email is sent to the ad tools: true only while Meta's "Automatic advanced matching" stays off (§2.9).

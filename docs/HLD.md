@@ -43,6 +43,7 @@ flowchart LR
     GF[Google Fonts]
     WA[WhatsApp<br/>wa.me links]
     AI["Gemini API (optional,<br/>no key set yet)"]
+    ADS["Google Tag Manager + Meta Pixel<br/>(ads; not on staff pages)"]
     WAB["WhatsApp bot3003 on miles<br/>(login codes, HTTPS,<br/>only from 45.199.139.121)"]
   end
 
@@ -50,6 +51,7 @@ flowchart LR
   P -.video.-> YT
   P -.fonts.-> GF
   P -.chat.-> WA
+  P -.ad tags.-> ADS
   S -.fallback answers.-> AI
   S -.login codes.-> WAB
 ```
@@ -246,20 +248,21 @@ Security:
 - Changed on top of his work: staff/admin logins skip the thank-you page and are not counted as ad leads; "Continue" returns the buyer to the product they tapped; the WhatsApp button's message was broken (two `?text=`), fixed; "Signed in" instead of "Account verified" (buyers use no code); Hindi text; long inquiry references wrap on phones; the visit counter accepts the page (it was refused).
 - Not taken from his Android commit: `viewport-fit=cover` (removed on 11-Dec for the iPhone notch) and hiding "CHAMAN KNIT" in the header at 601–768px (phones already hide it).
 - Tested: server tests 6/6, staff API 30/30, chat 15 cases, phone checks 17/17 in English and Hindi at 360/390px, the thank-you flow (sign-in, inquiry, reload, staff) locally; on the live site the phone checks and the thank-you page.
-- The ad conversions are pushed to `dataLayer`, but **no Google Ads / Meta Pixel tag is installed yet**, so nothing is counted by the ad platforms until those tags (IDs from the ads accounts) are added.
+- The ad conversions are pushed to `dataLayer`, but **no Google Ads / Meta Pixel tag is installed yet**, so nothing is counted by the ad platforms until those tags (IDs from the ads accounts) are added. (Installed 15-Dec: next step 1b.)
 
 ### Next steps (in priority order)
 
 | # | Task | Why | Owner |
 |---|---|---|---|
-| 1 | ~~Get the live version onto GitHub `main`~~ **Done 14-Dec**: `main` was brought up to the live version (31b78ef), then PR #1 (d010e97) was merged and deployed, so `main` = live. From now on every change goes through a feature branch and a PR into `main` | Keeps Jaskirat's next merge from bringing back old values | Dev |
-| 1b | **Add the Google Ads / Meta Pixel tags** (IDs from the ads accounts), so the thank-you page's `sign_up` / `generate_lead` events are counted | The page is ready, but without the tags no ad platform sees the conversions | Chaman Knit + Dev |
+| 1 | ~~Get the live version onto GitHub `main`~~ **Done 14-Dec**: `main` was brought up to the live version (31b78ef), then PR #1 (d010e97) was merged and deployed, so `main` = live. PR #2 (ccaf246, category tiles) followed on 15-Dec, and `main` = live again. The ad tags went live on 15-Dec before their PR #4 was merged, and on 18-Dec `main` (b81004c, privacy policy) went live merged with that branch (36f5a73), so live is ahead of `main` until PR #4 is merged. From now on every change goes through a feature branch and a PR into `main` | Keeps Jaskirat's next merge from bringing back old values | Dev |
+| 1b | ~~Add the Google Ads / Meta Pixel tags~~ **On live 15-Dec**: Google Tag Manager `GTM-MZ63Q6T7` and Meta Pixel `1158584696927296` on every public page (not staff pages); Meta counts `PageView`, `Lead` and `CompleteRegistration` now. **Left for Chaman Knit / the ads agency:** in GTM, add the Google Ads conversion tags (Conversion ID + Label) on the `generate_lead` / `sign_up` events and publish. Until then Google Ads counts nothing. Details: LLD §2.9 | The thank-you page's conversions now reach the ad platforms | Chaman Knit + agency |
+| 1c | ~~Privacy policy page~~ **On live 18-Dec**: `/privacy-policy` (Jaskirat, b81004c; text taken from catelog.chamanknit.in), linked in the footer and listed in the sitemap. The text was corrected the same day to match what the site really collects (PR #5, live 10:45). It says no name, mobile number or email goes to the ad tools, so keep Meta's "Automatic advanced matching" off. Details: LLD §8.6 | Google Ads and Meta both expect a privacy policy on a site that runs their tags | Chaman Knit |
 | 2 | **Daily MongoDB backup** (`mongodump` + copy off the server) | Nothing backs up the database today: accounts, inquiries and meetings would be lost | Dev |
 | 3 | **Make the first admin**: run `C:\BAILEY\Chaman Knit Admin Password.bat` (type the admin username and password there), sign in through "Staff login (username)", then add staff on `/staff/team`. Later, decide whether customers also get WhatsApp codes (`SIGNIN_WITHOUT_OTP=false`) | No admin or staff account exists on the live site yet, so nobody can open the staff queue, reports or the Staff accounts page. | Chaman Knit |
 | 4 | **Turn on Gemini**: create a key at aistudio.google.com (billing on), then run `C:\BAILEY\Chaman Knit Gemini Key.bat` | Until then, questions outside the bots' data get a generic reply. About ₹18 per 1,000 AI replies. | Chaman Knit |
 | 5 | **Confirm Sunday hours**: the bots say **8 AM–2 PM**, the website says **7 AM–2 PM** | The chat (bot data) and the page disagree | Chaman Knit |
 | 5b | Keep the bot data in step: after the bots' training changes, re-copy `training.json` / `auto_replies.json` and run `node scripts/importBotKnowledge.js`, then deploy (an automatic nightly copy is possible) | The website would otherwise answer from older data | Dev |
-| 6 | ~~Switch product photos to the local copies~~ **Done on live 14-Dec-2026** (PR #1, d010e97) | All 1,066 products now use the photos on chamanknit.com: cards, bag, search and chat use the 400px copy, the product page the 640px copy (slightly softer close up than the old 1086px photo). Database backed up first; the switch can be undone. Details and backups: LLD §8.4. The 37 home page category tiles were then moved to the same local copies (branch `feature/category-tiles-local`), so nothing loads from the old site any more. | Dev |
+| 6 | ~~Switch product photos to the local copies~~ **Done on live 14-Dec-2026** (PR #1, d010e97) | All 1,066 products now use the photos on chamanknit.com: cards, bag, search and chat use the 400px copy, the product page the 640px copy (slightly softer close up than the old 1086px photo). Database backed up first; the switch can be undone. Details and backups: LLD §8.4. The 37 home page category tiles were then moved to the same local copies (PR #2, ccaf246, live 15-Dec), so nothing loads from the old site any more. | Dev |
 | 7 | **Fill the remaining content gaps**: FAQ 6 ("mix brands to reach ₹75,000?"); confirm "5 days. 6 markets."; testimonial names/cities; old-FAQ conflicts (founding year, customer count, Sunday hours, WhatsApp number) | Placeholder or unconfirmed text | Chaman Knit |
 | 9 | Uptime monitoring and alerts (site down, certificate, disk) | Nobody is told if the site goes down | Dev |
 | 10 | Clean-ups: delete unused PNG logos and old Vercel files, and reseed or retire the old Vercel/Atlas copy | Less confusion | Dev |

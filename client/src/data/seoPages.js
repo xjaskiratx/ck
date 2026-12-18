@@ -92,7 +92,7 @@ export const wholesalePages = {
     description: 'Call or WhatsApp Chaman Knit for the wholesale catalogue, rates and dealer enquiries. Visit our Ludhiana showroom.',
     keywords: 'chaman knit contact number, chaman knit whatsapp, chaman knit ludhiana, wholesale clothes near me, chamanknit.in',
     sections: [
-      ['Showroom address', 'Near Daresi Ground, Police Station Division No. 4, Purana Bazar, Ludhiana, Punjab.'],
+      ['Showroom address', `${business.postalAddress}.`],
       ['Visiting hours', 'Monday to Saturday, 9 AM to 8 PM. Sunday, 7 AM to 2 PM.'],
     ],
     contact: true,
@@ -171,6 +171,7 @@ export function businessSchema(origin = siteOrigin) {
       streetAddress: business.street,
       addressLocality: business.city,
       addressRegion: business.region,
+      postalCode: business.postalCode,
       addressCountry: 'IN',
     },
     openingHours: ['Mo-Sa 09:00-20:00', 'Su 07:00-14:00'],
