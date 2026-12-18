@@ -641,5 +641,7 @@ export default {
   "browse full catalogue": "पूरी वस्त्र सूची देखें",
   "back to home": "मुख्य पेज पर जाएँ",
   "chat on whatsapp": "व्हाट्सऐप पर बात करें",
-  "this page will not refresh automatically. use the buttons above whenever you are ready to continue.": "यह पेज अपने-आप नहीं बदलेगा। जब तैयार हों, ऊपर के बटन से आगे बढ़ें।"
+  "this page will not refresh automatically. use the buttons above whenever you are ready to continue.": "यह पेज अपने-आप नहीं बदलेगा। जब तैयार हों, ऊपर के बटन से आगे बढ़ें।",
+  "privacy policy": "गोपनीयता नीति",
+  "last updated: 1 october 2026": "अंतिम अपडेट: 1 अक्टूबर 2026"
 };
