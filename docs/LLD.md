@@ -114,6 +114,7 @@ Below-the-fold sections, pages and modals load lazily with `React.lazy`.
 | `Staff*Page.jsx`, `CatalogueManagementPage.jsx`, `StaffDateFilter.jsx` | Staff and vendor tools. |
 | `SectionDotsTracker.jsx` | Side dots showing the current section. |
 | `AboutPage.js`, `WholesalePage.js` | Written with `createElement` (not JSX) so `build-seo.js` can render them in Node. |
+| `PrivacyPolicyPage.js` | `/privacy-policy` (Jaskirat, b81004c, live 18-Dec), also written with `createElement`: shown by `WholesaleLanding` in `App.jsx` and pre-rendered by `build-seo.js`; page type `privacy_policy`; linked in the footer. The policy text is English only (the heading, date and buttons have Hindi). See §8.6. |
 
 ### 2.3 Data files (`client/src/data`)
 
@@ -247,7 +248,7 @@ Conversions are sent from `/thank-you` by `utils/thankYou.js`, once per conversi
 | `GET /api/staff/inquiries` · `PATCH /:id` | staff/admin | Inquiry queue, status updates |
 | `POST /api/assistant/chat` | public | Chat assistant (§3.5), 60 per minute |
 | `POST/GET /api/assistant/meetings` | user | Book / list meetings |
-| `POST /api/analytics/events` · `GET /reports` | public / staff | Visit tracking, reports. A `page_view` must name a known page type (`services/visitAnalytics.js` `pageTypes`: home, catalogue, product, wholesale_guide, contact, thank_you), otherwise 400. Add the type there when a new page calls `trackPage()`. |
+| `POST /api/analytics/events` · `GET /reports` | public / staff | Visit tracking, reports. A `page_view` must name a known page type (`services/visitAnalytics.js` `pageTypes`: home, catalogue, product, wholesale_guide, contact, thank_you, privacy_policy), otherwise 400. Add the type there when a new page calls `trackPage()`. |
 | `/api/manage/catalogue/vendors|brands|categories|products` | vendor/admin | Vendor-owned catalogue CRUD |
 
 ### 3.3 Data model (MongoDB database `chamanknit`)
@@ -447,7 +448,7 @@ rm -rf dist.prev && mv dist dist.prev && mv dist.new dist
 chown -R chamanknit:chamanknit dist
 ```
 
-**Roll back:** `mv dist dist.bad && mv dist.prev dist`. The site as it was before the 14-Dec deploy is kept in `client/dist.before-20261214`. For the photo deploy (14-Dec, 22:52) the old `dist` was renamed to `client/dist.before-photos-20261214-225213` instead of using `dist.prev`, so nothing was deleted. The same was done for the category tiles deploy (15-Dec, 14:04): the old `dist` is `client/dist.before-tiles-20261215-140456`. For the ad tags deploy (15-Dec, 15:17) the old `dist` is `client/dist.before-adtags-20261215-151739`. On 15-Dec the older copies (`dist.before-20261214`, `dist.prev`, `dist.before-photos-20261214-225213`) were deleted.
+**Roll back:** `mv dist dist.bad && mv dist.prev dist`. The site as it was before the 14-Dec deploy is kept in `client/dist.before-20261214`. For the photo deploy (14-Dec, 22:52) the old `dist` was renamed to `client/dist.before-photos-20261214-225213` instead of using `dist.prev`, so nothing was deleted. The same was done for the category tiles deploy (15-Dec, 14:04): the old `dist` is `client/dist.before-tiles-20261215-140456`. For the ad tags deploy (15-Dec, 15:17) the old `dist` is `client/dist.before-adtags-20261215-151739`. On 15-Dec the older copies (`dist.before-20261214`, `dist.prev`, `dist.before-photos-20261214-225213`) were deleted. For the privacy policy deploy (18-Dec, 10:34) the old `dist` is `client/dist.before-privacy-20261218-103403`.
 
 ### 4.2 Deploy the server code
 The server folder is **not a git checkout** (so `git pull` does not apply there); it is a copy of `server/` from a commit, plus `.env` and the gitignored bot-knowledge source.
@@ -464,7 +465,7 @@ chown -R chamanknit:chamanknit server
 sudo -u chamanknit npm ci --omit=dev --prefix server
 systemctl restart chamanknit && curl 127.0.0.1:4010/api/health
 ```
-New Mongoose indexes are built by the app on start (non-unique, a second or two for this catalogue). **Roll back:** extract the backup `.tgz` over `server/` and restart. Last backup: `server-before-20261214-225213.tgz` (before the photo-switch scripts were added, d010e97). The one before: `server-before-20261214-094912.tgz` (the December server, before Jaskirat's merged code went live).
+New Mongoose indexes are built by the app on start (non-unique, a second or two for this catalogue). **Roll back:** extract the backup `.tgz` over `server/` and restart. Last backup: `server-before-20261218-103357.tgz` (before the `privacy_policy` page type, b81004c). Before that: `server-before-20261214-225213.tgz` (before the photo-switch scripts were added, d010e97), and `server-before-20261214-094912.tgz` (the December server, before Jaskirat's merged code went live).
 
 To see which files a deploy will change, compare md5 sums with line endings stripped (the server copy has some CRLF files from the Windows checkout): `tr -d '\r' < file | md5sum` on both sides.
 
@@ -671,3 +672,22 @@ Caddy already sends `Cache-Control: public, max-age=2592000` for `.webp`, so no 
 - **SMS OTP (optional now that WhatsApp codes work):** as a second channel, pick a provider (e.g. MSG91 or Fast2SMS with a DLT-registered template). Build a tiny webhook that accepts `{phone, code}` and sends the SMS, then set `OTP_WEBHOOK_URL` and `OTP_WEBHOOK_TOKEN`. WhatsApp is tried first.
 - **Uptime check:** an external monitor (e.g. UptimeRobot) on `https://chamanknit.com/api/health`, alerting by WhatsApp or email.
 - **Hindi static hero:** in `build-seo.js`, also write the Hindi hero. An inline script picks it from `localStorage.ck_language` before first paint.
+
+### 8.6 Privacy policy page (live 18-Dec-2026, 10:34 IST)
+- Jaskirat's commit b81004c on `main`: `/privacy-policy` (`PrivacyPolicyPage.js`), the footer link, the sitemap entry, and the `privacy_policy` page type in `server/services/visitAnalytics.js` (without it the page's visit would get a 400).
+- `main` did not have the ad tags (PR #4 was not merged yet), so deploying `main` alone would have removed GTM and the Meta Pixel from live. Instead `main` was merged into `feature/ad-tags` (36f5a73, a clean merge) and that was deployed. Server files are the same as b81004c.
+- Before the swap:
+  - live front end = the 15-Dec ad tags build (same files, same `index.html`);
+  - live server files compared with b81004c (line endings ignored): the only difference was `visitAnalytics.js`, and the live copy was the ccaf246 version.
+- Deploy: server first (§4.2, backup `server-before-20261218-103357.tgz`, restart, health 200 in 1 s), then the front end (§4.1, old `dist` kept as `client/dist.before-privacy-20261218-103403`). No `npm ci`, no database change.
+- Checks on live:
+  - `/api/health` 200 healthy; `/privacy-policy` 200 with `no-cache`; listed in `sitemap.xml`;
+  - privacy page on a phone (EN/HI at 360 and 390px) 37/37: heading in the right language, 9 sections, contact card, footer link (also from the home page), the visit is accepted (204, no 400), no errors, no failed requests, nothing wider than the screen, one Meta `PageView`;
+  - ad tag checks 20/20; home page checks 17/17 in EN 390 and HI 360.
+  - The same checks passed on the local copy first (privacy 37/37, ad tags 28/28 including the thank-you conversions).
+- **Text to check (Chaman Knit):**
+  - "a hashed (scrambled) form of your IP address": the site stores no IP address at all;
+  - section 7 says "or email us, using the details below", but the contact card has no email (`info@chamanknit.com` is on the location section);
+  - the address 316, Daresi Road, Street Number 4 (probably the GST address) differs from the showroom address on other pages;
+  - "Last updated: 1 October 2026" is the date from catelog.chamanknit.in;
+  - "We do not send your name or mobile number to these analytics tools": true only while Meta's "Automatic advanced matching" stays off (§2.9).
