@@ -1,4 +1,4 @@
-export const reportsRoute = /^\/staff\/reports(?:\/(traffic-attribution|session-analytics|buyer-demographics))?\/?$/;
+export const reportsRoute = /^\/staff\/reports(?:\/(traffic-attribution|session-analytics|buyer-demographics|buyer-leads))?\/?$/;
 export const staffQueue = '/staff/inquiries';
 export const catalogueManagement = '/manage/catalogue';
 

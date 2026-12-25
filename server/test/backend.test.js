@@ -281,11 +281,21 @@ test('seeded catalogue, OTP sessions, saved items and inquiries', async (t) => {
   const reportResponse = await request(reportsPath, 'GET', undefined, staff);
   assert.equal(reportResponse.status, 200);
   assert.equal(reportResponse.headers.get('cache-control'), 'private, no-store');
-  const { days, sources, signupSources, buyerProfiles } = await reportResponse.json();
+  const { days, sources, signupSources, buyerProfiles, buyerLeads } = await reportResponse.json();
   assert.equal(days, 30);
   assert.ok(Array.isArray(sources));
   assert.ok(Array.isArray(signupSources));
+  assert.ok(Array.isArray(buyerLeads));
   assert.deepEqual(buyerProfiles.find(({ city }) => city === demographics.city), { ...demographics, buyers: 1 });
+  const lead = buyerLeads.find((item) => item.id === buyerProfile.id);
+  assert.ok(lead);
+  assert.equal(lead.phone, `+91${phone}`);
+  assert.equal(lead.businessType, demographics.businessType);
+  assert.equal(lead.budgetRange, demographics.budgetRange);
+  assert.equal(lead.city, demographics.city);
+  assert.equal(lead.state, demographics.state);
+  assert.equal(lead.inquiries, 2);
+  assert.equal(lead.passwordHash, undefined);
   await Visit.create({
     _id: randomUUID(), startedAt: oldReportDate, expiresAt: analyticsExpiry(oldReportDate),
     attribution: { source: oldReportSource }, events: { page_view: 1 },
