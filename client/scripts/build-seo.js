@@ -124,6 +124,7 @@ for (const [path, title] of [
   ['/staff/reports/traffic-attribution', 'Traffic Attribution'],
   ['/staff/reports/session-analytics', 'Session Analytics'],
   ['/staff/reports/buyer-demographics', 'Buyer Demographics'],
+  ['/staff/reports/buyer-leads', 'Buyer Leads'],
   ['/manage/catalogue', 'Manage Catalogue'],
   ['/thank-you', 'Thank You'],
 ]) {

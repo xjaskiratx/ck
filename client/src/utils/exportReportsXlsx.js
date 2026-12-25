@@ -211,14 +211,21 @@ function buildWorkbookSheets(data) {
   const sources = Array.isArray(data?.sources) ? data.sources : [];
   const signupSources = Array.isArray(data?.signupSources) ? data.signupSources : [];
   const buyerProfiles = Array.isArray(data?.buyerProfiles) ? data.buyerProfiles : [];
+  const buyerLeads = Array.isArray(data?.buyerLeads) ? data.buyerLeads : [];
   const totals = computeSessionTotals(sources);
   const totalSignups = signupSources.reduce((sum, r) => sum + (Number(r.signups) || 0), 0);
   const totalBuyers = buyerProfiles.reduce((sum, r) => sum + (Number(r.buyers) || 0), 0);
-  const generatedAt = new Intl.DateTimeFormat('en-IN', {
+  const istDateTime = new Intl.DateTimeFormat('en-IN', {
     dateStyle: 'medium',
     timeStyle: 'short',
     timeZone: 'Asia/Kolkata',
-  }).format(new Date());
+  });
+  const formatIst = (value) => {
+    if (!value) return '—';
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? '—' : istDateTime.format(d);
+  };
+  const generatedAt = istDateTime.format(new Date());
 
   // Sheet 1: Summary
   const summaryRows = [
@@ -232,6 +239,7 @@ function buildWorkbookSheets(data) {
     ['Bounce Rate', pct(totals.bounceRate)],
     [],
     [sec('Buyer Summary'), sec('')],
+    ['Registered Buyer Leads', num(buyerLeads.length)],
     ['Attributed Buyer Sign-ups', num(totalSignups)],
     ['Buyer Profiles Recorded', num(totalBuyers)],
     ['Unique Profile Segments', num(buyerProfiles.length)],
@@ -245,7 +253,7 @@ function buildWorkbookSheets(data) {
       return [label, raw, row.medium || '', row.campaign || '', num(row.visits), num(row.pageViews)];
     }),
     [],
-    [sec('Buyer Sign-ups by Source & Campaign'), sec(''), sec(''), sec(''), sec('')],
+    [sec('Buyer Sign-ups by Source'), sec(''), sec(''), sec(''), sec('')],
     [hdr('Source'), hdr('Raw Source'), hdr('Medium'), hdr('Campaign'), hdr('Sign-ups')],
     ...signupSources.map((row) => {
       const { label, raw } = formatSourceLabel(row.source);
@@ -301,6 +309,46 @@ function buildWorkbookSheets(data) {
     }),
   ];
 
+  // Sheet 5: Buyer Leads
+  const leadRows = [
+    [
+      hdr('Name'),
+      hdr('Phone'),
+      hdr('Signed Up (IST)'),
+      hdr('Last Sign-in (IST)'),
+      hdr('OTP Verified'),
+      hdr('Source'),
+      hdr('Raw Source'),
+      hdr('Business Type'),
+      hdr('Budget Range'),
+      hdr('State'),
+      hdr('City'),
+      hdr('Interested Categories'),
+      hdr('Inquiries'),
+      hdr('Meetings'),
+    ],
+    ...buyerLeads.map((row) => {
+      const { label, raw } = formatSourceLabel(row.source);
+      const cats = Array.isArray(row.interestedCategories) ? row.interestedCategories : [];
+      return [
+        row.name || '—',
+        row.phone || '—',
+        formatIst(row.signedUpAt),
+        formatIst(row.lastLoginAt),
+        row.otpVerified ? 'Yes' : 'No',
+        row.source ? label : '—',
+        raw || '',
+        formatBusinessType(row.businessType) || '—',
+        formatBudgetRange(row.budgetRange) || '—',
+        row.state || '—',
+        row.city || '—',
+        cats.length ? cats.join(', ') : '—',
+        num(row.inquiries),
+        num(row.meetings),
+      ];
+    }),
+  ];
+
   return [
     { name: 'Summary', rows: summaryRows, widths: [30, 32], freeze: true },
     { name: 'Traffic Attribution', rows: trafficRows, widths: [24, 34, 16, 20, 12, 13], freeze: true },
@@ -311,6 +359,12 @@ function buildWorkbookSheets(data) {
       freeze: true,
     },
     { name: 'Buyer Demographics', rows: buyerRows, widths: [18, 22, 16, 16, 16, 48, 10], freeze: true },
+    {
+      name: 'Buyer Leads',
+      rows: leadRows,
+      widths: [22, 18, 20, 20, 13, 20, 28, 18, 22, 16, 16, 42, 11, 11],
+      freeze: true,
+    },
   ];
 }
 

@@ -18,6 +18,7 @@ const reportLinks = {
   'traffic-attribution': 'Traffic attribution',
   'session-analytics': 'Session analytics',
   'buyer-demographics': 'Buyer demographics',
+  'buyer-leads': 'Buyer leads',
 };
 
 const NUMERIC_KEYS = new Set([
@@ -34,6 +35,8 @@ const NUMERIC_KEYS = new Set([
   'bounceRate',
   'signups',
   'buyers',
+  'inquiries',
+  'meetings',
 ]);
 
 const DEFAULT_ROW_LIMIT = 15;
@@ -75,8 +78,8 @@ function CategoryChips({ categories, t }) {
 function MetricStrip({ items }) {
   return (
     <dl className="staff-report-metrics">
-      {items.map(({ key, label, value, accent }) => (
-        <div key={key} className={`staff-inquiry-card${accent ? ' is-accent' : ''}`}>
+      {items.map(({ key, label, value }) => (
+        <div key={key} className="staff-inquiry-card">
           <dt>{label}</dt>
           <dd>{value}</dd>
         </div>
@@ -111,6 +114,12 @@ function ReportTable({
       ? rows.filter((row) =>
           visibleColumns.some(([key]) => {
             const val = row[key];
+            if (key === 'name') {
+              return String(row.name ?? '').toLowerCase().includes(q) || String(row.phone ?? '').toLowerCase().includes(q);
+            }
+            if (key === 'location') {
+              return String(row.city ?? '').toLowerCase().includes(q) || String(row.state ?? '').toLowerCase().includes(q);
+            }
             if (key === 'source') {
               const info = formatSourceLabel(val);
               return info.label.toLowerCase().includes(q) || info.raw.toLowerCase().includes(q);
@@ -209,7 +218,7 @@ function ReportTable({
                   <tr key={`${JSON.stringify(rowKey.map((key) => row[key]))}-${idx}`}>
                     {visibleColumns.map(([key]) => (
                       <td key={key} className={NUMERIC_KEYS.has(key) ? 'is-num' : undefined}>
-                        {format(row[key], key)}
+                        {format(row[key], key, row)}
                       </td>
                     ))}
                   </tr>
@@ -244,8 +253,47 @@ function ReportContent({ report, data }) {
     () => new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }),
     [locale]
   );
+  const dateTime = useMemo(
+    () => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }),
+    [locale]
+  );
 
-  const format = (value, key) => {
+  const format = (value, key, row) => {
+    if (key === 'name' && row) {
+      const phone = typeof row.phone === 'string' ? row.phone : '';
+      const waDigits = phone.replace(/[^\d]/g, '');
+      return (
+        <span className="staff-lead-cell">
+          <strong>{row.name || '—'}</strong>
+          {phone && (
+            <span className="staff-lead-links">
+              <a href={`tel:${phone}`}>{phone}</a>
+              {waDigits && (
+                <a href={`https://wa.me/${waDigits}`} target="_blank" rel="noopener noreferrer">
+                  {t('WhatsApp')}
+                </a>
+              )}
+            </span>
+          )}
+        </span>
+      );
+    }
+    if (key === 'location' && row) {
+      const text = [row.city, row.state].filter(Boolean).join(', ');
+      return text || <span className="staff-cell-muted">—</span>;
+    }
+    if (key === 'signedUpAt' || key === 'lastLoginAt') {
+      if (!value) return <span className="staff-cell-muted">—</span>;
+      const d = new Date(value);
+      return Number.isNaN(d.getTime()) ? <span className="staff-cell-muted">—</span> : dateTime.format(d);
+    }
+    if (key === 'otpVerified') {
+      return (
+        <span className={`staff-chip${value ? ' is-verified' : ''}`}>
+          {t(value ? 'OTP' : 'No OTP')}
+        </span>
+      );
+    }
     if (key === 'source') {
       const { label, raw } = formatSourceLabel(value);
       const showRaw = raw && raw.toLowerCase() !== label.toLowerCase();
@@ -271,9 +319,51 @@ function ReportContent({ report, data }) {
   const sources = data.sources || [];
   const signupSources = data.signupSources || [];
   const buyerProfiles = data.buyerProfiles || [];
+  const buyerLeads = data.buyerLeads || [];
   const totals = computeSessionTotals(sources);
   const attributionColumns = [['source', 'Source'], ['medium', 'Medium'], ['campaign', 'Campaign']];
   const attributionKey = attributionColumns.map(([key]) => key);
+
+  if (report === 'buyer-leads') {
+    const withProfile = buyerLeads.filter((r) => r.businessType || r.budgetRange || (r.interestedCategories && r.interestedCategories.length)).length;
+    const withInquiries = buyerLeads.filter((r) => Number(r.inquiries) > 0).length;
+    const withMeetings = buyerLeads.filter((r) => Number(r.meetings) > 0).length;
+    const verified = buyerLeads.filter((r) => r.otpVerified).length;
+
+    return (
+      <>
+        <MetricStrip items={[
+          { key: 'totalLeads', label: t('Buyer leads'), value: numbers.format(buyerLeads.length) },
+          { key: 'withProfile', label: t('With profile'), value: numbers.format(withProfile) },
+          { key: 'withInquiries', label: t('With inquiries'), value: numbers.format(withInquiries) },
+          { key: 'withMeetings', label: t('With meetings'), value: numbers.format(withMeetings) },
+          { key: 'verified', label: t('OTP verified'), value: numbers.format(verified) },
+        ]} />
+        <ReportTable
+          title="Registered buyer leads"
+          rows={buyerLeads}
+          columns={[
+            ['name', 'Buyer'],
+            ['signedUpAt', 'Signed up'],
+            ['lastLoginAt', 'Last sign-in'],
+            ['source', 'Source'],
+            ['businessType', 'Business type'],
+            ['budgetRange', 'Budget range'],
+            ['interestedCategories', 'Interested categories'],
+            ['location', 'Location'],
+            ['inquiries', 'Inquiries'],
+            ['meetings', 'Meetings'],
+            ['otpVerified', 'Verified'],
+          ]}
+          rowKey={['id']}
+          format={format}
+          searchable
+          collapsible
+          defaultSortKey="signedUpAt"
+        />
+      </>
+    );
+  }
 
   if (report === 'buyer-demographics') {
     const totalBuyers = buyerProfiles.reduce((sum, r) => sum + (Number(r.buyers) || 0), 0);
@@ -296,7 +386,7 @@ function ReportContent({ report, data }) {
     return (
       <>
         <MetricStrip items={[
-          { key: 'totalBuyers', label: t('Buyer profiles'), value: numbers.format(totalBuyers), accent: true },
+          { key: 'totalBuyers', label: t('Buyer profiles'), value: numbers.format(totalBuyers) },
           { key: 'segments', label: t('Unique segments'), value: numbers.format(buyerProfiles.length) },
           { key: 'bizTypes', label: t('Business types'), value: numbers.format(bizTypes) },
           { key: 'topBudget', label: t('Top budget range'), value: topBudget },
@@ -329,7 +419,6 @@ function ReportContent({ report, data }) {
             key,
             label: t(label),
             value: numbers.format(totals[key]),
-            accent: key === 'visits' || key === 'inquiryVisits',
           })),
           {
             key: 'bounceRate',
@@ -357,14 +446,14 @@ function ReportContent({ report, data }) {
   return (
     <>
       <MetricStrip items={[
-        { key: 'visits', label: t('Total visits'), value: numbers.format(totals.visits), accent: true },
+        { key: 'visits', label: t('Total visits'), value: numbers.format(totals.visits) },
         { key: 'pageViews', label: t('Page views'), value: numbers.format(totals.pageViews) },
-        { key: 'signups', label: t('Buyer sign-ups'), value: numbers.format(totalSignups), accent: true },
+        { key: 'signups', label: t('Buyer sign-ups'), value: numbers.format(totalSignups) },
         { key: 'sources', label: t('Traffic sources'), value: numbers.format(sources.length) },
         { key: 'rate', label: t('Sign-up rate'), value: signupRate },
       ]} />
       <ReportTable
-        title="Visits by source and campaign"
+        title="Visits by source"
         rows={sources}
         columns={[...attributionColumns, ['visits', 'Visits'], ['pageViews', 'Page views']]}
         rowKey={attributionKey}
@@ -374,7 +463,7 @@ function ReportContent({ report, data }) {
         defaultSortKey="visits"
       />
       <ReportTable
-        title="Buyer sign-ups by source and campaign"
+        title="Buyer sign-ups by source"
         rows={signupSources}
         columns={[...attributionColumns, ['signups', 'Sign-ups']]}
         rowKey={attributionKey}

@@ -1,5 +1,8 @@
 import Visit from '../models/Visit.js';
 import BuyerAnalytics from '../models/BuyerAnalytics.js';
+import { User } from '../models/Account.js';
+import Inquiry from '../models/Inquiry.js';
+import Meeting from '../models/Meeting.js';
 import { analyticsWindow } from './analyticsWindow.js';
 
 const seen = (event) => ({ $gt: [{ $ifNull: ['$events.' + event, 0] }, 0] });
@@ -57,6 +60,65 @@ export async function readAnalyticsReport(options) {
     } },
     { $sort: { signups: -1, '_id.source': 1 } },
   ]);
+  // Staff/admin-only buyer leads: join buyers created in the date window with their
+  // BuyerAnalytics (profile + signup source) and inquiry/meeting counts.
+  const buyers = await User.find({
+    role: 'buyer',
+    createdAt: dates,
+    $or: [{ demoExpiresAt: { $exists: false } }, { demoExpiresAt: { $gt: now } }],
+  })
+    .select('_id name phone createdAt lastLoginAt otpVerified')
+    .sort({ createdAt: -1, _id: -1 })
+    .limit(2000)
+    .lean();
+
+  const buyerIds = buyers.map((b) => b._id);
+  const [analyticsRows, inquiryAgg, meetingAgg] = buyerIds.length
+    ? await Promise.all([
+        BuyerAnalytics.find({ _id: { $in: buyerIds } })
+          .select('buyerProfile signupAttribution')
+          .lean(),
+        Inquiry.aggregate([
+          { $match: { user: { $in: buyerIds } } },
+          { $group: { _id: '$user', count: { $sum: 1 } } },
+        ]),
+        Meeting.aggregate([
+          { $match: { user: { $in: buyerIds } } },
+          { $group: { _id: '$user', count: { $sum: 1 } } },
+        ]),
+      ])
+    : [[], [], []];
+
+  const analyticsById = new Map(analyticsRows.map((row) => [String(row._id), row]));
+  const inquiriesById = new Map(inquiryAgg.map((row) => [String(row._id), row.count]));
+  const meetingsById = new Map(meetingAgg.map((row) => [String(row._id), row.count]));
+
+  const buyerLeads = buyers.map((buyer) => {
+    const id = String(buyer._id);
+    const analytics = analyticsById.get(id);
+    const profile = analytics?.buyerProfile;
+    const attr = analytics?.signupAttribution;
+    const cats = Array.isArray(profile?.interestedCategories) ? profile.interestedCategories : [];
+    return {
+      id,
+      name: buyer.name,
+      phone: buyer.phone,
+      signedUpAt: buyer.createdAt ? buyer.createdAt.toISOString() : null,
+      lastLoginAt: buyer.lastLoginAt ? buyer.lastLoginAt.toISOString() : null,
+      otpVerified: buyer.otpVerified !== false,
+      source: attr?.source || null,
+      medium: attr?.medium || null,
+      campaign: attr?.campaign || null,
+      businessType: profile?.businessType || null,
+      budgetRange: profile?.budgetRange || null,
+      interestedCategories: cats,
+      state: profile?.state || null,
+      city: profile?.city || null,
+      inquiries: inquiriesById.get(id) || 0,
+      meetings: meetingsById.get(id) || 0,
+    };
+  });
+
   return {
     ...range,
     sources: rows.map(({ _id, ...metrics }) => ({ ..._id, ...metrics, bounceRate: metrics.bounced / metrics.visits })),
@@ -67,5 +129,6 @@ export async function readAnalyticsReport(options) {
       ...(Array.isArray(interestedCategories) && interestedCategories.length ? { interestedCategories } : {}),
       buyers,
     })),
+    buyerLeads,
   };
 }

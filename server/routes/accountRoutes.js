@@ -274,7 +274,7 @@ authRoutes.post('/otp/verify', rateLimit(40, 15 * 60 * 1000), asyncRoute(async (
   let result;
   try {
     result = await User.findOneAndUpdate({ phone, ...roleFilter }, {
-      $set: { name, verifiedAt: now, ...(role !== 'buyer' && { lastLoginAt: now }), ...(localRole && { role }), ...(demo ? { demoExpiresAt: expiresAt } : {}) },
+      $set: { name, verifiedAt: now, lastLoginAt: now, ...(localRole && { role }), ...(demo ? { demoExpiresAt: expiresAt } : {}) },
     }, { upsert: role === 'buyer' || localRole, new: true, includeResultMetadata: true });
   } catch (error) {
     if (error.code === 11000) throw roleMismatch();
@@ -318,8 +318,8 @@ authRoutes.post('/quick-signin', rateLimit(20, 15 * 60 * 1000), asyncRoute(async
   try {
     result = await User.findOneAndUpdate(
       { phone: number, role: { $in: ['buyer', null] } },
-      // $setOnInsert only: someone typing an existing buyer's number must not rename that account.
-      { $setOnInsert: { name, verifiedAt: now, role: 'buyer', otpVerified: false } },
+      // $setOnInsert only for name/verifiedAt/role/otpVerified: someone typing an existing buyer's number must not rename that account.
+      { $setOnInsert: { name, verifiedAt: now, role: 'buyer', otpVerified: false }, $set: { lastLoginAt: now } },
       { upsert: true, new: true, includeResultMetadata: true }
     );
   } catch (error) {
