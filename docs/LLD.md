@@ -61,7 +61,7 @@ Local development: run `npm run dev` from `ck/`. That starts the API on 127.0.0.
 | `/catalogue` (+ `?category=&subcategory=&q=…`) | `CataloguePage` (sign-in required) |
 | `/<brand>/<category>/<art-no>` | `ProductPage` (from `utils/productUrl.js`) |
 | `/about-chaman-knit`, `/contact`, `/…-wholesale-ludhiana` | `AboutPage` / `WholesalePage` (content from `data/seoPages.js`) |
-| `/staff/inquiries`, `/staff/reports` | Staff pages (staff/admin role); report tabs and the Excel download: §8.7 |
+| `/staff/inquiries`, `/staff/reports` | Staff pages (staff/admin role); report tabs and the Excel download: §8.7; buyer leads tab: §8.8 |
 | `/manage/catalogue` | Vendor/admin catalogue management |
 
 Homepage order:
@@ -450,7 +450,7 @@ rm -rf dist.prev && mv dist dist.prev && mv dist.new dist
 chown -R chamanknit:chamanknit dist
 ```
 
-**Roll back:** `mv dist dist.bad && mv dist.prev dist`. The site as it was before the 14-Dec deploy is kept in `client/dist.before-20261214`. For the photo deploy (14-Dec, 22:52) the old `dist` was renamed to `client/dist.before-photos-20261214-225213` instead of using `dist.prev`, so nothing was deleted. The same was done for the category tiles deploy (15-Dec, 14:04): the old `dist` is `client/dist.before-tiles-20261215-140456`. For the ad tags deploy (15-Dec, 15:17) the old `dist` is `client/dist.before-adtags-20261215-151739`. On 15-Dec the older copies (`dist.before-20261214`, `dist.prev`, `dist.before-photos-20261214-225213`) were deleted. For the privacy policy deploy (18-Dec, 10:34) the old `dist` is `client/dist.before-privacy-20261218-103403`, for the privacy text fix (18-Dec, 10:45) `client/dist.before-privacytext-20261218-104501`, for the address fix (18-Dec, 11:01) `client/dist.before-address-20261218-110135`, and for the address on every page (18-Dec, 11:14) `client/dist.before-address2-20261218-111403`. On 18-Dec the two 15-Dec copies (`dist.before-tiles-20261215-140456`, `dist.before-adtags-20261215-151739`) were deleted at the owner's request; the four 18-Dec copies are kept. For the staff reports deploy (25-Dec, 17:25, Jaskirat's 3a19910, front end only) the old `dist` is `client/dist.before-reports-20261225-172559`.
+**Roll back:** `mv dist dist.bad && mv dist.prev dist`. The site as it was before the 14-Dec deploy is kept in `client/dist.before-20261214`. For the photo deploy (14-Dec, 22:52) the old `dist` was renamed to `client/dist.before-photos-20261214-225213` instead of using `dist.prev`, so nothing was deleted. The same was done for the category tiles deploy (15-Dec, 14:04): the old `dist` is `client/dist.before-tiles-20261215-140456`. For the ad tags deploy (15-Dec, 15:17) the old `dist` is `client/dist.before-adtags-20261215-151739`. On 15-Dec the older copies (`dist.before-20261214`, `dist.prev`, `dist.before-photos-20261214-225213`) were deleted. For the privacy policy deploy (18-Dec, 10:34) the old `dist` is `client/dist.before-privacy-20261218-103403`, for the privacy text fix (18-Dec, 10:45) `client/dist.before-privacytext-20261218-104501`, for the address fix (18-Dec, 11:01) `client/dist.before-address-20261218-110135`, and for the address on every page (18-Dec, 11:14) `client/dist.before-address2-20261218-111403`. On 18-Dec the two 15-Dec copies (`dist.before-tiles-20261215-140456`, `dist.before-adtags-20261215-151739`) were deleted at the owner's request; the four 18-Dec copies are kept. For the staff reports deploy (25-Dec, 17:25, Jaskirat's 3a19910, front end only) the old `dist` is `client/dist.before-reports-20261225-172559`. For the buyer leads deploy (26-Dec, 05:47, Jaskirat's 6e76f12 from PR #7, server and front end) the old `dist` is `client/dist.before-leads-20261226-054750`.
 
 ### 4.2 Deploy the server code
 The server folder is **not a git checkout** (so `git pull` does not apply there); it is a copy of `server/` from a commit, plus `.env` and the gitignored bot-knowledge source.
@@ -467,7 +467,7 @@ chown -R chamanknit:chamanknit server
 sudo -u chamanknit npm ci --omit=dev --prefix server
 systemctl restart chamanknit && curl 127.0.0.1:4010/api/health
 ```
-New Mongoose indexes are built by the app on start (non-unique, a second or two for this catalogue). **Roll back:** extract the backup `.tgz` over `server/` and restart. Last backup: `server-before-20261218-112335.tgz` (before the chat address change, d521cea). Before that: `server-before-20261218-103357.tgz` (before the `privacy_policy` page type, b81004c), `server-before-20261214-225213.tgz` (before the photo-switch scripts were added, d010e97), and `server-before-20261214-094912.tgz` (the December server, before Jaskirat's merged code went live).
+New Mongoose indexes are built by the app on start (non-unique, a second or two for this catalogue). **Roll back:** extract the backup `.tgz` over `server/` and restart. Last backup: `server-before-20261225-190217.tgz` (before the buyer leads report, 6e76f12; the three new files were copied on 25-Dec at 19:02 and went live with the restart on 26-Dec at 05:47). Before that: `server-before-20261218-112335.tgz` (before the chat address change, d521cea), `server-before-20261218-103357.tgz` (before the `privacy_policy` page type, b81004c), `server-before-20261214-225213.tgz` (before the photo-switch scripts were added, d010e97), and `server-before-20261214-094912.tgz` (the December server, before Jaskirat's merged code went live).
 
 To see which files a deploy will change, compare md5 sums with line endings stripped (the server copy has some CRLF files from the Windows checkout): `tr -d '\r' < file | md5sum` on both sides.
 
@@ -708,3 +708,25 @@ Caddy already sends `Cache-Control: public, max-age=2592000` for `.webp`, so no 
 - Deployed per §4.1: built on the office PC, and the build matched live except asset names and the sitemap date. The old `dist` is `client/dist.before-reports-20261225-172559`. No server restart.
 - Checks on live, with ad and visit hits held in the test browser: public pages and the signed-out reports page in EN 390 and HI 360, 31/32 (the one miss was the check's own Hindi pattern; the page shows its "प्रवेश करें" sign-in button). Signed-in report pages, with a made-up staff session and report answered inside the test browser: 17/17, and the button said "Downloaded 4 sheets". The export run in Node with made-up data (Hindi, emoji, `<&">`, a control character, empty rows) opens in openpyxl and LibreOffice, both deflate and store. Not yet opened in Microsoft Excel; openpyxl notes that `styles.xml` has no `cellStyles`.
 - For later: on 360–390px phones the first table column breaks source names mid-word ("faceboo/k", "instagra/m").
+
+### 8.8 Buyer leads tab (live 26-Dec-2026, 05:47 IST)
+- Jaskirat's PR #7 (`feat/buyer-leads-report`, commit 6e76f12). It went live before it was merged, at the owner's request; `main` matches live once PR #7 is merged. No new package and no database migration.
+- Server: `services/analyticsReport.js` adds `buyerLeads` to `GET /api/analytics/reports`. The endpoint is still staff/admin only and `private, no-store`, and signed out it answers 401.
+  - What it lists: buyer accounts made in the chosen dates (demo accounts only while they last), newest first, at most 2,000.
+  - Fields per buyer: name, phone, sign-up time, last sign-in time, OTP flag, sign-up source, buyer profile (business type, budget, categories, city, state), and inquiry and meeting counts. It sends no password hash or other account fields.
+- `routes/accountRoutes.js` now sets `lastLoginAt` for buyers too, on OTP sign-in and on quick sign-in. "Last sign-in" stays blank for buyers who have not signed in since 26-Dec. Quick sign-in needs no code, so anyone who types a buyer's number updates that buyer's "Last sign-in".
+- Client:
+  - New tab `/staff/reports/buyer-leads`, with its own noindex page made by `build-seo.js`.
+  - The tab has 5 summary cards and a searchable table with call (`tel:`) and WhatsApp (`wa.me`) links.
+  - The Excel download gains a 5th sheet, "Buyer Leads", with the phone stored as text.
+  - Summary cards on all tabs are no longer tinted yellow.
+- Deploy:
+  - Server per §4.2: only the three changed files were copied; the other 45 server files already matched live. Backup `server-before-20261225-190217.tgz`. Restarted on 26-Dec at 05:47 after the owner's yes.
+  - Front end per §4.1. The old `dist` is `client/dist.before-leads-20261226-054750`.
+- Checks:
+  - Server tests: PR #7's own test fails as shipped, because it reads the demographics from the wrong buyer's lead. They are saved on "Test Analytics Buyer" but looked up on the other test buyer. With the lookup corrected, all 7 tests pass on the local test database.
+  - Live, with ad and visit hits held in the test browser: public pages and the signed-out reports pages in EN 390 and HI 360 passed 38/38.
+  - Live, signed in, with a made-up staff session and made-up leads answered inside the test browser: 33/33. The button said "Downloaded 5 sheets", and the file opens in openpyxl with 5 sheets.
+- For later:
+  - On 360–390px phones the 11-column leads table squeezes headings to one letter per line and breaks words such as "facebook" and "Retailer". The PR changed table headings from `nowrap` to `normal`.
+  - Fix PR #7's test.
