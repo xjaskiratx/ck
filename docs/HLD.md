@@ -93,7 +93,7 @@ TTLs are 14400 s (4 h), so a DNS change can take up to 4 hours to reach everyone
 | **Inquiries** | Buyers send inquiries; staff work through them in a queue (`/staff/inquiries`). | Buyer / staff |
 | **Meetings** | Book a showroom visit, video call or phone call (through the assistant). | Yes |
 | **AI assistant** | Chat bubble (bottom-right). It answers in this order: **1. the WhatsApp bots' own training data** (543 Q&As, 53 keyword rules, 717 Hinglish synonyms, price ranges and brands per category, at no cost); **2. product search** in the catalogue; **3. Gemini 2.5 Flash-Lite** only when nothing else answers (needs `GEMINI_API_KEY`). It also adds or removes wishlist and bag items and books meetings. Unanswered questions are logged for staff (`/api/assistant/misses`). | Partly |
-| **Staff reports** | Visit and buyer analytics (`/staff/reports`). | Staff / admin |
+| **Staff reports** | Visit and buyer analytics (`/staff/reports`), including a buyer leads list with names and phone numbers (§8.8 of the LLD). | Staff / admin |
 | **Staff accounts** (`/staff/team`) | The admin adds staff (name, username, password, optional mobile), edits them, resets passwords, and switches a staff member's access off or on. Link: menu → "Staff accounts", or the account window. | Admin |
 | **Vendor catalogue** | Vendors manage their own brands and products (`/manage/catalogue`). | Vendor / admin |
 | **SEO pages** | `/about-chaman-knit`, `/contact`, and 5 wholesale landing pages (men, women, kids, winter wear, knitwear). Also a sitemap, `robots.txt` and `llms.txt`. | No |
